@@ -5,3 +5,5 @@ packages:
 # registry'da 1.0.10 topilmadi (404) — barqaror versiyaga mahkamlangan
 overrides:
   '@types/estree': 1.0.8
+  # GHSA-83w8-p2f5-377r: swagger-ui orqali kelgan zaif versiyani yopish
+  '@fastify/static': '>=10.1.1'
