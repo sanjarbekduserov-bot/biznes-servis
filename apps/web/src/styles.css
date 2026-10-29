@@ -395,3 +395,21 @@ table.card { padding: 0; border-collapse: separate; border-spacing: 0; overflow:
 .cart .row h2 { margin: 0; }
 .cart-line .qty { grid-column: 1 / -1; justify-self: start; }
 @media (min-width: 1024px) { .cart-close { display: none; } }
+
+/* ---- skrinshotlardan keyingi tuzatishlar */
+@media (min-width: 1024px) { .shell { background: linear-gradient(to right, var(--surface) var(--nav-w), transparent var(--nav-w)); } }
+.kassa { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .kassa { grid-template-columns: minmax(0, 1fr) 400px; } }
+.kassa > section { min-width: 0; }
+.prod { justify-content: stretch; justify-items: start; align-items: start; }
+.login-art::after { content: ""; position: absolute; inset: 40% 0 0 0; background: linear-gradient(to top, var(--lazurit) 55%, transparent); }
+.login-art > p, .login-art > blockquote { z-index: 1; }
+@media (min-width: 1100px) { .dash > .tall { grid-row: span 2; } }
+.section-head { flex-wrap: wrap; }
+.section-head [role="tablist"] { flex-wrap: nowrap; }
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 18px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+@media (min-width: 700px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+.stats small { display: block; color: var(--muted); font-size: 13px; }
+.stats b { font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
+.plan { align-content: start; }
+.plan .num { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }

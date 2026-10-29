@@ -79,7 +79,7 @@ export function Reports() {
         <Kpi label="Savdo" v={r && somShort(r.totals.revenue)} d={r && <Delta now={r.totals.revenue} before={r.previous.revenue} />} />
         <Kpi label="Foyda" v={r && somShort(r.totals.profit)} d={r && <Delta now={r.totals.profit} before={r.previous.profit} />} />
         <Kpi label="Sotuvlar" v={r && String(r.totals.sales_count)} d={r && <Delta now={r.totals.sales_count} before={r.previous.sales_count} />} />
-        <Kpi label="O'rtacha chek" v={r && somShort(r.totals.avg_check)} d={r && <small className="muted">marja {r.totals.margin}%</small>} />
+        <Kpi label="O'rtacha chek" v={r && somShort(r.totals.avg_check)} d={r && <small className="muted">marja {String(r.totals.margin).replace('.', ',')}%</small>} />
       </div>
 
       {r && r.days > 1 && <DayChart days={r.by_day} />}

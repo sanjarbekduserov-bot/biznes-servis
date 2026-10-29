@@ -96,7 +96,7 @@ export function UserBranchSelect({ userId, value, disabled }: { userId: string; 
   if (!multi) return null;
   return (
     <>
-      <select className="input" style={{ minHeight: 36, padding: '4px 8px', width: 'auto' }} aria-label="Filial" value={value ?? ''}
+      <select className="input branch-picker" aria-label="Filial" value={value ?? ''}
         disabled={disabled || save.isPending} onChange={(e) => save.mutate(e.target.value)}>
         <option value="">Barcha filiallar</option>
         {active.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}

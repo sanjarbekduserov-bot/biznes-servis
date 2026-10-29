@@ -93,7 +93,7 @@ export function Dashboard() {
       </section>
 
       {/* Grafik */}
-      <section className="card two-thirds">
+      <section className="card two-thirds tall">
         <div className="section-head">
           <h2>Savdo {period} kunda{rep.data ? `: ${somShort(rep.data.totals.revenue)}` : ''}</h2>
           <div className="tabs" role="tablist" style={{ margin: 0 }}>
@@ -104,10 +104,12 @@ export function Dashboard() {
         </div>
         {rep.data ? <DayChartBare days={rep.data.by_day} /> : <div className="skeleton" style={{ height: 160 }} />}
         {rep.data && (
-          <dl className="kv" style={{ gridTemplateColumns: 'repeat(2, 1fr auto)' }}>
-            <dt>Foyda</dt><dd className="num">{som(rep.data.totals.profit)}</dd>
-            <dt>Marja</dt><dd className="num">{rep.data.totals.margin}%</dd>
-          </dl>
+          <div className="stats">
+            <div><small>Foyda</small><b className="num">{som(rep.data.totals.profit)}</b></div>
+            <div><small>Marja</small><b className="num">{String(rep.data.totals.margin).replace('.', ',')}%</b></div>
+            <div><small>Sotuvlar</small><b className="num">{rep.data.totals.sales_count}</b></div>
+            <div><small>O'rtacha chek</small><b className="num">{som(rep.data.totals.avg_check)}</b></div>
+          </div>
         )}
       </section>
 

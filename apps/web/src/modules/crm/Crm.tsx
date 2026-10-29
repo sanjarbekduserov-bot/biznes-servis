@@ -34,8 +34,8 @@ export function Crm() {
         <button role="tab" className="btn chip" aria-pressed={tab === 'today'} onClick={() => setTab('today')}>Bugun</button>
         <button role="tab" className="btn chip" aria-pressed={tab === 'board'} onClick={() => setTab('board')}>Buyurtmalar</button>
         <button role="tab" className="btn chip" aria-pressed={tab === 'contacts'} onClick={() => setTab('contacts')}>Mijozlar</button>
-        {canWrite && <button className="btn btn-primary" style={{ marginLeft: 'auto' }} onClick={() => setNewOrder(true)}>+ Buyurtma</button>}
       </div>
+      {canWrite && <button className="btn btn-primary" style={{ float: 'right' }} onClick={() => setNewOrder(true)}>+ Buyurtma</button>}
       {tab === 'today' && <TodayView open={setContactId} />}
       {tab === 'board' && <Board open={setContactId} />}
       {tab === 'contacts' && <Contacts open={setContactId} />}
