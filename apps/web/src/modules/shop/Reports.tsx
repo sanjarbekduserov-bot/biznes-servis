@@ -4,7 +4,7 @@ import { Avatar, Kpi } from '../../shared/ui/kit';
 import { useQuery } from '@tanstack/react-query';
 import { BASE, api } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
-import { som, somShort, qty } from '../../shared/format';
+import { dayShort, som, somShort, qty } from '../../shared/format';
 
 export interface Report {
   from: string; to: string; days: number;
@@ -222,8 +222,8 @@ export function DayChart({ days }: { days: Report['by_day'] }) {
             </g>
           );
         })}
-        <text x={0} y={H + 14} className="axis">{days[0]!.day.slice(5)}</text>
-        <text x={W} y={H + 14} className="axis" textAnchor="end">{days.at(-1)!.day.slice(5)}</text>
+        <text x={0} y={H + 14} className="axis">{dayShort(days[0]!.day)}</text>
+        <text x={W} y={H + 14} className="axis" textAnchor="end">{dayShort(days.at(-1)!.day)}</text>
       </svg>
     </div>
   );

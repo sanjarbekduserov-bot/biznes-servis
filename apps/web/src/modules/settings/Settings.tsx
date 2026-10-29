@@ -4,6 +4,7 @@ import { Avatar } from '../../shared/ui/kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
+import { phoneFmt } from '../../shared/format';
 
 import type { TenantInfo as Tenant } from '../../shared/tenant';
 import { ImportCard } from '../import/Import';
@@ -148,7 +149,7 @@ function Users() {
           <div key={u.id} className="user-row" style={{ opacity: u.status === 'active' ? 1 : 0.6 }}>
             <div className="who2">
               <Avatar name={u.name} size={38} />
-              <span><b>{u.name}</b><small className="num">{u.phone}</small></span>
+              <span><b>{u.name}</b><small className="num">{phoneFmt(u.phone)}</small></span>
             </div>
             <span className="user-tags">
               <span className={`pill ${u.role === 'owner' ? 't-info' : 'plain'}`}>{ROLES[u.role] ?? u.role}</span>

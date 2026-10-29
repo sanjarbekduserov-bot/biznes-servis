@@ -97,3 +97,32 @@ Sinovda bunda ishlamaydi (kalit kerak, keyin ulanadi): Telegram bot, Click/Payme
 ## 5. Xato topsangiz
 
 Qaysi ekranda, nimani bosdingiz, nima chiqdi — skrinshot bilan yozing. Qora oynadagi oxirgi qatorlar ham foydali.
+
+## 6. Tez-tez uchraydigan muammolar
+
+| Nima chiqdi | Sababi | Nima qilish kerak |
+| --- | --- | --- |
+| `no configuration file provided` | PowerShell noto'g'ri papkada (ZIP ichida ichma-ich papka) | `docker-compose.demo.yml` turgan papkani oching va o'sha yerda PowerShell oching |
+| `error during connect`, `docker daemon` | Docker Desktop ishlamayapti | Docker Desktop'ni oching, "Engine running" ni kuting |
+| `port is already allocated` | 5173 yoki 8080 portni boshqa dastur egallagan | Kompyuterni qayta yoqing yoki o'sha dasturni yoping |
+| Kirishda "Kutilmagan xato", qora oynada `read-only file system` yoki `no space left on device` | **C: diskda joy qolmagan.** Docker o'z diskini "faqat o'qish" holatiga o'tkazadi, baza hech narsa yoza olmaydi | Pastdagi "Disk to'lgan" bo'limi |
+| Avval kirgan edim, endi "Sessiya tugadi" | `down -v` dan keyin demo do'kon qaytadan yaratildi | Qayta kiring (kod `demo`, PIN `1111`) |
+
+### Disk to'lgan
+
+Docker kamida **10 GB** bo'sh joy talab qiladi. C: diskda joy kam bo'lsa:
+
+1. **Joy bo'shating:** Korzinani tozalang; `Win + R` → `%temp%` → hammasini o'chiring (band fayllarni o'tkazib yuboring).
+2. **Docker'ni boshqa diskka ko'chiring** (masalan D:): Docker Desktop → ⚙️ Settings → Resources → Advanced →
+   **Disk image location** → `D:\Docker` → **Apply & restart**.
+3. Docker ishga tushgach, keraksiz keshni tozalang va demo'ni qayta ishga tushiring:
+
+   ```powershell
+   docker builder prune -f
+   ```
+
+   ```powershell
+   docker compose -f docker-compose.demo.yml up
+   ```
+
+Baza ishga tushmasa, demo'ni boshidan yarating: `docker compose -f docker-compose.demo.yml down -v`, keyin yana `up`.

@@ -334,6 +334,8 @@ table.card { padding: 0; border-collapse: separate; border-spacing: 0; overflow:
   .cartbar .info { flex: 1; font-size: 13.5px; }
   .cartbar .info b { display: block; font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
   .cartbar .btn { min-height: 46px; }
+  /* Suzuvchi qator oxirgi tovarlarni yopib qo'ymasin: menyu (76 px) + qator balandligi + oraliq */
+  .content:has(.cartbar) { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
   .kassa .cart:not(.open) { display: none; }
   .kassa .cart.open { position: fixed; inset: auto 0 0 0; z-index: 21; border-radius: var(--r-lg) var(--r-lg) 0 0; max-height: 88dvh; overflow: auto;
     padding-bottom: max(18px, env(safe-area-inset-bottom)); box-shadow: var(--shadow-float); animation: up .22s cubic-bezier(.2,.8,.2,1); }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api, post } from '../../shared/api/client';
 import { AlertTriangle, CalendarClock, Phone, Search, Users, Wallet } from 'lucide-react';
-import { som, somShort } from '../../shared/format';
+import { phoneFmt, som, somShort } from '../../shared/format';
 import { Avatar, Empty, Kpi, PageBar, Tabs } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
 
@@ -65,7 +65,7 @@ export function Debts() {
           <div key={d.customer_id ?? d.supplier_id} className="card">
             <div className="who2">
               <Avatar name={d.name} />
-              <span style={{ flex: 1 }}><b>{d.name}</b><small>{d.phone ?? '—'}</small></span>
+              <span style={{ flex: 1 }}><b>{d.name}</b><small className="num">{phoneFmt(d.phone)}</small></span>
               <b className="num">{som(d.balance)}</b>
             </div>
             <div className="row" style={{ marginTop: 10 }}>
@@ -87,7 +87,7 @@ export function Debts() {
                 const p = d.total ? Math.min(100, ((d.paid ?? 0) / d.total) * 100) : null;
                 return (
                   <tr key={d.customer_id ?? d.supplier_id}>
-                    <td><div className="who2"><Avatar name={d.name} size={36} /><span><b>{d.name}</b><small>{d.phone ?? '—'}</small></span></div></td>
+                    <td><div className="who2"><Avatar name={d.name} size={36} /><span><b>{d.name}</b><small className="num">{phoneFmt(d.phone)}</small></span></div></td>
                     <td><Status days={d.days_left} /></td>
                     <td className="num muted">{d.due_date ? d.due_date.split('-').reverse().join('.') : '—'}</td>
                     <td>{p !== null ? <div className="stockbar"><small className="muted num">{somShort(d.paid ?? 0)} / {somShort(d.total!)}</small>

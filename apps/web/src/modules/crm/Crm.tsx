@@ -6,7 +6,7 @@ import {
   AlarmClock, Briefcase, CalendarDays, Check, CheckCircle2, Filter, ListTodo, Percent, Phone, Plus, Search, Send, StickyNote,
   Trophy, UserPlus, Users, X, type LucideIcon,
 } from 'lucide-react';
-import { som, somShort } from '../../shared/format';
+import { phoneFmt, som, somShort } from '../../shared/format';
 import { useAuth } from '../../shared/auth';
 import { Avatar, Empty, Kpi, PageBar, Tabs, type Tone } from '../../shared/ui/kit';
 
@@ -337,7 +337,7 @@ function Contacts({ open }: { open: (id: string) => void }) {
               {items.map((c) => (
                 <tr key={c.id} className="click" onClick={() => open(c.id)}>
                   <td><div className="who2"><Avatar name={c.name} size={36} /><span><b>{c.name}</b>{c.company && <small>{c.company}</small>}</span></div></td>
-                  <td className="num">{c.phone ?? '—'}</td>
+                  <td className="num">{phoneFmt(c.phone)}</td>
                   <td>{c.source ? <span className="pill plain">{c.source}</span> : <span className="muted">—</span>}</td>
                   <td>{c.open_orders > 0 ? <span className="pill t-info">{c.open_orders} ta</span> : <span className="muted">—</span>}</td>
                   <td className="r muted num">{new Date(c.created_at).toLocaleDateString('uz-UZ')}</td>

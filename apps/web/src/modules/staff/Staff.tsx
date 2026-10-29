@@ -5,7 +5,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PayrollRow } from '@biznes/schemas';
 import { ApiError, api, post } from '../../shared/api/client';
-import { som, somShort } from '../../shared/format';
+import { phoneFmt, som, somShort } from '../../shared/format';
 import { Avatar, Empty, Kpi, PageBar, Ring, Tabs } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
 import { markAttendance } from '../../shared/offline/attendance';
@@ -266,7 +266,7 @@ function EmployeeList({ onEdit }: { onEdit?: (e: Employee) => void }) {
               <dl className="person-kv">
                 <dt>{SALARY_TYPES[e.salary_type]}</dt><dd className="num">{som(e.salary_amount)}</dd>
                 <dt>Ish boshlanishi</dt><dd className="num">{e.work_start}</dd>
-                <dt>Telefon</dt><dd className="num">{e.phone ?? '—'}</dd>
+                <dt>Telefon</dt><dd className="num">{phoneFmt(e.phone)}</dd>
               </dl>
               {r !== undefined && e.status === 'active' && (
                 <div className="person-rate">
