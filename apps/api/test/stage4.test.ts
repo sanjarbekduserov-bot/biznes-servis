@@ -100,6 +100,7 @@ describe('import', () => {
     expect(lines[0]).toBe("Sana;Vaqt;Kod;Tovar;Kategoriya;Miqdor;Narx;Summa;Foyda;To'lov;Mijoz;Kassir;Holat");
     expect(lines[1]).toContain(';A1;Shakar;');
     const prod = await app.inject({ method: 'GET', url: `/v1/reports/export?from=${day}&to=${day}&kind=products`, headers: bearer(owner) });
+    expect(prod.statusCode, prod.body).toBe(200);
     expect(prod.body.split('\r\n')[1]).toMatch(/^A1;Shakar;/);
   });
 });

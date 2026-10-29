@@ -71,7 +71,7 @@ export async function dashboardRoutes(app: FastifyInstance) {
          LEFT JOIN sale_items i ON i.tenant_id = p.tenant_id AND i.product_id = p.id
            AND EXISTS (SELECT 1 FROM sales s WHERE s.tenant_id = i.tenant_id AND s.id = i.sale_id AND s.status = 'done' AND ${range})
          WHERE NOT p.archived
-         GROUP BY p.id ORDER BY 6 DESC, p.name LIMIT 100000`, [from, to])).rows;
+         GROUP BY p.tenant_id, p.id ORDER BY 6 DESC, p.name LIMIT 100000`, [from, to])).rows;
     });
     const cols = rows.length ? Object.keys(rows[0]) : ['Ma\'lumot yo\'q'];
     const cell = (v: unknown) => {
