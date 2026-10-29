@@ -13,6 +13,7 @@ x-env: &env
   JWT_SECRET: demo-jwt-secret-faqat-sinov-uchun-0123456789
   ADMIN_API_KEY: demo-admin-kalit-0123456789abcdef0123
   CORS_ORIGIN: http://localhost:5173
+  # Refresh cookie uchun: veb va API bitta manzilda (vite proxy)
   APP_URL: http://localhost:5173
 
 services:
@@ -46,6 +47,7 @@ services:
   web:
     image: biznes-demo
     command: pnpm --filter @biznes/web exec vite preview --host 0.0.0.0 --port 5173 --strictPort
+    environment: { VITE_PROXY_API: "http://api:8080" }
     ports: ["5173:5173"]
     depends_on: { api: { condition: service_started } }
 volumes:

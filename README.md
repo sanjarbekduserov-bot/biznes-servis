@@ -80,7 +80,15 @@ db/tests          baza testlari (psql bilan)
 e2e               brauzer testlari (Playwright)
 ```
 
-## Mahalliy ishga tushirish
+## Sinab ko'rish (bitta buyruq, demo do'kon bilan)
+
+Qadamma-qadam: [docs/SINAB_KORISH.md](docs/SINAB_KORISH.md)
+
+```bash
+docker compose -f docker-compose.demo.yml up --build   # http://localhost:5173 — demo / +998900000001 / 1111
+```
+
+## Mahalliy ishga tushirish (dasturchi uchun)
 
 Kerak: Node.js 22, pnpm 10, Docker (yoki o'zingizning PostgreSQL 16 + Redis 7).
 

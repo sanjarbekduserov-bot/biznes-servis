@@ -1,0 +1,93 @@
+# Tizimni o'z kompyuteringizda sinab ko'rish
+
+Server kerak emas. Butun tizim (baza, API, worker, ilova) kompyuteringizda bitta buyruq bilan ishga tushadi.
+Ichida tayyor **demo do'kon** bor: 30 ta tovar, 30 kunlik sotuvlar, qarzlar, xodimlar, CRM buyurtmalari.
+
+## 1. Bir martalik tayyorgarlik (15–20 daqiqa)
+
+1. **Docker Desktop** o'rnating: https://www.docker.com/products/docker-desktop/ → Windows uchun yuklab oling, o'rnating, kompyuterni qayta yoqing.
+   Docker Desktop'ni oching va pastki chap burchakda "Engine running" yozuvini kuting.
+2. **Kodni yuklab oling:** https://github.com/sanjarbekduserov-bot/biznes-servis → yashil **Code** tugmasi → **Download ZIP**.
+   ZIP'ni ochib, papkani masalan `C:\biznes-servis` ga qo'ying.
+
+## 2. Ishga tushirish
+
+1. `C:\biznes-servis` papkasini oching. Manzil qatoriga `powershell` deb yozib Enter bosing — qora oyna ochiladi.
+2. Quyidagini yozing va Enter bosing:
+
+   ```powershell
+   docker compose -f docker-compose.demo.yml up --build
+   ```
+
+3. Birinchi marta 5–10 daqiqa ketadi (internetdan kerakli narsalar yuklanadi). Oxirida shunday yozuv chiqadi:
+   `demo do'koni tayyor: kod "demo"...` — keyin oynani yopmang.
+4. Brauzerda oching: **http://localhost:5173**
+
+To'xtatish: qora oynada `Ctrl + C`. Keyingi safar 2-qadamdagi buyruq bir necha soniyada ishga tushadi.
+Hamma ma'lumotni o'chirib, demo do'konni boshidan yaratish:
+
+```powershell
+docker compose -f docker-compose.demo.yml down -v
+```
+
+## 3. Kirish ma'lumotlari
+
+Do'kon kodi: **demo**
+
+| Kim | Telefon | PIN | Nimani ko'radi |
+| --- | --- | --- | --- |
+| Egasi | +998900000001 | 1111 | Hammasi |
+| Kassir | +998900000002 | 2222 | Kassa, qarzlar, o'z davomati |
+| Xodim | +998900000003 | 3333 | Faqat "Keldim / Ketdim" |
+| CRM menejer | +998900000004 | 4444 | CRM, o'z davomati |
+
+Kassir, xodim va menejer birinchi marta kirganda **"qurilma tasdiqlanmagan"** chiqadi — bu xavfsizlik.
+Egasi bilan kirib, **Sozlamalar → Tasdiq kutayotgan qurilmalar → Tasdiqlash** bosing, keyin qayta kiring.
+
+**Super-admin paneli:** http://localhost:5173/#/admin — kalit: `demo-admin-kalit-0123456789abcdef0123`
+
+**Telefondan sinash:** telefon va kompyuter bitta Wi-Fi'da bo'lsin. Kompyuterning IP manzilini bilish uchun PowerShell'da
+`ipconfig` yozing (masalan `192.168.1.5`), telefonda `http://192.168.1.5:5173` oching.
+Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlaydi; sinovda kod qo'lda yoziladi yoki USB skaner ishlatiladi.
+
+## 4. Nimalarni sinab ko'rish kerak (ro'yxat)
+
+**Kassa (egasi yoki kassir)**
+- [ ] Tovar qidirish, savatchaga qo'shish, "Sotish" — Bosh sahifada savdo oshdi
+- [ ] Shtrix-kod: qidiruvga `4780000010011` yozing — Non chiqadi, bosib qo'shing (USB skaner esa darhol savatchaga qo'shadi)
+- [ ] Nasiya: to'lov turi "Nasiya", mijoz ismi — Qarzlarda paydo bo'ldi
+- [ ] Internetni o'chirib (brauzerda F12 → Network → Offline) 2 ta sotuv, yoqing — sotuvlar yuborildi
+
+**Tovarlar va kirim**
+- [ ] "Kam qolgan" filtri (Pomidor, Tish pastasi)
+- [ ] Yangi tovar, narxni o'zgartirish, inventarizatsiya (sabab bilan)
+- [ ] Kirim: yetkazib beruvchidan nasiyaga — "Biz to'laymiz" yorlig'ida
+
+**Hisobotlar**
+- [ ] 7 kun / 30 kun, grafikda kunni bosish, eng ko'p sotilgan tovarlar, kassirlar
+- [ ] "Excel'ga yuklab olish" — fayl Excel'da to'g'ri ochildi
+
+**Xodimlar**
+- [ ] Bugun: kim keldi, kim kechikdi; boshqaruvchi "Keldi" belgilaydi
+- [ ] Oylik: avans, jarima, bonus, "To'lash"
+- [ ] Xodim (+998900000003) bilan kirib "Keldim" bosish
+
+**CRM**
+- [ ] Bugungi ishlar (muddati o'tgan vazifa bor), "Bajarildi"
+- [ ] Buyurtmalar doskasi: kompyuterda sichqoncha bilan bosqichdan bosqichga sudrash
+- [ ] Yangi buyurtma, mijoz kartasi, to'lov
+
+**Sozlamalar**
+- [ ] Foydalanuvchi qo'shish, o'chirish
+- [ ] Eski fayldan yuklash: shablonni yuklab oling, to'ldiring, "Tekshirish" → "Yuklash"
+
+**Super-admin**
+- [ ] Yangi do'kon (pilot) — u bilan ilovaga kirish
+- [ ] Modulni o'chirish — do'konda sahifani yangilang, bo'lim menyudan yo'qoldi
+- [ ] Muddatni o'tgan sanaga qo'yish va holatni "Faqat o'qish" — do'konda qizil ogohlantirish
+
+Sinovda bunda ishlamaydi (kalit kerak, keyin ulanadi): Telegram bot, Click/Payme to'lovi, Google Sheets nusxasi.
+
+## 5. Xato topsangiz
+
+Qaysi ekranda, nimani bosdingiz, nima chiqdi — skrinshot bilan yozing. Qora oynadagi oxirgi qatorlar ham foydali.

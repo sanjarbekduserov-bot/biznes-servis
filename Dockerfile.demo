@@ -1,4 +1,5 @@
 # Sinab ko'rish uchun butun tizim bitta obrazda (API, worker, veb, migratsiya, demo ma'lumot).
+# Veb so'rovlari o'z manziliga (/v1) ketadi va vite preview ularni API'ga uzatadi.
 # Ishlatish: docker compose -f docker-compose.demo.yml up --build   →   http://localhost:5173
 FROM node:22-slim
 WORKDIR /app
@@ -7,4 +8,4 @@ COPY . .
 RUN pnpm install --frozen-lockfile=false \
  && pnpm --filter @biznes/schemas build \
  && pnpm --filter @biznes/api build && pnpm --filter @biznes/worker build \
- && VITE_API_URL=http://localhost:8080 pnpm --filter @biznes/web build
+ && VITE_API_URL= pnpm --filter @biznes/web build
