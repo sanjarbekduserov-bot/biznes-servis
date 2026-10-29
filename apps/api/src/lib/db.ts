@@ -52,3 +52,12 @@ export async function callFn<T>(tx: Tx, fn: string, arg: unknown): Promise<T> {
   const { rows } = await tx.query(`SELECT ${fn}($1::jsonb) AS r`, [JSON.stringify(arg)]);
   return rows[0].r as T;
 }
+
+// Bitta tranzaksiya ulanishida so'rovlar ketma-ket bo'lishi shart (pg bir ulanishda parallel so'rovni qo'llamaydi).
+export async function inSeq<T extends readonly (() => Promise<unknown>)[]>(
+  fns: readonly [...T],
+): Promise<{ -readonly [K in keyof T]: Awaited<ReturnType<T[K]>> }> {
+  const out: unknown[] = [];
+  for (const f of fns) out.push(await f());
+  return out as { -readonly [K in keyof T]: Awaited<ReturnType<T[K]>> };
+}

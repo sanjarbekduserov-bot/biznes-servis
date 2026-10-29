@@ -4,7 +4,7 @@ import { z } from 'zod';
 import {
   CrmActivityCreate, CrmContactSave, CrmContactUpdate, CrmOrderCreate, CrmOrderUpdate, CrmPaymentCreate, CrmStage, Uuid, Flag,
 } from '@biznes/schemas';
-import { callFn, withTenant } from '../lib/db.js';
+import { callFn, withTenant, inSeq } from '../lib/db.js';
 import { ctxOf, idemKey } from '../lib/ctx.js';
 import { AppError } from '../lib/errors.js';
 
@@ -49,11 +49,11 @@ export async function crmRoutes(app: FastifyInstance) {
     withTenant(db, ctxOf(req), async (tx) => {
       const c = (await tx.query('SELECT * FROM crm_contacts WHERE id = $1', [req.params.id])).rows[0];
       if (!c) throw new AppError(404, 'contact_not_found');
-      const [orders, acts] = await Promise.all([
-        tx.query(`SELECT o.id, o.title, o.amount, o.stage, o.due_date, o.version, o.created_at,
+      const [orders, acts] = await inSeq([
+        () => tx.query(`SELECT o.id, o.title, o.amount, o.stage, o.due_date, o.version, o.created_at,
                          coalesce((SELECT sum(amount) FROM crm_payments p WHERE p.tenant_id = o.tenant_id AND p.order_id = o.id), 0)::bigint AS paid
                   FROM crm_orders o WHERE o.contact_id = $1 ORDER BY o.created_at DESC LIMIT 100`, [req.params.id]),
-        tx.query(`SELECT a.id, a.kind, a.text, a.due_at, a.done_at, a.order_id, a.created_at, u.name AS user_name
+        () => tx.query(`SELECT a.id, a.kind, a.text, a.due_at, a.done_at, a.order_id, a.created_at, u.name AS user_name
                   FROM crm_activities a LEFT JOIN users u ON u.tenant_id = a.tenant_id AND u.id = a.user_id
                   WHERE a.contact_id = $1 ORDER BY a.created_at DESC LIMIT 100`, [req.params.id]),
       ]);

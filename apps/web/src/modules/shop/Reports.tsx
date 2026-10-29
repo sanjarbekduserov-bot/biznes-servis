@@ -62,7 +62,7 @@ export function Reports() {
   return (
     <div style={{ display: 'grid', gap: 16 }}>
       <div>
-        <div className="tabs" style={{ overflowX: 'auto', flexWrap: 'nowrap' }}>
+        <div className="tabs" style={{ flexWrap: 'wrap' }}>
           {ps.map((p) => <button key={p.id} className="btn chip" aria-pressed={preset === p.id} onClick={() => setPreset(p.id)}>{p.label}</button>)}
           <button className="btn chip" aria-pressed={preset === 'custom'} onClick={() => setPreset('custom')}>Davr…</button>
         </div>

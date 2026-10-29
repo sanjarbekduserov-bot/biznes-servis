@@ -4,7 +4,7 @@ import { z } from 'zod';
 import {
   AttendanceMark, EmployeeCreate, EmployeeUpdate, IsoDate, SalaryAdjustmentCreate, SalaryPay, Uuid, Flag,
 } from '@biznes/schemas';
-import { callFn, withTenant } from '../lib/db.js';
+import { callFn, withTenant, inSeq } from '../lib/db.js';
 import { ctxOf, idemKey } from '../lib/ctx.js';
 
 // Xodimlar moduli (TZ 2.0, 2.1 va 3.5): xodimlar, davomat, avans/jarima/bonus, oylik.
@@ -47,12 +47,12 @@ export async function staffRoutes(app: FastifyInstance) {
     const m = req.query.month ?? null;
     const args = [req.params.id, m];
     const range = `date_trunc('month', coalesce($2::date, (now() AT TIME ZONE (SELECT timezone FROM tenants WHERE id = app_tenant()))::date))::date`;
-    const [att, adj, pay] = await Promise.all([
-      tx.query(`SELECT day, check_in, check_out, late_min FROM attendance
+    const [att, adj, pay] = await inSeq([
+      () => tx.query(`SELECT day, check_in, check_out, late_min FROM attendance
                 WHERE employee_id = $1 AND day >= ${range} AND day < (${range} + interval '1 month')::date ORDER BY day`, args),
-      tx.query(`SELECT id, kind, amount, day, note, cancelled, created_at FROM salary_adjustments
+      () => tx.query(`SELECT id, kind, amount, day, note, cancelled, created_at FROM salary_adjustments
                 WHERE employee_id = $1 AND day >= ${range} AND day < (${range} + interval '1 month')::date ORDER BY day, created_at`, args),
-      tx.query(`SELECT id, amount, method, created_at FROM salary_payments
+      () => tx.query(`SELECT id, amount, method, created_at FROM salary_payments
                 WHERE employee_id = $1 AND month = ${range} ORDER BY created_at`, args),
     ]);
     return { attendance: att.rows, adjustments: adj.rows, payments: pay.rows };
