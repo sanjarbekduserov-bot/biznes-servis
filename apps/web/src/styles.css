@@ -371,7 +371,7 @@ table.card { padding: 0; border-collapse: separate; border-spacing: 0; overflow:
 @media (min-width: 1024px) { .sheet > .card.import-sheet { width: 760px; } }
 .import-sheet { overflow-y: auto; }
 .report-grid { display: grid; gap: 16px; }
-@media (min-width: 1024px) { .report-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .report-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
 .bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 6px; }
 .bar > span { display: block; height: 100%; background: var(--lazurit); border-radius: 4px; }
 .daychart { width: 100%; height: auto; margin-top: 12px; touch-action: pan-y; }
@@ -397,7 +397,7 @@ table.card { padding: 0; border-collapse: separate; border-spacing: 0; overflow:
 @media (min-width: 1024px) { .cart-close { display: none; } }
 
 /* ---- skrinshotlardan keyingi tuzatishlar */
-@media (min-width: 1024px) { .shell { background: linear-gradient(to right, var(--surface) var(--nav-w), transparent var(--nav-w)); } }
+@media (min-width: 1024px) { .shell { background: linear-gradient(to right, var(--surface) calc(var(--nav-w) - 1px), var(--line) calc(var(--nav-w) - 1px), var(--line) var(--nav-w), transparent var(--nav-w)); } }
 .kassa { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) { .kassa { grid-template-columns: minmax(0, 1fr) 400px; } }
 .kassa > section { min-width: 0; }
