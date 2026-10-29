@@ -92,8 +92,9 @@ export function Dashboard() {
         </div>
       </section>
 
+      <div className="two-thirds stack">
       {/* Grafik */}
-      <section className="card two-thirds fill">
+      <section className="card">
         <div className="section-head">
           <h2>Savdo {period} kunda{rep.data ? `: ${somShort(rep.data.totals.revenue)}` : ''}</h2>
           <div className="tabs" role="tablist" style={{ margin: 0 }}>
@@ -112,6 +113,24 @@ export function Dashboard() {
           </div>
         )}
       </section>
+
+      {/* Eng ko'p sotilgan */}
+      <section className="card">
+        <div className="section-head"><h2>Ko'p sotilgan ({period} kun)</h2><a href="#/hisobot">Hisobot</a></div>
+        {!rep.data ? <div className="skeleton" style={{ height: 120 }} /> : rep.data.top_products.length === 0
+          ? <p className="muted">Bu davrda sotuv yo'q.</p> : (
+            <div className="rank">
+              {rep.data.top_products.slice(0, 5).map((p) => (
+                <div key={p.product_id} className="item">
+                  <span>{p.name}</span><span className="num">{somShort(p.revenue)}</span>
+                  <div className="bar"><span style={{ width: `${(p.revenue / rep.data!.top_products[0]!.revenue) * 100}%` }} /></div>
+                </div>
+              ))}
+            </div>
+          )}
+      </section>
+
+      </div>
 
       <div className="third stack">
       {/* To'lov turlari */}
@@ -171,32 +190,15 @@ export function Dashboard() {
         </div>
       </section>
 
-      </div>
-
-      {/* Eng ko'p sotilgan */}
-      <section className="card third">
-        <div className="section-head"><h2>Ko'p sotilgan ({period} kun)</h2><a href="#/hisobot">Hisobot</a></div>
-        {!rep.data ? <div className="skeleton" style={{ height: 120 }} /> : rep.data.top_products.length === 0
-          ? <p className="muted">Bu davrda sotuv yo'q.</p> : (
-            <div className="rank">
-              {rep.data.top_products.slice(0, 5).map((p) => (
-                <div key={p.product_id} className="item">
-                  <span>{p.name}</span><span className="num">{somShort(p.revenue)}</span>
-                  <div className="bar"><span style={{ width: `${(p.revenue / rep.data!.top_products[0]!.revenue) * 100}%` }} /></div>
-                </div>
-              ))}
-            </div>
-          )}
-      </section>
-
-      <BranchCompare period={period} />
+        <BranchCompare period={period} />
 
       {/* Tezkor amallar (telefonda qulay) */}
-      <section className="third quick">
+      <section className="quick">
         {can('sale.create') && <a className="btn btn-primary" href="#/kassa"><ShoppingBasket size={19} aria-hidden />Kassani ochish</a>}
         {can('purchase.create') && <a className="btn" href="#/kirim"><Truck size={19} aria-hidden />Kirim qilish</a>}
         {can('debt.read') && <a className="btn" href="#/qarzlar"><Wallet size={19} aria-hidden />Qarz to'lovi</a>}
       </section>
+      </div>
     </div>
   );
 }
@@ -222,7 +224,7 @@ function BranchCompare({ period }: { period: number }) {
   if (!show) return null;
   const max = Math.max(...(q.data ?? []).map((b) => b.r.totals.revenue), 1);
   return (
-    <section className="card third">
+    <section className="card">
       <h2 className="h2">Filiallar ({period} kun)</h2>
       {!q.data ? <div className="skeleton" style={{ height: 90 }} /> : (
         <div className="rank">
