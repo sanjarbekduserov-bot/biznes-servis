@@ -6,6 +6,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # faqat ci-screens tarmog'iga skrinshotlar uchun
     services:
       postgres:
         image: postgres:16
@@ -47,6 +49,16 @@ jobs:
         run: |
           pnpm --filter @biznes/e2e exec playwright install --with-deps chromium >/dev/null
           ci/step.sh e2e pnpm --filter @biznes/e2e e2e
+      - name: Skrinshotlar (dizayn ko'rib chiqish uchun)
+        if: github.ref == 'refs/heads/main'
+        env:
+          SCREENS: '1'
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pnpm --filter @biznes/e2e exec playwright test tests/screens.spec.ts --retries=0 || true
+          cd e2e/screens && git init -q && git checkout -q -b ci-screens && git add -A \
+            && git -c user.name=ci -c user.email=ci@localhost commit -qm "skrinshotlar ${GITHUB_SHA}" \
+            && git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screens || true
       - name: Bog'liqliklar auditi
         run: ci/step.sh audit pnpm audit --prod --audit-level high
 
