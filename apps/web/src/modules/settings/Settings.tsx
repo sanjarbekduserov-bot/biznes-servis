@@ -3,8 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
 
-interface Tenant { name: string; slug: string; plan: string; timezone: string;
-  settings: { nasiya_days: number; payable_days: number; report_hour: number; reminder_hour: number } }
+import type { TenantInfo as Tenant } from '../../shared/tenant';
 interface User { id: string; name: string; phone: string; role: string; status: string; locked: boolean }
 interface Device { id: string; name: string; approved: boolean; user_name: string; created_at: string }
 
@@ -40,7 +39,8 @@ function ShopSettings({ canEdit }: { canEdit: boolean }) {
       const f = new FormData(e.currentTarget);
       const num = (k: string) => Number(f.get(k));
       save.mutate({ name: String(f.get('name')), nasiya_days: num('nasiya_days'), payable_days: num('payable_days'),
-        report_hour: num('report_hour'), reminder_hour: num('reminder_hour') });
+        report_hour: num('report_hour'), reminder_hour: num('reminder_hour'),
+        ...(f.get('work_days') ? { work_days: num('work_days') } : {}) });
     }}>
       <h2 style={{ marginTop: 0, fontSize: 17 }}>Do'kon</h2>
       <p className="muted">Kod: <strong>{t.data.slug}</strong> · Tarif: {t.data.plan}</p>
@@ -50,6 +50,10 @@ function ShopSettings({ canEdit }: { canEdit: boolean }) {
         <div className="field"><label htmlFor="sp">Yetkazib beruvchiga to'lov muddati (kun)</label><input id="sp" name="payable_days" type="number" min={0} max={365} className="input" defaultValue={s.payable_days} /></div>
         <div className="field"><label htmlFor="sr">Kechki hisobot soati</label><input id="sr" name="report_hour" type="number" min={0} max={23} className="input" defaultValue={s.report_hour} /></div>
         <div className="field"><label htmlFor="sm">Qarz eslatmasi soati</label><input id="sm" name="reminder_hour" type="number" min={0} max={23} className="input" defaultValue={s.reminder_hour} /></div>
+        {t.data.modules.includes('staff') && (
+          <div className="field"><label htmlFor="sw">Oydagi ish kunlari (oylik hisobi uchun)</label>
+            <input id="sw" name="work_days" type="number" min={1} max={31} className="input" defaultValue={s.work_days ?? 26} /></div>
+        )}
         {canEdit && <button className="btn btn-primary" disabled={save.isPending}>Saqlash</button>}
       </fieldset>
       {msg && <p role="status">{msg}</p>}

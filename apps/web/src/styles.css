@@ -108,3 +108,27 @@ button, input, select { font: inherit; color: inherit; }
 .bottomnav { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); overflow-x: auto; }
 .nav-full { display: none; }
 @media (min-width: 1024px) { .nav-full { display: inline; } .bottomnav .only-mobile { display: none; } }
+
+/* 3-bosqich: menyu, davomat, CRM doskasi, obuna */
+.nav-more { display: block; }
+@media (max-width: 1023px) { .nav-extra { display: none; } }
+@media (min-width: 1024px) { .nav-more { display: none !important; } }
+.menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.menu-grid a { text-decoration: none; color: var(--text); font-weight: 600; min-height: 64px; display: flex; align-items: center; }
+.banner-bad { border-color: var(--danger); color: var(--danger); }
+.big-action { min-height: 120px; font-size: 28px; font-weight: 700; border-radius: var(--r-md); width: 100%; }
+.payroll-lines { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-top: 8px; font-size: 14px; }
+.payroll-lines span:nth-child(odd) { color: var(--muted); }
+.only-desktop-flex { display: none; }
+@media (min-width: 1024px) { .only-desktop-flex { display: flex; } }
+.kanban { gap: 12px; overflow-x: auto; align-items: flex-start; padding-bottom: 8px; }
+.kanban-col { flex: 1 0 220px; display: grid; gap: 8px; align-content: start; min-height: 240px;
+  background: color-mix(in srgb, var(--muted) 8%, transparent); border-radius: var(--r-md); padding: 10px; }
+.kanban-col header { display: flex; justify-content: space-between; gap: 6px; font-size: 14px; }
+.crm-card { display: grid; gap: 4px; cursor: pointer; padding: 12px; }
+.crm-card[draggable="true"] { cursor: grab; }
+.plans { display: grid; gap: 12px; }
+@media (min-width: 700px) { .plans { grid-template-columns: 1fr 1fr; } }
+.plan { text-align: left; display: grid; gap: 6px; cursor: pointer; }
+.plan[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 30%, transparent); }
+.plan ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
