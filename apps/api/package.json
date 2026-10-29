@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit -p .",
     "migrate": "tsx --env-file-if-exists=../../.env scripts/migrate.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "demo-seed": "tsx --env-file-if-exists=../../.env scripts/demo-seed.ts"
   },
   "dependencies": {
     "@biznes/schemas": "workspace:*",

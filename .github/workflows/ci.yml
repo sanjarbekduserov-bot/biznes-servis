@@ -41,6 +41,8 @@ jobs:
         run: ci/step.sh web-tests pnpm --filter @biznes/web test
       - name: Build
         run: ci/step.sh build pnpm -r build
+      - name: Demo do'kon (namunaviy ma'lumot)
+        run: ci/step.sh demo env DATABASE_OWNER_URL=postgres://app_owner:owner_parol@127.0.0.1:5432/biznes pnpm demo
       - name: Brauzer testi (oflayn sotuv)
         run: |
           pnpm --filter @biznes/e2e exec playwright install --with-deps chromium >/dev/null

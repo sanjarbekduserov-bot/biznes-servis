@@ -11,6 +11,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "db:migrate": "pnpm --filter @biznes/api migrate",
-    "db:test": "bash db/tests/run.sh"
+    "db:test": "bash db/tests/run.sh",
+    "demo": "pnpm --filter @biznes/api demo-seed"
   }
 }

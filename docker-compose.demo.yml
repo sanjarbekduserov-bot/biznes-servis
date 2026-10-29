@@ -1,0 +1,52 @@
+# Butun tizimni o'z kompyuteringizda sinab ko'rish (Docker Desktop kerak):
+#   docker compose -f docker-compose.demo.yml up --build
+# Brauzerda: http://localhost:5173  — do'kon kodi "demo", telefon +998900000001, PIN 1111.
+# Super-admin: http://localhost:5173/#/admin — kalit: demo-admin-kalit-0123456789abcdef0123
+# To'xtatish: Ctrl+C.  Hammasini o'chirib boshidan: docker compose -f docker-compose.demo.yml down -v
+x-env: &env
+  NODE_ENV: development
+  DATABASE_URL: postgres://app_user:user_parol@postgres:5432/biznes
+  DATABASE_SYSTEM_URL: postgres://app_system:system_parol@postgres:5432/biznes
+  DATABASE_WORKER_URL: postgres://app_worker:worker_parol@postgres:5432/biznes
+  DATABASE_OWNER_URL: postgres://app_owner:owner_parol@postgres:5432/biznes
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: demo-jwt-secret-faqat-sinov-uchun-0123456789
+  ADMIN_API_KEY: demo-admin-kalit-0123456789abcdef0123
+  CORS_ORIGIN: http://localhost:5173
+  APP_URL: http://localhost:5173
+
+services:
+  postgres:
+    image: postgres:16
+    environment: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: biznes }
+    volumes:
+      - demo_pg:/var/lib/postgresql/data
+      - ./db/roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d biznes"], interval: 3s, retries: 20 }
+  redis:
+    image: redis:7
+  app:
+    build: { context: ., dockerfile: Dockerfile.demo }
+    image: biznes-demo
+    # Bir marta: migratsiyalar va demo do'kon (qayta ishga tushirilsa — o'tkazib yuboriladi)
+    command: sh -c "pnpm db:migrate && pnpm demo"
+    environment: *env
+    depends_on: { postgres: { condition: service_healthy } }
+  api:
+    image: biznes-demo
+    command: node apps/api/dist/server.js
+    environment: *env
+    ports: ["8080:8080"]
+    depends_on: { app: { condition: service_completed_successfully }, redis: { condition: service_started } }
+  worker:
+    image: biznes-demo
+    command: node apps/worker/dist/index.js
+    environment: *env
+    depends_on: { app: { condition: service_completed_successfully }, redis: { condition: service_started } }
+  web:
+    image: biznes-demo
+    command: pnpm --filter @biznes/web exec vite preview --host 0.0.0.0 --port 5173 --strictPort
+    ports: ["5173:5173"]
+    depends_on: { api: { condition: service_started } }
+volumes:
+  demo_pg: {}
