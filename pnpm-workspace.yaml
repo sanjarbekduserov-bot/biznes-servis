@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+  - "e2e"
 
 # registry'da 1.0.10 topilmadi (404) — barqaror versiyaga mahkamlangan
 overrides:
