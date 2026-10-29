@@ -111,10 +111,10 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
         details: err.validation.map((v) => ({ path: v.instancePath, message: v.message })),
       });
     }
-    const status = (err as { statusCode?: number }).statusCode;
+    const { statusCode: status, message } = err as { statusCode?: number; message?: string };
     if (status === 429) return reply.status(429).send(err);
     if (status && status >= 400 && status < 500) {
-      return reply.status(status).send({ code: 'bad_request', message: err.message });
+      return reply.status(status).send({ code: 'bad_request', message: message ?? MESSAGES.validation });
     }
     req.log.error({ err }, 'kutilmagan xato');
     return reply.status(500).send({ code: 'internal', message: MESSAGES.internal });
