@@ -1,4 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
+import { Banknote, Download, Receipt, ShoppingCart, TrendingUp } from 'lucide-react';
+import { Avatar, Kpi } from '../../shared/ui/kit';
 import { useQuery } from '@tanstack/react-query';
 import { BASE, api } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
@@ -38,14 +40,6 @@ function presets() {
   ];
 }
 
-// O'zgarish foizi: oldingi davr 0 bo'lsa ko'rsatilmaydi
-function Delta({ now, before }: { now: number; before: number }) {
-  if (!before) return null;
-  const p = Math.round(((now - before) / before) * 100);
-  const up = p >= 0;
-  return <small className={up ? 'delta-up' : 'delta-down'}>{up ? '▲' : '▼'} {Math.abs(p)}%</small>;
-}
-
 // Hisobotlar (TZ 2.1): davr tanlanadi — jamlar, kunlar grafigi, to'lov turlari, tovarlar, kassirlar, Excel'ga yuklash.
 export function Reports() {
   const ps = useMemo(presets, []);
@@ -75,11 +69,11 @@ export function Reports() {
       </div>
 
       {q.isError && <p className="error">{(q.error as Error).message}</p>}
-      <div className="kpis">
-        <Kpi label="Savdo" v={r && somShort(r.totals.revenue)} d={r && <Delta now={r.totals.revenue} before={r.previous.revenue} />} />
-        <Kpi label="Foyda" v={r && somShort(r.totals.profit)} d={r && <Delta now={r.totals.profit} before={r.previous.profit} />} />
-        <Kpi label="Sotuvlar" v={r && String(r.totals.sales_count)} d={r && <Delta now={r.totals.sales_count} before={r.previous.sales_count} />} />
-        <Kpi label="O'rtacha chek" v={r && somShort(r.totals.avg_check)} d={r && <small className="muted">marja {String(r.totals.margin).replace('.', ',')}%</small>} />
+      <div className="kpis2" style={{ margin: 0 }}>
+        <Kpi icon={Banknote} tone="info" label="Savdo" value={r ? somShort(r.totals.revenue) : '—'} delta={r && pct(r.totals.revenue, r.previous.revenue)} hint="oldingi davrga nisbatan" />
+        <Kpi icon={TrendingUp} tone="ok" label="Foyda" value={r ? somShort(r.totals.profit) : '—'} delta={r && pct(r.totals.profit, r.previous.profit)} hint={r ? `marja ${String(r.totals.margin).replace('.', ',')}%` : undefined} />
+        <Kpi icon={Receipt} tone="violet" label="Sotuvlar" value={r ? r.totals.sales_count : '—'} delta={r && pct(r.totals.sales_count, r.previous.sales_count)} />
+        <Kpi icon={ShoppingCart} tone="warn" label="O'rtacha chek" value={r ? somShort(r.totals.avg_check) : '—'} hint={r?.totals.cancelled ? `${r.totals.cancelled} ta bekor` : undefined} />
       </div>
 
       {r && r.days > 1 && <DayChart days={r.by_day} />}
@@ -100,17 +94,16 @@ export function Reports() {
           <div className="card">
             <h2 className="h2">Eng ko'p sotilgan tovarlar</h2>
             {r.top_products.length === 0 && <p className="muted">Bu davrda sotuv yo'q.</p>}
-            <table className="table compact">
-              <tbody>
-                {r.top_products.map((p, i) => (
-                  <tr key={p.product_id}>
-                    <td className="muted num">{i + 1}</td>
-                    <td>{p.name}<br /><small className="muted num">{qty(p.qty)} {p.unit} · foyda {somShort(p.profit)}</small></td>
-                    <td className="num" style={{ textAlign: 'right' }}>{somShort(p.revenue)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="ranked">
+              {r.top_products.map((p, i) => (
+                <div key={p.product_id} className="rk">
+                  <span className={`rk-n${i < 3 ? ' top' : ''}`}>{i + 1}</span>
+                  <span className="rk-body"><span className="row"><b>{p.name}</b><b className="num">{somShort(p.revenue)}</b></span>
+                    <small className="muted num">{qty(p.qty)} {p.unit} · foyda {somShort(p.profit)}</small>
+                    <div className="track mini"><span style={{ width: `${(p.revenue / r.top_products[0]!.revenue) * 100}%` }} /></div></span>
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="card">
@@ -120,17 +113,19 @@ export function Reports() {
 
           <div className="card">
             <h2 className="h2">Kassirlar</h2>
-            {r.by_cashier.map((c) => (
-              <div key={c.user_id} className="row" style={{ padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
-                <span>{c.name}<br /><small className="muted">{c.sales_count} ta sotuv{c.cancelled ? ` · ${c.cancelled} bekor` : ''}</small></span>
-                <span className="num">{som(c.revenue)}</span>
-              </div>
-            ))}
-            {r.by_hour.length > 0 && (
-              <p className="muted" style={{ marginBottom: 0 }}>Eng gavjum soat: <strong>{
-                [...r.by_hour].sort((a, b) => b.revenue - a.revenue)[0]!.hour}:00</strong></p>
-            )}
+            <div className="mini-list">
+              {r.by_cashier.map((c) => (
+                <div key={c.user_id} className="who2">
+                  <Avatar name={c.name} size={38} />
+                  <span style={{ flex: 1 }}><b>{c.name}</b><small>{c.sales_count} ta sotuv{c.cancelled ? ` · ${c.cancelled} bekor` : ''}</small>
+                    <div className="track mini"><span className="t-violet" style={{ width: `${r.totals.revenue ? (c.revenue / r.totals.revenue) * 100 : 0}%` }} /></div></span>
+                  <b className="num">{som(c.revenue)}</b>
+                </div>
+              ))}
+            </div>
           </div>
+
+          {r.by_hour.length > 0 && <Hours rows={r.by_hour} />}
 
           <div className="card">
             <h2 className="h2">Ombor</h2>
@@ -157,11 +152,29 @@ export function Reports() {
   );
 }
 
-function Kpi({ label, v, d }: { label: string; v: string | undefined; d?: ReactNode }) {
+const pct = (now: number, before: number) => (before ? Math.round(((now - before) / before) * 100) : null);
+
+// Soatlar bo'yicha savdo: qachon gavjum
+function Hours({ rows }: { rows: Report['by_hour'] }) {
+  const by = new Map(rows.map((h) => [h.hour, h]));
+  const hours = Array.from({ length: 15 }, (_, i) => i + 7);   // 07:00 – 21:00
+  const max = Math.max(1, ...rows.map((h) => h.revenue));
+  const peak = [...rows].sort((a, b) => b.revenue - a.revenue)[0]!;
   return (
-    <div className="card kpi"><div className="label">{label}</div>
-      {v === undefined ? <div className="skeleton" style={{ marginTop: 8 }} /> : <div className="value num">{v}</div>}
-      {d}
+    <div className="card">
+      <div className="card-title"><h2>Soatlar bo'yicha</h2><small>Eng gavjum soat: <b>{peak.hour}:00</b></small></div>
+      <div className="colchart hours" role="img" aria-label="Soatlar bo'yicha savdo">
+        {hours.map((h) => {
+          const x = by.get(h);
+          return (
+            <div key={h} className={x && x.hour === peak.hour ? 'now' : undefined} title={x ? `${h}:00 — ${som(x.revenue)}, ${x.sales_count} ta` : `${h}:00`}>
+              <span className="v" />
+              <span className="c" style={{ height: `${Math.max(3, ((x?.revenue ?? 0) / max) * 100)}%` }} />
+              <span className="m">{h % 2 ? '' : h}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -239,8 +252,8 @@ function Export({ from, to }: { from: string; to: string }) {
     <div className="card">
       <h2 className="h2">Excel'ga yuklab olish</h2>
       <div className="toolbar" style={{ marginBottom: 0 }}>
-        <button className="btn" disabled={busy !== ''} onClick={() => void download('sales')}>{busy === 'sales' ? 'Tayyorlanmoqda…' : 'Sotuvlar (har qator)'}</button>
-        <button className="btn" disabled={busy !== ''} onClick={() => void download('products')}>{busy === 'products' ? 'Tayyorlanmoqda…' : 'Tovarlar bo\'yicha'}</button>
+        <button className="btn" disabled={busy !== ''} onClick={() => void download('sales')}><Download size={17} aria-hidden />{busy === 'sales' ? 'Tayyorlanmoqda…' : 'Sotuvlar (har qator)'}</button>
+        <button className="btn" disabled={busy !== ''} onClick={() => void download('products')}><Download size={17} aria-hidden />{busy === 'products' ? 'Tayyorlanmoqda…' : 'Tovarlar bo\'yicha'}</button>
       </div>
     </div>
   );

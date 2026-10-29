@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ProductCreate, type Product } from '@biznes/schemas';
 import { ApiError, api } from '../../shared/api/client';
-import { qty, som } from '../../shared/format';
+import { ArrowLeftRight, ClipboardCheck, Package, PackageOpen, Pencil, Plus, Search, TrendingUp, Warehouse } from 'lucide-react';
+import { qty, som, somShort } from '../../shared/format';
+import { Empty, Kpi, toneOf } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
 import { CameraScanner } from '../../shared/CameraScanner';
 import { useBranches } from '../../shared/branch';
@@ -31,41 +33,82 @@ export function Products() {
     queryKey: ['products-admin', q, low],
     queryFn: () => api<{ items: Product[] }>(`/v1/products?limit=100${q ? `&q=${encodeURIComponent(q)}` : ''}${low ? '&low=1' : ''}`),
   });
+  // Umumiy ko'rsatkichlar uchun to'liq ro'yxat (filtrsiz)
+  const all = useQuery({ queryKey: ['products-admin', '', false], queryFn: () => api<{ items: Product[] }>('/v1/products?limit=100') });
+  const [cat, setCat] = useState('');
+  const everything = all.data?.items ?? [];
+  const cats = [...new Set(everything.map((p) => p.category).filter(Boolean))].sort();
+  const lowN = everything.filter((p) => p.stock <= p.min_stock).length;
+  const value = everything.reduce((s, p) => s + Math.max(0, p.stock) * p.buy_price, 0);
+  const sellValue = everything.reduce((s, p) => s + Math.max(0, p.stock) * p.sell_price, 0);
+  const items = (list.data?.items ?? []).filter((p) => !cat || p.category === cat);
+  const margin = (p: Product) => (p.sell_price > 0 ? Math.round(((p.sell_price - p.buy_price) / p.sell_price) * 100) : 0);
 
   return (
     <div>
-      <div className="toolbar">
-        <input className="input" placeholder="Nomi, kodi yoki shtrix-kod" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Qidirish" />
-        <button className="btn chip" aria-pressed={low} onClick={() => setLow(!low)}>Kam qolgan</button>
-        {canWrite && <button className="btn btn-primary" onClick={() => setEdit('new')}>+ Tovar</button>}
+      <div className="kpis2">
+        <Kpi icon={Package} tone="info" label="Tovarlar" value={all.data ? everything.length : '—'} hint={`${cats.length} kategoriya`} />
+        <Kpi icon={Warehouse} tone="violet" label="Ombor (kirim narxida)" value={all.data ? somShort(value) : '—'} hint={`sotuvda ${somShort(sellValue)}`} />
+        <Kpi icon={TrendingUp} tone="ok" label="Kutilayotgan foyda" value={all.data ? somShort(sellValue - value) : '—'} hint="qoldiqdagi tovardan" />
+        <Kpi icon={PackageOpen} tone={lowN ? 'warn' : 'ok'} label="Kam qolgan" value={all.data ? lowN : '—'} hint={lowN ? "to'ldirish kerak" : 'hammasi yetarli'} onClick={() => setLow(true)} />
       </div>
-      {needBranch && <p className="muted">Qoldiq — barcha filiallar jami. Sanoq va ko'chirish uchun yuqorida filialni tanlang.</p>}
+      <div className="toolbar">
+        <label className="search"><Search size={18} aria-hidden />
+          <input className="input" placeholder="Nomi, kodi yoki shtrix-kod" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Qidirish" /></label>
+        <button className="btn chip" aria-pressed={low} onClick={() => setLow(!low)}><PackageOpen size={16} aria-hidden />Kam qolgan</button>
+        {canWrite && <button className="btn btn-primary" onClick={() => setEdit('new')}><Plus size={18} aria-hidden />Tovar</button>}
+      </div>
+      {cats.length > 1 && (
+        <div className="cats">
+          <button className="btn chip" aria-pressed={!cat} onClick={() => setCat('')}>Hammasi</button>
+          {cats.map((c) => <button key={c} className="btn chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>)}
+        </div>
+      )}
+      {needBranch && <p className="banner">Qoldiq — barcha filiallar jami. Sanoq va ko'chirish uchun yuqorida filialni tanlang.</p>}
       {list.isError && <p className="error">Yuklanmadi.</p>}
-      {list.data?.items.length === 0 && <p className="muted">{q || low ? 'Topilmadi.' : "Hali tovar yo'q. Birinchi tovarni qo'shing."}</p>}
+      {list.data && items.length === 0 && (
+        <Empty icon={Package} title={q || low || cat ? 'Topilmadi' : "Hali tovar yo'q"}>{q || low || cat ? "Filtrni o'zgartirib ko'ring." : "Birinchi tovarni qo'shing yoki Sozlamalar → Eski fayldan yuklang."}</Empty>
+      )}
 
       <div className="list only-mobile">
-        {list.data?.items.map((p) => (
-          <button key={p.id} className="card row" style={{ textAlign: 'left' }} onClick={() => canWrite && setEdit(p)}>
-            <span><strong>{p.name}</strong><br /><small className="muted">{p.code} · {som(p.sell_price)}</small></span>
-            <span className={`num ${p.stock <= p.min_stock ? 'badge badge-warn' : ''}`}>{qty(p.stock)} {p.unit}</span>
+        {items.map((p) => (
+          <button key={p.id} className="card" onClick={() => canWrite && setEdit(p)}>
+            <div className="who2">
+              <span className={`ptile t-${toneOf(p.category || p.name)}`} aria-hidden>{(p.category || p.name).slice(0, 1).toUpperCase()}</span>
+              <span style={{ flex: 1 }}><b>{p.name}</b><small>{p.code} · {som(p.sell_price)}</small></span>
+              <StockPill p={p} />
+            </div>
           </button>
         ))}
       </div>
-      <table className="table only-desktop card">
-        <thead><tr><th>Kod</th><th>Nomi</th><th>Kategoriya</th><th>Kirim narxi</th><th>Sotuv narxi</th><th>Qoldiq</th><th /></tr></thead>
-        <tbody>
-          {list.data?.items.map((p) => (
-            <tr key={p.id}>
-              <td>{p.code}</td><td>{p.name}</td><td>{p.category}</td>
-              <td className="num">{som(p.buy_price)}</td><td className="num">{som(p.sell_price)}</td>
-              <td className="num">{p.stock <= p.min_stock ? <span className="badge badge-warn">{qty(p.stock)} {p.unit}</span> : `${qty(p.stock)} ${p.unit}`}</td>
-              <td>{canWrite && <><button className="btn" onClick={() => setEdit(p)}>Tahrirlash</button>
-                {!needBranch && <> <button className="btn" onClick={() => setAdjust(p)}>Sanoq</button></>}
-                {multi && !needBranch && <> <button className="btn" onClick={() => setTransfer(p)}>Ko'chirish</button></>}</>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {items.length > 0 && (
+        <section className="card only-desktop-block">
+          <table className="dtable">
+            <thead><tr><th>Tovar</th><th>Kategoriya</th><th className="r">Kirim narxi</th><th className="r">Sotuv narxi</th><th className="r">Marja</th><th style={{ width: 190 }}>Qoldiq</th><th /></tr></thead>
+            <tbody>
+              {items.map((p) => (
+                <tr key={p.id} className={canWrite ? 'click' : undefined} onClick={() => canWrite && setEdit(p)}>
+                  <td><div className="who2">
+                    <span className={`ptile t-${toneOf(p.category || p.name)}`} aria-hidden>{(p.category || p.name).slice(0, 1).toUpperCase()}</span>
+                    <span><b>{p.name}</b><small>{p.code}{p.barcodes.length ? ` · ${p.barcodes[0]}` : ''}</small></span></div></td>
+                  <td>{p.category ? <span className="pill plain">{p.category}</span> : <span className="muted">—</span>}</td>
+                  <td className="r num">{som(p.buy_price)}</td>
+                  <td className="r num"><b>{som(p.sell_price)}</b></td>
+                  <td className="r num"><span className={margin(p) >= 15 ? 'delta-up' : 'delta-down'}>{margin(p)}%</span></td>
+                  <td><StockBar p={p} /></td>
+                  <td className="r" onClick={(e) => e.stopPropagation()}>
+                    {canWrite && <div className="icon-actions">
+                      <button className="btn btn-ghost btn-icon" onClick={() => setEdit(p)} aria-label={`Tahrirlash: ${p.name}`} title="Tahrirlash"><Pencil size={17} /></button>
+                      {!needBranch && <button className="btn btn-ghost btn-icon" onClick={() => setAdjust(p)} aria-label={`Sanoq: ${p.name}`} title="Qoldiqni sanash"><ClipboardCheck size={17} /></button>}
+                      {multi && !needBranch && <button className="btn btn-ghost btn-icon" onClick={() => setTransfer(p)} aria-label={`Ko'chirish: ${p.name}`} title="Boshqa filialga ko'chirish"><ArrowLeftRight size={17} /></button>}
+                    </div>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       {edit && <ProductForm product={edit === 'new' ? null : edit} onClose={() => setEdit(null)}
         onAdjust={needBranch ? undefined : (p) => { setEdit(null); setAdjust(p); }}
@@ -74,6 +117,23 @@ export function Products() {
       {transfer && <TransferForm product={transfer} onClose={() => setTransfer(null)} />}
       {adjust && <AdjustForm product={adjust} onClose={() => setAdjust(null)}
         onSaved={() => { setAdjust(null); void qc.invalidateQueries({ queryKey: ['products-admin'] }); }} />}
+    </div>
+  );
+}
+
+function StockPill({ p }: { p: Product }) {
+  const low = p.stock <= p.min_stock;
+  return <span className={`pill ${p.stock <= 0 ? 't-bad' : low ? 't-warn' : 't-ok'}`}>{qty(p.stock)} {p.unit}</span>;
+}
+// Qoldiq: minimal qoldiqqa nisbatan (3 baravar va undan ko'p — to'liq)
+function StockBar({ p }: { p: Product }) {
+  const low = p.stock <= p.min_stock;
+  const full = Math.max(p.min_stock * 3, 1);
+  const w = Math.max(3, Math.min(100, (p.stock / full) * 100));
+  return (
+    <div className="stockbar">
+      <span className="num">{qty(p.stock)} {p.unit}{low && <small className="muted"> · min {qty(p.min_stock)}</small>}</span>
+      <div className="track mini"><span className={p.stock <= 0 ? 't-bad' : low ? 't-warn' : 't-ok'} style={{ width: `${w}%` }} /></div>
     </div>
   );
 }

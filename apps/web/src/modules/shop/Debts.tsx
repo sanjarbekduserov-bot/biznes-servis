@@ -1,53 +1,109 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api, post } from '../../shared/api/client';
-import { som } from '../../shared/format';
+import { AlertTriangle, CalendarClock, Phone, Search, Users, Wallet } from 'lucide-react';
+import { som, somShort } from '../../shared/format';
+import { Avatar, Empty, Kpi, PageBar, Tabs } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
 
 interface Debt { customer_id?: string; supplier_id?: string; name: string; phone: string | null;
-  balance: number; due_date: string | null; days_left: number | null }
+  balance: number; due_date: string | null; days_left: number | null; total?: number; paid?: number }
 
 function Status({ days }: { days: number | null }) {
-  if (days === null) return null;
-  if (days < 0) return <span className="badge badge-bad">Muddati o'tdi ({-days} kun)</span>;
-  if (days <= 2) return <span className="badge badge-warn">Yaqinlashdi ({days} kun)</span>;
-  return <span className="badge badge-ok">Muddatida</span>;
+  if (days === null) return <span className="pill plain">Muddatsiz</span>;
+  if (days < 0) return <span className="pill t-bad">Muddati o'tdi · {-days} kun</span>;
+  if (days <= 2) return <span className="pill t-warn">{days === 0 ? 'Bugun' : `${days} kun qoldi`}</span>;
+  return <span className="pill t-ok">Muddatida · {days} kun</span>;
 }
 
 // Qarzlar (TZ 1.0, 6.1): "Bizga" va "Biz to'laymiz", muddat bo'yicha, qo'ng'iroq va to'lov.
 export function Debts() {
   const canPayables = useAuth((s) => s.can('purchase.create'));
   const [tab, setTab] = useState<'in' | 'out'>('in');
+  const [filter, setFilter] = useState<'all' | 'over' | 'soon'>('all');
+  const [search, setSearch] = useState('');
   const [paying, setPaying] = useState<Debt | null>(null);
   const q = useQuery({
     queryKey: ['debts', tab],
     queryFn: () => api<Debt[]>(tab === 'in' ? '/v1/debts' : '/v1/payables'),
   });
-  const total = (q.data ?? []).reduce((s, d) => s + d.balance, 0);
+  const all = q.data ?? [];
+  const total = all.reduce((s, d) => s + d.balance, 0);
+  const over = all.filter((d) => d.days_left !== null && d.days_left < 0);
+  const soon = all.filter((d) => d.days_left !== null && d.days_left >= 0 && d.days_left <= 2);
+  const list = (filter === 'over' ? over : filter === 'soon' ? soon : all)
+    .filter((d) => !search || `${d.name} ${d.phone ?? ''}`.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => (a.days_left ?? 9999) - (b.days_left ?? 9999));
+  const who = tab === 'in' ? 'qarzdor' : 'yetkazib beruvchi';
 
   return (
     <div>
-      <div className="tabs" role="tablist">
-        <button role="tab" className="btn chip" aria-pressed={tab === 'in'} onClick={() => setTab('in')}>Bizga qarzdorlar</button>
-        {canPayables && <button role="tab" className="btn chip" aria-pressed={tab === 'out'} onClick={() => setTab('out')}>Biz to'laymiz</button>}
+      <PageBar>
+        <Tabs value={tab} onChange={(t) => { setTab(t); setFilter('all'); }} items={[
+          { id: 'in', label: 'Bizga qarzdorlar' }, ...(canPayables ? [{ id: 'out' as const, label: "Biz to'laymiz" }] : []),
+        ]} />
+      </PageBar>
+      <div className="kpis2">
+        <Kpi icon={Wallet} tone="info" label={tab === 'in' ? 'Jami bizga qarz' : "Jami biz to'laymiz"} value={q.data ? somShort(total) : '—'} hint={`${all.length} ${who}`} />
+        <Kpi icon={AlertTriangle} tone="bad" label="Muddati o'tgan" value={q.data ? somShort(over.reduce((s, d) => s + d.balance, 0)) : '—'} hint={`${over.length} ta`} onClick={() => setFilter('over')} />
+        <Kpi icon={CalendarClock} tone="warn" label="2 kun ichida" value={q.data ? somShort(soon.reduce((s, d) => s + d.balance, 0)) : '—'} hint={`${soon.length} ta`} onClick={() => setFilter('soon')} />
+        <Kpi icon={Users} tone="violet" label={tab === 'in' ? 'Eng katta qarz' : 'Eng katta'} value={all.length ? somShort(Math.max(...all.map((d) => d.balance))) : '—'}
+          hint={all.length ? [...all].sort((a, b) => b.balance - a.balance)[0]!.name : undefined} />
       </div>
-      <p className="muted">Jami: <strong className="num">{som(total)}</strong></p>
-      {q.data?.length === 0 && <p className="muted">Qarz yo'q.</p>}
-      <div className="list">
-        {q.data?.map((d) => (
-          <div key={d.customer_id ?? d.supplier_id} className="card row">
-            <span>
-              <strong>{d.name}</strong> <Status days={d.days_left} /><br />
-              <span className="num">{som(d.balance)}</span>
-              {d.due_date && <small className="muted"> · muddat {d.due_date}</small>}
-            </span>
-            <span style={{ display: 'flex', gap: 6 }}>
-              {d.phone && <a className="btn" href={`tel:${d.phone}`} aria-label={`Qo'ng'iroq: ${d.name}`}>Qo'ng'iroq</a>}
-              <button className="btn btn-primary" onClick={() => setPaying(d)}>To'lov</button>
-            </span>
+      <div className="toolbar">
+        <label className="search"><Search size={18} aria-hidden />
+          <input className="input" placeholder="Ism yoki telefon" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Qarzdor qidirish" /></label>
+        {(['all', 'over', 'soon'] as const).map((f) => (
+          <button key={f} className="btn chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            {{ all: 'Hammasi', over: "Muddati o'tgan", soon: 'Yaqinlashgan' }[f]}</button>
+        ))}
+      </div>
+      {q.data && list.length === 0 && <Empty icon={Wallet} title={all.length ? 'Bu filtrda qarz yo\'q' : "Qarz yo'q"}>{all.length ? '' : tab === 'in' ? "Nasiya sotuvlar shu yerda ko'rinadi." : "Nasiyaga olingan kirimlar shu yerda ko'rinadi."}</Empty>}
+
+      <div className="list only-mobile">
+        {list.map((d) => (
+          <div key={d.customer_id ?? d.supplier_id} className="card">
+            <div className="who2">
+              <Avatar name={d.name} />
+              <span style={{ flex: 1 }}><b>{d.name}</b><small>{d.phone ?? '—'}</small></span>
+              <b className="num">{som(d.balance)}</b>
+            </div>
+            <div className="row" style={{ marginTop: 10 }}>
+              <span><Status days={d.days_left} /></span>
+              <span style={{ display: 'flex', gap: 6 }}>
+                {d.phone && <a className="btn btn-icon" href={`tel:${d.phone}`} aria-label={`Qo'ng'iroq: ${d.name}`}><Phone size={18} /></a>}
+                <button className="btn btn-primary" onClick={() => setPaying(d)}>To'lov</button>
+              </span>
+            </div>
           </div>
         ))}
       </div>
+      {list.length > 0 && (
+        <section className="card only-desktop-block">
+          <table className="dtable">
+            <thead><tr><th>{tab === 'in' ? 'Mijoz' : 'Yetkazib beruvchi'}</th><th>Holat</th><th>Muddat</th><th style={{ width: 200 }}>To'langan</th><th className="r">Qoldiq qarz</th><th /></tr></thead>
+            <tbody>
+              {list.map((d) => {
+                const p = d.total ? Math.min(100, ((d.paid ?? 0) / d.total) * 100) : null;
+                return (
+                  <tr key={d.customer_id ?? d.supplier_id}>
+                    <td><div className="who2"><Avatar name={d.name} size={36} /><span><b>{d.name}</b><small>{d.phone ?? '—'}</small></span></div></td>
+                    <td><Status days={d.days_left} /></td>
+                    <td className="num muted">{d.due_date ? d.due_date.split('-').reverse().join('.') : '—'}</td>
+                    <td>{p !== null ? <div className="stockbar"><small className="muted num">{somShort(d.paid ?? 0)} / {somShort(d.total!)}</small>
+                      <div className="track mini"><span className="t-ok" style={{ width: `${p}%` }} /></div></div> : <span className="muted">—</span>}</td>
+                    <td className="r num"><b>{som(d.balance)}</b></td>
+                    <td className="r"><div className="icon-actions">
+                      {d.phone && <a className="btn btn-ghost btn-icon" href={`tel:${d.phone}`} aria-label={`Qo'ng'iroq: ${d.name}`} title={d.phone}><Phone size={17} /></a>}
+                      <button className="btn btn-primary" style={{ minHeight: 38 }} onClick={() => setPaying(d)}>To'lov</button>
+                    </div></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      )}
       {paying && <PayForm debt={paying} kind={tab} onClose={() => setPaying(null)} />}
     </div>
   );

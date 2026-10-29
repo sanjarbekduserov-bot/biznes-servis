@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ApiError, api, post } from '../../shared/api/client';
-import { som } from '../../shared/format';
+import { Check, ShieldCheck } from 'lucide-react';
+import { som, somShort } from '../../shared/format';
+import { Ring } from '../../shared/ui/kit';
 
 interface Plan { id: 'start' | 'biznes'; name: string; price: number; features: string[] }
 interface Invoice { id: string; number: number; plan: string; months: number; amount: number;
@@ -34,57 +36,88 @@ export function Billing() {
   const price = b.plans.find((p) => p.id === plan)!.price;
   const total = price * (months === 12 ? 10 : months);
   const days = b.days_left;
+  const tone = b.status === 'readonly' || (days !== null && days < 0) ? 'bad' : days !== null && days <= 3 ? 'warn' : 'ok';
+  const MOD: Record<string, string> = { shop: "Do'kon", staff: 'Xodimlar', crm: 'CRM' };
 
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: 760 }}>
-      <div className="card" style={{ borderColor: b.status === 'readonly' ? 'var(--danger)' : days !== null && days <= 3 ? 'var(--warning)' : undefined }}>
-        <div className="label muted">Joriy tarif</div>
-        <div style={{ fontSize: 22, fontWeight: 700 }}>{PLAN_NAMES[b.plan] ?? b.plan}</div>
-        {b.subscription_until
-          ? <p style={{ marginBottom: 0 }}>{days !== null && days >= 0 ? `${b.subscription_until} gacha (${days} kun qoldi)` : `Muddati tugagan: ${b.subscription_until}`}</p>
-          : <p className="muted" style={{ marginBottom: 0 }}>Muddat cheklanmagan</p>}
-        {b.status === 'readonly' && <p className="error">Obuna to'lanmagan: faqat ko'rish mumkin. Ma'lumotlaringiz saqlangan — to'lovdan keyin darhol ochiladi.</p>}
-      </div>
-
-      <div className="plans">
-        {b.plans.map((p) => (
-          <button key={p.id} className="card plan" aria-pressed={plan === p.id} onClick={() => setPlan(p.id)}>
-            <strong style={{ fontSize: 18 }}>{p.name}</strong>
-            <span className="num">{som(p.price)} / oy</span>
-            <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
-          </button>
-        ))}
-      </div>
-
-      <div className="card">
-        <div className="pays" role="group" aria-label="Muddat">
-          {MONTHS.map((m) => (
-            <button key={m} className="btn chip" aria-pressed={months === m} onClick={() => setMonths(m)}>
-              {m === 12 ? '1 yil (2 oy bepul)' : `${m} oy`}</button>
-          ))}
+    <div className="billing">
+      <section className={`card plan-hero t-${tone}`}>
+        <Ring value={days === null ? 100 : Math.max(0, Math.min(100, (days / 30) * 100))} size={92} stroke={10} tone={tone}
+          label={days === null ? '∞' : days >= 0 ? <>{days}<small> kun</small></> : '0'} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <span className="muted">Joriy tarif</span>
+          <h2 className="plan-name">{PLAN_NAMES[b.plan] ?? b.plan}</h2>
+          <p style={{ margin: 0 }}>{b.subscription_until
+            ? days !== null && days >= 0 ? <>Faol: <b>{b.subscription_until.split('-').reverse().join('.')}</b> gacha</> : <>Muddati tugagan: {b.subscription_until}</>
+            : 'Muddat cheklanmagan'}</p>
+          <div className="mods">{b.modules.map((m) => <span key={m} className="pill plain">{MOD[m] ?? m}</span>)}</div>
         </div>
-        <div className="total"><span>To'lov</span><span className="num">{som(total)}</span></div>
-        {!b.providers.payme && !b.providers.click && <p className="muted">Onlayn to'lov hali ulanmagan. To'lov uchun administratorga yozing.</p>}
-        {error && <p className="error" role="alert">{error}</p>}
-        <div className="toolbar">
-          {b.providers.payme && <button className="btn btn-primary" disabled={pay.isPending} onClick={() => pay.mutate('payme')}>Payme orqali to'lash</button>}
-          {b.providers.click && <button className="btn btn-primary" disabled={pay.isPending} onClick={() => pay.mutate('click')}>Click orqali to'lash</button>}
+        {b.status === 'readonly' && <p className="banner banner-bad" style={{ width: '100%', margin: 0 }}>Obuna to'lanmagan: faqat ko'rish mumkin. Ma'lumotlaringiz saqlangan — to'lovdan keyin darhol ochiladi.</p>}
+      </section>
+
+      <div className="split">
+        <div className="stack">
+          <div className="plans">
+            {b.plans.map((p) => (
+              <button key={p.id} className="card plan" aria-pressed={plan === p.id} onClick={() => setPlan(p.id)}>
+                <span className="plan-top"><strong style={{ fontSize: 18 }}>{p.name}</strong>
+                  {p.id === 'biznes' ? <span className="pill t-info">Tavsiya</span> : null}
+                  <span className="plan-check" aria-hidden>{plan === p.id && <Check size={16} />}</span></span>
+                <span className="plan-price"><b className="num">{somShort(p.price)}</b> so'm / oy</span>
+                <ul className="feat">{p.features.map((f) => <li key={f}><Check size={15} aria-hidden />{f}</li>)}</ul>
+              </button>
+            ))}
+          </div>
+          <section className="card">
+            <div className="card-title"><h2>Muddat</h2></div>
+            <div className="periods" role="group" aria-label="Muddat">
+              {MONTHS.map((m) => (
+                <button key={m} className="btn chip" aria-pressed={months === m} onClick={() => setMonths(m)}>
+                  {m === 12 ? '1 yil' : `${m} oy`}{m === 12 && <span className="pill t-ok">2 oy bepul</span>}</button>
+              ))}
+            </div>
+          </section>
         </div>
+        <aside className="card side-panel">
+          <h2 className="h2">To'lov</h2>
+          <dl className="kv" style={{ marginTop: 0 }}>
+            <dt>Tarif</dt><dd>{b.plans.find((p) => p.id === plan)!.name}</dd>
+            <dt>Muddat</dt><dd>{months === 12 ? '12 oy' : `${months} oy`}</dd>
+            {months === 12 && <><dt>Tejaldi</dt><dd className="delta-up num">{som(price * 2)}</dd></>}
+          </dl>
+          <div className="total" style={{ marginTop: 16 }}><span>Jami</span><span className="num">{som(total)}</span></div>
+          {!b.providers.payme && !b.providers.click && <p className="banner">Onlayn to'lov hali ulanmagan. To'lov uchun administratorga yozing.</p>}
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="stack" style={{ gap: 8 }}>
+            {b.providers.payme && <button className="btn btn-primary" disabled={pay.isPending} onClick={() => pay.mutate('payme')}>Payme orqali to'lash</button>}
+            {b.providers.click && <button className="btn btn-primary" disabled={pay.isPending} onClick={() => pay.mutate('click')}>Click orqali to'lash</button>}
+          </div>
+          <p className="muted" style={{ fontSize: 13, margin: '12px 0 0' }}><ShieldCheck size={14} aria-hidden style={{ verticalAlign: -2 }} /> To'lov Payme / Click sahifasida xavfsiz amalga oshiriladi.</p>
+        </aside>
       </div>
 
       {b.invoices.length > 0 && (
-        <div className="card">
-          <h2 style={{ marginTop: 0, fontSize: 16 }}>To'lovlar tarixi</h2>
-          {b.invoices.map((i) => (
-            <div key={i.id} className="row" style={{ padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
-              <span>№{i.number} · {PLAN_NAMES[i.plan]} · {i.months} oy<br />
-                <small className="muted">{new Date(i.paid_at ?? i.created_at).toLocaleDateString('uz-UZ')}{i.provider ? ` · ${i.provider}` : ''}</small></span>
-              <span style={{ textAlign: 'right' }}><span className="num">{som(i.amount)}</span><br />
-                {i.status === 'paid' ? <span className="badge badge-ok">To'langan</span>
-                  : i.status === 'pending' ? <span className="badge badge-warn">Kutilmoqda</span> : <span className="badge">Bekor</span>}</span>
-            </div>
-          ))}
-        </div>
+        <section className="card">
+          <div className="card-title"><h2>To'lovlar tarixi</h2></div>
+          <div className="dtable-wrap">
+            <table className="dtable">
+              <thead><tr><th>Hisob</th><th>Tarif</th><th>Sana</th><th>Usul</th><th>Holat</th><th className="r">Summa</th></tr></thead>
+              <tbody>
+                {b.invoices.map((i) => (
+                  <tr key={i.id}>
+                    <td className="num">№{i.number}</td>
+                    <td>{PLAN_NAMES[i.plan]} · {i.months} oy</td>
+                    <td className="num muted">{new Date(i.paid_at ?? i.created_at).toLocaleDateString('uz-UZ')}</td>
+                    <td>{i.provider ? i.provider[0]!.toUpperCase() + i.provider.slice(1) : '—'}</td>
+                    <td>{i.status === 'paid' ? <span className="pill t-ok">To'langan</span>
+                      : i.status === 'pending' ? <span className="pill t-warn">Kutilmoqda</span> : <span className="pill plain">Bekor</span>}</td>
+                    <td className="r num"><b>{som(i.amount)}</b></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
     </div>
   );

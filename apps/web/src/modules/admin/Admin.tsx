@@ -1,7 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BASE } from '../../shared/api/client';
-import { som } from '../../shared/format';
+import { Activity, Banknote, CalendarClock, LogOut, Search, Store } from 'lucide-react';
+import { som, somShort } from '../../shared/format';
+import { BrandMark } from '../../shared/Brand';
+import { Avatar, Kpi } from '../../shared/ui/kit';
 
 // Super-admin paneli (TZ 2.0, 2.2 va 3.5): barcha do'konlar, yangi do'kon, modullar, tarif, obuna muddati, bloklash.
 // Kirish — ADMIN_API_KEY. Kalit faqat shu brauzer oynasida (sessionStorage) turadi, oyna yopilsa o'chadi.
@@ -53,8 +56,10 @@ function AdminLogin({ onKey }: { onKey: (k: string) => void }) {
   }
   return (
     <main className="content" style={{ maxWidth: 420, paddingTop: '12vh' }}>
-      <form className="card" onSubmit={submit}>
-        <h1 style={{ marginTop: 0, fontSize: 22 }}>Super-admin</h1>
+      <form className="card" onSubmit={submit} style={{ padding: 28 }}>
+        <BrandMark size={44} />
+        <h1 className="display" style={{ margin: '16px 0 6px', fontSize: 24 }}>Super-admin</h1>
+        <p className="muted" style={{ marginTop: 0 }}>Barcha do'konlarni boshqarish paneli.</p>
         <div className="field"><label htmlFor="ak">Admin kaliti</label>
           <input id="ak" className="input" type="password" autoComplete="off" value={k} onChange={(e) => setK(e.target.value)} /></div>
         {error && <p className="error" role="alert">{error}</p>}
@@ -89,20 +94,22 @@ function Panel({ adminKey, onLogout }: { adminKey: string; onLogout: () => void 
   const expiring = all.filter((t) => t.subscription_until && t.subscription_until <= in7 && t.subscription_until >= today).length;
 
   return (
-    <div className="shell" style={{ gridTemplateColumns: '1fr' }}>
+    <div className="shell admin-shell" style={{ gridTemplateColumns: '1fr' }}>
       <header className="topbar" style={{ gridColumn: 1 }}>
+        <BrandMark size={32} />
         <h1>Super-admin</h1>
-        <button className="btn" onClick={onLogout}>Chiqish</button>
+        <button className="btn" onClick={onLogout}><LogOut size={17} aria-hidden />Chiqish</button>
       </header>
       <main className="content" style={{ gridColumn: 1 }}>
-        <div className="kpis" style={{ marginBottom: 12 }}>
-          <div className="card kpi"><div className="label">Do'konlar</div><div className="value num">{all.length}</div></div>
-          <div className="card kpi"><div className="label">Faol</div><div className="value num">{active}</div></div>
-          <div className="card kpi"><div className="label">7 kunda tugaydi</div><div className="value num">{expiring}</div></div>
-          <div className="card kpi"><div className="label">Jami to'lovlar</div><div className="value num" style={{ fontSize: 20 }}>{som(paid)}</div></div>
+        <div className="kpis2">
+          <Kpi icon={Store} tone="info" label="Do'konlar" value={all.length} hint={`${all.filter((t) => t.plan === 'pilot').length} ta pilot`} />
+          <Kpi icon={Activity} tone="ok" label="Faol" value={active} hint={all.length ? `${Math.round((active / all.length) * 100)}%` : undefined} />
+          <Kpi icon={CalendarClock} tone="warn" label="7 kunda tugaydi" value={expiring} onClick={() => setFilter('expiring')} />
+          <Kpi icon={Banknote} tone="violet" label="Jami to'lovlar" value={somShort(paid)} />
         </div>
         <div className="toolbar">
-          <input className="input" placeholder="Nomi yoki kodi…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Qidirish" />
+          <label className="search"><Search size={18} aria-hidden />
+            <input className="input" placeholder="Nomi yoki kodi…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Qidirish" /></label>
           <button className="btn btn-primary" onClick={() => setCreating(true)}>+ Yangi do'kon</button>
         </div>
         <div className="tabs" style={{ overflowX: 'auto' }}>
@@ -116,10 +123,11 @@ function Panel({ adminKey, onLogout }: { adminKey: string; onLogout: () => void 
           {list.map((t) => {
             const late = t.subscription_until && t.subscription_until < today;
             return (
-              <button key={t.id} className="card row" style={{ textAlign: 'left' }} onClick={() => setEdit(t)}>
-                <span>
+              <button key={t.id} className="card tenant-row" onClick={() => setEdit(t)}>
+                <Avatar name={t.name} size={42} />
+                <span style={{ minWidth: 0 }}>
                   <strong>{t.name}</strong> <small className="muted">· {t.slug}</small>{' '}
-                  <span className={`badge ${t.status === 'active' ? 'badge-ok' : 'badge-bad'}`}>{STATUS[t.status]}</span><br />
+                  <span className={`pill ${t.status === 'active' ? 't-ok' : t.status === 'readonly' ? 't-warn' : 't-bad'}`}>{STATUS[t.status]}</span><br />
                   <small className="muted">
                     {PLANS[t.plan as keyof typeof PLANS] ?? t.plan} · {t.modules.map((m) => MODULES[m as keyof typeof MODULES] ?? m).join(', ')}
                     {' · '}{t.users} foydalanuvchi

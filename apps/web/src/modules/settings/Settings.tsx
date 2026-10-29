@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, type ReactElement } from 'react';
+import { Building2, FileUp, Send, Sheet, Store, Users as UsersIcon, type LucideIcon } from 'lucide-react';
+import { Avatar } from '../../shared/ui/kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
@@ -14,15 +16,27 @@ const ROLES: Record<string, string> = { owner: 'Egasi', manager: 'Boshqaruvchi',
 // Sozlamalar: do'kon, foydalanuvchilar, qurilmalar, Telegram (TZ 2.0, 2.2 va 6.2; TZ 1.0, 6.6).
 export function Settings() {
   const can = useAuth((s) => s.can);
+  const sections: { id: string; title: string; icon: LucideIcon; show: boolean; el: ReactElement }[] = [
+    { id: 'dokon', title: "Do'kon", icon: Store, show: true, el: <ShopSettings canEdit={can('tenant.manage')} /> },
+    { id: 'foydalanuvchilar', title: 'Foydalanuvchilar', icon: UsersIcon, show: can('user.manage'), el: <><PendingDevices /><Users /></> },
+    { id: 'filiallar', title: 'Filiallar', icon: Building2, show: can('tenant.manage'), el: <BranchesCard /> },
+    { id: 'telegram', title: 'Telegram', icon: Send, show: can('tenant.manage'), el: <Telegram /> },
+    { id: 'import', title: 'Eski fayldan yuklash', icon: FileUp, show: can('import.run'), el: <ImportCard /> },
+    { id: 'sheets', title: 'Google Sheets', icon: Sheet, show: can('tenant.manage'), el: <SheetsSettings /> },
+  ];
+  const shown = sections.filter((x) => x.show);
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: 760 }}>
-      <ShopSettings canEdit={can('tenant.manage')} />
-      {can('user.manage') && <PendingDevices />}
-      {can('user.manage') && <Users />}
-      {can('tenant.manage') && <BranchesCard />}
-      {can('tenant.manage') && <Telegram />}
-      {can('import.run') && <ImportCard />}
-      {can('tenant.manage') && <SheetsSettings />}
+    <div className="settings">
+      <nav className="set-nav" aria-label="Sozlamalar bo'limlari">
+        {shown.map((x) => {
+          const Icon = x.icon;
+          return <a key={x.id} href={`#/sozlamalar`} onClick={(e) => { e.preventDefault(); document.getElementById(`s-${x.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+            <Icon size={18} aria-hidden />{x.title}</a>;
+        })}
+      </nav>
+      <div className="set-body">
+        {shown.map((x) => <div key={x.id} id={`s-${x.id}`} className="set-sec">{x.el}</div>)}
+      </div>
     </div>
   );
 }
@@ -129,13 +143,19 @@ function Users() {
         </form>
       )}
       {error && <p className="error" role="alert">{error}</p>}
-      <div className="list" style={{ marginTop: 12 }}>
+      <div className="user-list">
         {q.data?.map((u) => (
-          <div key={u.id} className="row">
-            <span>{u.name} <small className="muted">· {ROLES[u.role] ?? u.role} · {u.phone}</small>
-              {u.locked && <span className="badge badge-warn" style={{ marginLeft: 6 }}>bloklangan</span>}
-              {u.status !== 'active' && <span className="badge badge-bad" style={{ marginLeft: 6 }}>o'chirilgan</span>}</span>
-            <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          <div key={u.id} className="user-row" style={{ opacity: u.status === 'active' ? 1 : 0.6 }}>
+            <div className="who2">
+              <Avatar name={u.name} size={38} />
+              <span><b>{u.name}</b><small className="num">{u.phone}</small></span>
+            </div>
+            <span className="user-tags">
+              <span className={`pill ${u.role === 'owner' ? 't-info' : 'plain'}`}>{ROLES[u.role] ?? u.role}</span>
+              {u.locked && <span className="pill t-warn">bloklangan</span>}
+              {u.status !== 'active' && <span className="pill t-bad">o'chirilgan</span>}
+            </span>
+            <span className="user-acts">
               {u.role !== 'owner' && <UserBranchSelect userId={u.id} value={u.branch_id} />}
               {(isOwner || u.role !== 'owner') && (
                 <button className="btn" onClick={() => toggle.mutate(u)}>{u.status === 'active' ? "O'chirish" : 'Yoqish'}</button>

@@ -52,7 +52,7 @@ async function run(browser: Browser, view: keyof typeof VIEWS) {
   // Mijoz kartasi
   await page.goto('/#/crm?tab=contacts');
   await page.waitForTimeout(1000);
-  await page.getByText('Restoran "Osh markazi"').first().click().catch(() => undefined);
+  await page.getByText('Restoran "Osh markazi"').locator('visible=true').first().click().catch(() => undefined);
   await shoot(page, '08d-mijoz-karta', view);
   // Umumiy qidiruv va bildirishnomalar
   await page.goto('/#/');

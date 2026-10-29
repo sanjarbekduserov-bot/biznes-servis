@@ -677,3 +677,107 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .pi-text small { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .palette-hint { color: var(--muted); font-size: 13.5px; padding: 12px 10px 4px; margin: 0; }
 @media (max-width: 1023px) { .topbar { gap: 4px; } .topbar .branch-picker { max-width: 128px; } }
+
+/* ---- Tovarlar, Kirim, Qarzlar */
+.ptile { width: 38px; height: 38px; border-radius: 11px; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 15px;
+  background: var(--ts); color: var(--tc); }
+.stockbar { display: grid; gap: 2px; font-size: 14px; }
+.stockbar .track.mini { margin-top: 4px; }
+.icon-actions { display: inline-flex; gap: 2px; align-items: center; justify-content: flex-end; }
+.icon-actions .btn-icon { width: 38px; min-height: 38px; color: var(--ink-2); }
+.icon-actions .btn-icon:hover { color: var(--lazurit); background: var(--lazurit-soft); }
+.results { display: grid; gap: 2px; max-height: 320px; overflow: auto; }
+.results .palette-item:hover { background: var(--surface-2); }
+.suggest { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; font-size: 14px; }
+.suggest .chip { min-height: 34px; padding: 4px 12px; font-size: 13.5px; gap: 6px; }
+.pl-list { display: grid; }
+.pl-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; grid-template-areas: "who del" "qty qty" "price price" "sum sum"; gap: 8px 10px;
+  align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pl-row:last-child { border-bottom: 0; }
+.pl-row > .who2 { grid-area: who; } .pl-row > input:nth-of-type(1) { grid-area: qty; } .pl-row > input:nth-of-type(2) { grid-area: price; }
+.pl-row > b { grid-area: sum; } .pl-row > button { grid-area: del; }
+.pl-head { display: none; }
+.pl-row .r { text-align: right; }
+@media (min-width: 700px) {
+  .pl-row { grid-template-columns: minmax(0, 1fr) 96px 130px 130px 40px; grid-template-areas: "who qty price sum del"; }
+  .pl-head { display: grid; font-size: 12.5px; color: var(--muted); font-weight: 550; padding-top: 0; }
+  .pl-head > span:nth-child(1) { grid-area: who; } .pl-head > span:nth-child(2) { grid-area: qty; } .pl-head > span:nth-child(3) { grid-area: price; }
+  .pl-head > span:nth-child(4) { grid-area: sum; } .pl-head > span:nth-child(5) { grid-area: del; }
+}
+@media (min-width: 1024px) { .side-panel { position: sticky; top: 84px; } }
+
+/* ---- Obuna */
+.billing { display: grid; gap: 16px; }
+.plan-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; border-left: 4px solid var(--tc); }
+.plan-name { font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; margin: 2px 0 6px; }
+.mods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ring-label small { font-size: .62em; font-weight: 500; }
+.plan-top { display: flex; align-items: center; gap: 8px; }
+.plan-check { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; color: var(--on-accent); }
+.plan[aria-pressed="true"] .plan-check { background: var(--lazurit); border-color: var(--lazurit); }
+.plan-price { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.plan-price b { color: var(--ink); font-family: var(--display); font-size: 26px; font-weight: 600; letter-spacing: -0.03em; margin-right: 4px; }
+.feat { list-style: none; padding: 0 !important; margin: 10px 0 0 !important; display: grid; gap: 6px; color: var(--ink-2) !important; }
+.feat li { display: flex; gap: 8px; align-items: flex-start; }
+.feat svg { color: var(--feruza); flex: none; margin-top: 3px; }
+.periods { display: flex; flex-wrap: wrap; gap: 8px; }
+.periods .chip { gap: 8px; }
+.periods .pill { padding: 1px 8px; font-size: 11.5px; }
+.periods .pill::before { display: none; }
+
+/* ---- Sozlamalar */
+.settings { display: grid; gap: 16px; }
+.set-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: -4px 0 0; padding-bottom: 4px; }
+.set-nav a { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 8px 14px; border-radius: var(--r-pill); background: var(--surface);
+  border: 1px solid var(--line); color: var(--ink-2); text-decoration: none; font-weight: 550; font-size: 14px; }
+.set-nav a:hover { border-color: var(--lazurit); color: var(--lazurit); }
+.set-body { display: grid; gap: 16px; min-width: 0; }
+.set-sec { scroll-margin-top: 84px; display: grid; gap: 16px; }
+.set-sec > .card > h2:first-child, .set-sec > form.card > h2:first-child, .set-sec .card > .row:first-child h2 { font-family: var(--display); font-weight: 600; font-size: 18px !important; letter-spacing: -0.02em; }
+@media (min-width: 1100px) {
+  .settings { grid-template-columns: 230px minmax(0, 820px); align-items: start; gap: 28px; }
+  .set-nav { position: sticky; top: 92px; flex-direction: column; gap: 2px; overflow: visible; }
+  .set-nav a { background: none; border: 0; border-radius: var(--r-sm); padding: 10px 12px; }
+  .set-nav a:hover { background: var(--surface-2); }
+}
+.user-list { display: grid; margin-top: 12px; }
+.user-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who tags" "acts acts"; gap: 10px; align-items: center;
+  padding: 12px 0; border-bottom: 1px solid var(--line); }
+.user-row:last-child { border-bottom: 0; }
+.user-row > .who2 { grid-area: who; } .user-tags { grid-area: tags; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.user-acts { grid-area: acts; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.user-acts .btn { min-height: 38px; padding: 6px 14px; }
+@media (min-width: 800px) {
+  .user-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "who tags acts"; gap: 16px; }
+  .user-acts { justify-content: flex-end; }
+}
+
+/* ---- Mening davomatim */
+.me-att { display: grid; gap: 16px; max-width: 640px; }
+.me-head { display: flex; align-items: center; gap: 14px; }
+.me-head b { display: block; font-size: 17px; } .me-head small { color: var(--muted); font-size: 13.5px; }
+.me-clock { font-family: var(--display); font-weight: 600; font-size: 26px; letter-spacing: -0.03em; }
+.me-action { display: grid; gap: 14px; background: linear-gradient(180deg, var(--ts), var(--surface) 70%); border-color: color-mix(in srgb, var(--tc) 25%, var(--line)); }
+.me-action .big-action { min-height: 160px; font-size: 34px; border-radius: var(--r-lg); box-shadow: 0 14px 30px -14px var(--tc); }
+.me-today { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.me-msg { margin: 0; font-weight: 600; color: var(--tc); }
+.me-day { display: flex; align-items: center; gap: 12px; }
+.me-date { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; align-content: center; background: var(--ts); color: var(--tc); line-height: 1.05; flex: none; }
+.me-date b { font-size: 17px; } .me-date small { font-size: 11px; }
+
+/* ---- Hisobotlar */
+.ranked { display: grid; gap: 12px; }
+.rk { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.rk-n { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--surface-2); color: var(--muted); }
+.rk-n.top { background: var(--lazurit-soft); color: var(--lazurit); }
+.rk-body { display: grid; gap: 2px; min-width: 0; }
+.rk-body .row b:first-child { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.colchart.hours { height: 150px; gap: 4px; }
+.colchart.hours .v { display: none; }
+.colchart.hours > div { grid-template-rows: 1fr auto; }
+
+/* ---- Super-admin */
+.admin-shell .content { max-width: 1200px; }
+@media (min-width: 1024px) { .admin-shell .topbar, .admin-shell .content { grid-column: 1 !important; } .admin-shell { background: none !important; } }
+.tenant-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.tenant-row > span:last-child { text-align: right; }

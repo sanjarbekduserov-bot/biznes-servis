@@ -4,6 +4,8 @@ import { ApiError, api } from '../../shared/api/client';
 import { markAttendance, startAttendanceSync, useAttendanceQueue } from '../../shared/offline/attendance';
 import { isNetworkError } from '../../shared/offline/sales';
 import { time } from './format';
+import { AlarmClock, CalendarCheck, Timer } from 'lucide-react';
+import { Avatar, Kpi } from '../../shared/ui/kit';
 
 interface Day { day: string; check_in: string; check_out: string | null; late_min: number }
 interface Me { employee: { id: string; name: string; position: string; work_start: string } | null; days: Day[] }
@@ -45,30 +47,61 @@ export function MyAttendance() {
     }
   }
 
+  const days = me?.days ?? [];
+  const lateN = days.filter((d) => d.late_min > 0).length;
+  const minutes = days.reduce((s, d) => s + (d.check_out ? (new Date(d.check_out).getTime() - new Date(d.check_in).getTime()) / 60000 : 0), 0);
+  const WD = ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'];
+
   return (
-    <div style={{ display: 'grid', gap: 16, maxWidth: 520 }}>
-      {me?.employee && <p className="muted" style={{ margin: 0 }}>{me.employee.name}{me.employee.position ? ` · ${me.employee.position}` : ''} · ish {me.employee.work_start} da boshlanadi</p>}
-      <button className={`btn ${action === 'in' ? 'btn-success' : 'btn-primary'} big-action`} disabled={busy} onClick={() => void press()}>
-        {action === 'in' ? 'Keldim' : 'Ketdim'}
-      </button>
-      {today && (
-        <p style={{ margin: 0 }}>Bugun: keldi <strong className="num">{time(today.check_in)}</strong>
-          {today.late_min > 0 && <span className="badge badge-warn" style={{ marginLeft: 6 }}>{today.late_min} daq kechikdi</span>}
-          {today.check_out && <> · ketdi <strong className="num">{time(today.check_out)}</strong></>}</p>
+    <div className="me-att">
+      {me?.employee && (
+        <section className="card me-head">
+          <Avatar name={me.employee.name} size={52} />
+          <span style={{ flex: 1, minWidth: 0 }}><b>{me.employee.name}</b><small>{me.employee.position || 'Xodim'} · ish {me.employee.work_start} da boshlanadi</small></span>
+          <Clock />
+        </section>
       )}
-      {pending.length > 0 && <div className="banner" role="status">Yuborilishi kutilayotgan belgilar: {pending.length}</div>}
-      {msg && <p role="status">{msg}</p>}
-      <div className="card">
-        <h2 style={{ marginTop: 0, fontSize: 16 }}>Oxirgi kunlar</h2>
-        {me?.days.length === 0 && <p className="muted">Hali yozuv yo'q.</p>}
-        {me?.days.map((d) => (
-          <div key={d.day} className="row" style={{ padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
-            <span>{d.day}</span>
-            <span className="num">{time(d.check_in)} – {d.check_out ? time(d.check_out) : '…'}
-              {d.late_min > 0 && <small className="muted"> · {d.late_min} daq</small>}</span>
-          </div>
-        ))}
+      <section className={`card me-action ${action === 'in' ? 't-ok' : 't-info'}`}>
+        <button className={`btn ${action === 'in' ? 'btn-success' : 'btn-primary'} big-action`} disabled={busy} onClick={() => void press()}>
+          {action === 'in' ? 'Keldim' : 'Ketdim'}
+        </button>
+        {today ? (
+          <p className="me-today">Bugun keldingiz <b className="num">{time(today.check_in)}</b>
+            {today.late_min > 0 && <span className="pill t-warn">{today.late_min} daq kech</span>}
+            {today.check_out && <> · ketdingiz <b className="num">{time(today.check_out)}</b></>}</p>
+        ) : <p className="me-today muted">Ishga kelganingizda tugmani bosing. Internet bo'lmasa ham vaqt saqlanadi.</p>}
+        {pending.length > 0 && <div className="banner" role="status">Yuborilishi kutilayotgan belgilar: {pending.length}</div>}
+        {msg && <p role="status" className="me-msg">{msg}</p>}
+      </section>
+      <div className="kpis2" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', margin: 0 }}>
+        <Kpi icon={CalendarCheck} tone="ok" label="Ishga keldi" value={days.length} hint="oxirgi 31 kun" />
+        <Kpi icon={AlarmClock} tone={lateN ? 'warn' : 'ok'} label="Kechikdi" value={lateN} hint="marta" />
+        <Kpi icon={Timer} tone="info" label="Ishladi" value={<>{Math.round(minutes / 60)}<small>soat</small></>} />
       </div>
+      <section className="card">
+        <div className="card-title"><h2>Oxirgi kunlar</h2></div>
+        {days.length === 0 && <p className="muted" style={{ margin: 0 }}>Hali yozuv yo'q.</p>}
+        <div className="mini-list">
+          {days.map((d) => {
+            const dt = new Date(`${d.day}T00:00:00`);
+            return (
+              <div key={d.day} className="me-day">
+                <span className={`me-date t-${d.late_min > 0 ? 'warn' : 'ok'}`}><b>{dt.getDate()}</b><small>{WD[dt.getDay()]!.slice(0, 3)}</small></span>
+                <span style={{ flex: 1 }}><b className="num">{time(d.check_in)} – {d.check_out ? time(d.check_out) : '…'}</b>
+                  <small className="muted" style={{ display: 'block' }}>{WD[dt.getDay()]}</small></span>
+                {d.late_min > 0 ? <span className="pill t-warn">{d.late_min} daq kech</span> : <span className="pill t-ok">O'z vaqtida</span>}
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
+}
+
+// Jonli soat (har 15 soniyada yangilanadi)
+function Clock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 15_000); return () => clearInterval(t); }, []);
+  return <span className="me-clock num">{now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', hour12: false })}</span>;
 }
