@@ -104,7 +104,7 @@ export type PaymentCreate = z.infer<typeof PaymentCreate>;
 // ---- hisobot
 export const Dashboard = z.object({
   day: z.string(), revenue: z.number(), profit: z.number(), sales_count: z.number(),
-  by_payment: z.record(z.number()), low_stock: z.number(),
+  by_payment: z.record(z.string(), z.number()), low_stock: z.number(),
 });
 export type Dashboard = z.infer<typeof Dashboard>;
 

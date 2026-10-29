@@ -20,7 +20,8 @@ async function loadProducts(search: string): Promise<Product[]> {
     const items: Product[] = [];
     let cursor: string | null = null;
     do {
-      const res = await api<{ items: Product[]; next_cursor: string | null }>(
+      type Page = { items: Product[]; next_cursor: string | null };
+      const res: Page = await api<Page>(
         `/v1/products?limit=100${search ? `&q=${encodeURIComponent(search)}` : ''}${cursor ? `&cursor=${cursor}` : ''}`);
       items.push(...res.items);
       cursor = search ? null : res.next_cursor;
