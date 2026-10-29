@@ -29,13 +29,20 @@ export function refresh(): Promise<boolean> {
   return refreshing;
 }
 
-export async function api<T>(path: string, init: RequestInit & { idempotencyKey?: string } = {}, retry = true): Promise<T> {
+// Javob kelmasa so'rov shu vaqtdan keyin to'xtatiladi. Sekin yoki "osilib qolgan" internetda
+// sotuv kutib qolmasdan oflayn navbatga tushadi (Idempotency-Key tufayli takror yuborish xavfsiz).
+const TIMEOUT_MS = 10_000;
+
+export async function api<T>(path: string, init: RequestInit & { idempotencyKey?: string; timeoutMs?: number } = {}, retry = true): Promise<T> {
   const token = useAuth.getState().token;
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
-  if (init.idempotencyKey) headers.set('Idempotency-Key', init.idempotencyKey);
-  const res = await fetch(`${BASE}${path}`, { ...init, headers, credentials: 'include' });
+  const { idempotencyKey, timeoutMs = TIMEOUT_MS, ...rest } = init;
+  if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
+  const res = await fetch(`${BASE}${path}`, {
+    ...rest, headers, credentials: 'include', signal: rest.signal ?? AbortSignal.timeout(timeoutMs),
+  });
   if (res.status === 401 && retry && !path.startsWith('/v1/auth/')) {
     if (await refresh()) return api<T>(path, init, false);
   }
@@ -46,5 +53,5 @@ export async function api<T>(path: string, init: RequestInit & { idempotencyKey?
   return body as T;
 }
 
-export const post = <T>(path: string, data: unknown, idempotencyKey?: string) =>
-  api<T>(path, { method: 'POST', body: JSON.stringify(data), idempotencyKey });
+export const post = <T>(path: string, data: unknown, idempotencyKey?: string, timeoutMs?: number) =>
+  api<T>(path, { method: 'POST', body: JSON.stringify(data), idempotencyKey, timeoutMs });

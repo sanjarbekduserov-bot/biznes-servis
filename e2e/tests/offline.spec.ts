@@ -49,7 +49,7 @@ test('oflayn sotuvlar navbatga tushadi va ulanish tiklanganda bir martadan yubor
   for (let i = 1; i <= 3; i++) {
     await product.click();
     await page.getByRole('button', { name: 'Sotish' }).click();
-    await expect(page.getByText(`Yuborilishi kutilayotgan sotuvlar: ${i}`)).toBeVisible();
+    await expect(page.getByText(`Yuborilishi kutilayotgan sotuvlar: ${i}`)).toBeVisible({ timeout: 15_000 });
   }
 
   // Server hali hech narsa olmagan

@@ -10,7 +10,9 @@ export default defineConfig({
   timeout: 90_000,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure', ...devices['Pixel 7'] },
+  use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure',
+    // Oflayn emulyatsiyasi service worker orqali o'tgan so'rovlarga to'liq ta'sir qilmaydi (Playwright cheklovi)
+    serviceWorkers: 'block', ...devices['Pixel 7'] },
   webServer: [
     {
       command: 'node ../apps/api/dist/server.js',

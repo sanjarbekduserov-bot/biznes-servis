@@ -96,7 +96,7 @@ export function Kassa() {
         } } : {}),
       };
       try {
-        return { online: true as const, res: await post<SaleResult>('/v1/sales', body, saleKey) };
+        return { online: true as const, res: await post<SaleResult>('/v1/sales', body, saleKey, 8_000) };
       } catch (e) {
         if (!isNetworkError(e)) throw e;
         await enqueueSale({ key: saleKey, body, created_at: body.offline_created_at!, total, label: cart.map((l) => l.product.name).join(', ') });
