@@ -1,4 +1,9 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
+import {
+  ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
+  Settings2, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+} from 'lucide-react';
+import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
 import { refresh, post } from '../shared/api/client';
 import { startSync, useOffline } from '../shared/offline/sales';
@@ -21,20 +26,23 @@ import { BranchPicker } from '../modules/settings/Branches';
 
 // Oddiy hash-marshrutlash (TZ 4.1 dagi TanStack Router'ga keyinroq o'tiladi).
 // module — do'konda yoqilgan bo'lsa ko'rinadi (tenants.modules).
-interface Route { path: string; title: string; short: string; perm: string; module?: string; el: ReactElement }
+// group — kompyuterdagi chap menyuda guruh nomi.
+interface Route { path: string; title: string; short: string; perm: string; module?: string; group: string; icon: LucideIcon; el: ReactElement }
 const ROUTES: Route[] = [
-  { path: '#/', title: 'Bosh sahifa', short: 'Bosh', perm: 'report.read', module: 'shop', el: <Dashboard /> },
-  { path: '#/kassa', title: 'Kassa', short: 'Kassa', perm: 'sale.create', module: 'shop', el: <Kassa /> },
-  { path: '#/davomat', title: 'Davomat', short: 'Davomat', perm: 'attendance.self', module: 'staff', el: <MyAttendance /> },
-  { path: '#/crm', title: 'CRM', short: 'CRM', perm: 'crm.read', module: 'crm', el: <Crm /> },
-  { path: '#/tovarlar', title: 'Tovarlar', short: 'Tovar', perm: 'product.read', module: 'shop', el: <Products /> },
-  { path: '#/kirim', title: 'Kirim', short: 'Kirim', perm: 'purchase.create', module: 'shop', el: <Purchase /> },
-  { path: '#/qarzlar', title: 'Qarzlar', short: 'Qarz', perm: 'debt.read', module: 'shop', el: <Debts /> },
-  { path: '#/hisobot', title: 'Hisobotlar', short: 'Hisobot', perm: 'report.read', module: 'shop', el: <Reports /> },
-  { path: '#/xodimlar', title: 'Xodimlar', short: 'Xodim', perm: 'staff.read', module: 'staff', el: <Staff /> },
-  { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', el: <Billing /> },
-  { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', el: <Settings /> },
+  { path: '#/', title: 'Bosh sahifa', short: 'Bosh', perm: 'report.read', module: 'shop', group: "Do'kon", icon: LayoutDashboard, el: <Dashboard /> },
+  { path: '#/kassa', title: 'Kassa', short: 'Kassa', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ShoppingBasket, el: <Kassa /> },
+  { path: '#/davomat', title: 'Davomat', short: 'Davomat', perm: 'attendance.self', module: 'staff', group: 'Jamoa', icon: Fingerprint, el: <MyAttendance /> },
+  { path: '#/crm', title: 'CRM', short: 'CRM', perm: 'crm.read', module: 'crm', group: 'Mijozlar', icon: Handshake, el: <Crm /> },
+  { path: '#/tovarlar', title: 'Tovarlar', short: 'Tovar', perm: 'product.read', module: 'shop', group: "Do'kon", icon: Package, el: <Products /> },
+  { path: '#/kirim', title: 'Kirim', short: 'Kirim', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: Truck, el: <Purchase /> },
+  { path: '#/qarzlar', title: 'Qarzlar', short: 'Qarz', perm: 'debt.read', module: 'shop', group: "Do'kon", icon: NotebookPen, el: <Debts /> },
+  { path: '#/hisobot', title: 'Hisobotlar', short: 'Hisobot', perm: 'report.read', module: 'shop', group: "Do'kon", icon: ChartColumn, el: <Reports /> },
+  { path: '#/xodimlar', title: 'Xodimlar', short: 'Xodim', perm: 'staff.read', module: 'staff', group: 'Jamoa', icon: Users, el: <Staff /> },
+  { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
+  { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
+const GROUP_ORDER = ["Do'kon", 'Mijozlar', 'Jamoa', 'Boshqaruv'];
+const ROLE_NAMES: Record<string, string> = { owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim' };
 const MOBILE_SLOTS = 4;   // telefonda pastki menyuda 4 ta bo'lim + "Menyu"
 
 function useHash() {
@@ -78,41 +86,77 @@ export function App() {
   const route = hash === '#/menyu' && many ? null : allowed.find((r) => r.path === hash) ?? allowed[0];
   const left = daysLeft(tenant.data?.subscription_until ?? null);
 
+  const logout = async () => { await post('/v1/auth/logout', {}).catch(() => {}); clear(); };
+  // Chap menyu: guruhlar bo'yicha; telefonda — birinchi 4 ta + "Menyu"
+  const desktopOrder = GROUP_ORDER.flatMap((g) => allowed.filter((r) => r.group === g));
+  const mobileFirst = allowed.slice(0, MOBILE_SLOTS);
+
   return (
     <div className="shell">
       <header className="topbar">
         <h1>{route?.title ?? 'Menyu'}</h1>
+        {!online && <span className="netdot" role="status" aria-label="Internet yo'q" title="Internet yo'q" />}
         <BranchPicker />
-        <span className="muted only-desktop-inline">{user.name}</span>
-        <button className="btn" onClick={async () => { await post('/v1/auth/logout', {}).catch(() => {}); clear(); }}>Chiqish</button>
       </header>
       <main className="content">
-        {!online && <div className="banner" role="status">Internet yo'q. Sotuvlar saqlanadi va ulanish tiklanganda yuboriladi{pending ? ` (${pending} ta kutmoqda)` : ''}.</div>}
+        {!online && <div className="banner" role="status"><WifiOff size={18} aria-hidden />Internet yo'q. Sotuvlar saqlanadi va ulanish tiklanganda yuboriladi{pending ? ` (${pending} ta kutmoqda)` : ''}.</div>}
         {tenant.data?.status === 'readonly' && (
           <div className="banner banner-bad" role="alert">Obuna muddati tugagan: faqat ko'rish mumkin. {can('billing.manage') ? <a href="#/obuna">To'lash</a> : "Do'kon egasiga ayting."}</div>
         )}
         {tenant.data?.status === 'active' && left !== null && left <= 3 && can('billing.manage') && (
-          <div className="banner" role="status">{left >= 0 ? `Obuna ${left} kundan keyin tugaydi.` : `Obuna ${-left} kun oldin tugagan — ${7 + left} kundan keyin faqat ko'rish rejimi.`} <a href="#/obuna">Uzaytirish</a></div>
+          <div className="banner" role="status">{left >= 0 ? `Obuna ${left} kundan keyin tugaydi.` : `Obuna ${-left} kun oldin tugagan: ${7 + left} kundan keyin faqat ko'rish rejimi.`} <a href="#/obuna">Uzaytirish</a></div>
         )}
-        {route ? route.el : many && hash === '#/menyu' ? <Menu routes={allowed} /> : <p>Sizga ochiq bo'lim yo'q.</p>}
+        {route ? route.el : many && hash === '#/menyu'
+          ? <Menu routes={allowed} name={user.name} role={ROLE_NAMES[user.role] ?? user.role} onLogout={logout} />
+          : <p>Sizga ochiq bo'lim yo'q.</p>}
       </main>
       <nav className="bottomnav" aria-label="Asosiy menyu">
-        {allowed.map((r, i) => (
-          <a key={r.path} href={r.path} className={many && i >= MOBILE_SLOTS ? 'nav-extra' : undefined}
-            aria-current={route?.path === r.path ? 'page' : undefined}>
-            <span className="only-mobile">{r.short}</span><span className="nav-full">{r.title}</span></a>
-        ))}
-        {many && <a href="#/menyu" className="nav-more" aria-current={!route ? 'page' : undefined}>Menyu</a>}
+        <div className="nav-brand"><BrandMark size={34} /><div><b>Biznes</b><small>{tenant.data?.name ?? ''}</small></div></div>
+        {desktopOrder.map((r, i) => {
+          const Icon = r.icon;
+          const showGroup = i === 0 || desktopOrder[i - 1]!.group !== r.group;
+          const extra = many && !mobileFirst.includes(r);
+          return (
+            <Fragment key={r.path}>
+              {showGroup && i > 0 && <span className="nav-group" aria-hidden>{r.group}</span>}
+              <a href={r.path} className={extra ? 'nav-extra' : undefined} style={{ '--o': extra ? 99 : mobileFirst.indexOf(r) } as CSSProperties}
+                aria-current={route?.path === r.path ? 'page' : undefined}>
+                <span className="ico"><Icon size={21} strokeWidth={1.9} aria-hidden /></span>
+                <span className="only-mobile">{r.short}</span><span className="nav-full">{r.title}</span>
+              </a>
+            </Fragment>
+          );
+        })}
+        {many && (
+          <a href="#/menyu" className="nav-more" style={{ '--o': MOBILE_SLOTS } as CSSProperties} aria-current={!route ? 'page' : undefined}>
+            <span className="ico"><Menu2 size={21} strokeWidth={1.9} aria-hidden /></span><span>Menyu</span>
+          </a>
+        )}
+        <div className="nav-user">
+          <span className="avatar" aria-hidden>{initials(user.name)}</span>
+          <span className="who">{user.name}<small>{ROLE_NAMES[user.role] ?? user.role}</small></span>
+          <button className="btn btn-ghost btn-icon" onClick={() => void logout()} aria-label="Chiqish" title="Chiqish"><LogOut size={19} /></button>
+        </div>
       </nav>
     </div>
   );
 }
 
-// Telefonda pastki menyuga sig'magan bo'limlar
-function Menu({ routes }: { routes: Route[] }) {
+// Telefonda pastki menyuga sig'magan bo'limlar + foydalanuvchi va chiqish
+function Menu({ routes, name, role, onLogout }: { routes: Route[]; name: string; role: string; onLogout: () => void }) {
   return (
-    <div className="menu-grid">
-      {routes.map((r) => <a key={r.path} href={r.path} className="card">{r.title}</a>)}
-    </div>
+    <>
+      <div className="menu-grid">
+        {routes.map((r) => {
+          const Icon = r.icon;
+          return <a key={r.path} href={r.path}><Icon size={24} strokeWidth={1.8} aria-hidden />{r.title}</a>;
+        })}
+      </div>
+      <div className="menu-me">
+        <span className="avatar" aria-hidden>{initials(name)}</span>
+        <span className="who">{name}<br /><small className="muted">{role}</small></span>
+        <button className="btn" onClick={onLogout}><LogOut size={18} aria-hidden />Chiqish</button>
+      </div>
+    </>
   );
 }

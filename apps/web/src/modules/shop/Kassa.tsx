@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CloudOff, PackageSearch, ScanBarcode, Search, ShoppingBasket, X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PaymentType, Product, SaleCreate, SaleResult } from '@biznes/schemas';
 import { ApiError, api, post } from '../../shared/api/client';
@@ -47,6 +48,8 @@ export function Kassa() {
   const [customer, setCustomer] = useState({ name: '', phone: '+998' });
   const [toast, setToast] = useState('');
   const [camera, setCamera] = useState(false);
+  const [cat, setCat] = useState('');
+  const [cartOpen, setCartOpen] = useState(false);
   const { pending, review } = useOffline();
   const needBranch = useNeedBranch();
   const { currentName, multi } = useBranches();
@@ -110,6 +113,7 @@ export function Kassa() {
     onSuccess: (r) => {
       flash(r.online ? `Sotildi: ${som(r.res.total)}` : `Internet yo'q: sotuv saqlandi (${som(total)}), keyin yuboriladi`);
       reset();
+      setCartOpen(false);
       void qc.invalidateQueries({ queryKey: ['products'] });
       void qc.invalidateQueries({ queryKey: ['dashboard'] });
     },
@@ -119,54 +123,87 @@ export function Kassa() {
     },
   });
 
+  const inCart = new Map(cart.map((l) => [l.product.id, l.qty]));
+  const cats = [...new Set((products.data ?? []).map((p) => p.category).filter(Boolean))].sort();
+  const shown = (products.data ?? []).filter((p) => !cat || p.category === cat).slice(0, 120);
+  const items = cart.reduce((n, l) => n + (Number.isInteger(l.qty) ? l.qty : 1), 0);
+  const sellLabel = sell.isPending ? 'Saqlanmoqda…' : 'Sotish';
+
   return (
     <div className="kassa">
       <section>
-        {pending > 0 && <div className="banner" role="status">Yuborilishi kutilayotgan sotuvlar: {pending}</div>}
+        {pending > 0 && <div className="banner" role="status"><CloudOff size={18} aria-hidden />Yuborilishi kutilayotgan sotuvlar: {pending}</div>}
         {needBranch && <div className="banner" role="status">Filial tanlanmagan: sotuvlar «{currentName}» filialiga yoziladi. Yuqorida filialni tanlang.</div>}
-        {multi && !needBranch && <p className="muted" style={{ margin: '0 0 8px' }}>Filial: <strong>{currentName}</strong></p>}
+        {multi && !needBranch && <p className="muted" style={{ margin: '0 0 10px' }}>Filial: <strong>{currentName}</strong></p>}
         {review.length > 0 && (
-          <div className="card" style={{ marginBottom: 12, borderColor: 'var(--danger)' }}>
+          <div className="card" style={{ marginBottom: 12, borderColor: 'var(--anor)' }}>
             <strong>Ko'rib chiqish kerak ({review.length})</strong>
             {review.map((r) => (
               <div key={r.key} className="row" style={{ marginTop: 8 }}>
-                <span>{r.label} — {som(r.total)}<br /><small className="error">{r.error}</small></span>
+                <span>{r.label}: {som(r.total)}<br /><small className="error">{r.error}</small></span>
                 <button className="btn" onClick={() => void dismissReview(r.key)}>Tushunarli</button>
               </div>
             ))}
           </div>
         )}
         <div className="toolbar">
-          <input className="input" placeholder="Tovar qidirish yoki shtrix-kod…" value={search}
-            onChange={(e) => setSearch(e.target.value)} aria-label="Tovar qidirish" />
-          <button className="btn" onClick={() => setCamera(true)}>Skaner</button>
+          <div className="search">
+            <Search size={18} aria-hidden />
+            <input className="input" placeholder="Tovar nomi, kodi yoki shtrix-kod" value={search}
+              onChange={(e) => setSearch(e.target.value)} aria-label="Tovar qidirish" />
+          </div>
+          <button className="btn" onClick={() => setCamera(true)} aria-label="Skaner"><ScanBarcode size={20} aria-hidden /><span className="only-desktop-inline">Skaner</span></button>
         </div>
-        {products.isLoading && <div className="grid">{Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton" style={{ height: 84 }} />)}</div>}
-        {products.data && products.data.length === 0 && <p className="muted">Tovar topilmadi.</p>}
+        {cats.length > 1 && (
+          <div className="cats" role="group" aria-label="Kategoriya">
+            <button className="btn chip" aria-pressed={!cat} onClick={() => setCat('')}>Hammasi</button>
+            {cats.map((c) => <button key={c} className="btn chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>)}
+          </div>
+        )}
+        {products.isLoading && <div className="grid">{Array.from({ length: 8 }, (_, i) => <div key={i} className="skeleton" style={{ height: 104 }} />)}</div>}
+        {products.data && shown.length === 0 && (
+          <div className="empty"><PackageSearch size={40} aria-hidden /><span>Tovar topilmadi. Tovarlar bo'limida qo'shing.</span></div>
+        )}
         <div className="grid">
-          {products.data?.slice(0, 120).map((p) => (
-            <button key={p.id} className={`btn prod${p.stock <= p.min_stock ? ' low' : ''}`}
+          {shown.map((p) => (
+            <button key={p.id} className={`btn prod${p.stock <= p.min_stock ? ' low' : ''}${inCart.has(p.id) ? ' in-cart' : ''}`}
               onClick={() => add(p)} disabled={p.stock <= 0}>
               <span>{p.name}</span>
               <span className="num">{som(p.sell_price)}</span>
               <span className="stock muted num">Qoldiq: {qty(p.stock)} {p.unit}</span>
+              {inCart.has(p.id) && <span className="count num" aria-hidden>{qty(inCart.get(p.id)!)}</span>}
             </button>
           ))}
         </div>
       </section>
 
-      <aside className="card cart" aria-label="Savatcha">
-        <h2 style={{ fontSize: 16, marginTop: 0 }}>Savatcha</h2>
-        {cart.length === 0 && <p className="muted">Tovar tanlang yoki skanerlang.</p>}
+      {/* Telefon: pastda suzib turuvchi qator (tez sotish) — savatcha alohida ochiladi */}
+      {cart.length > 0 && !cartOpen && (
+        <div className="cartbar">
+          <button className="btn btn-ghost info" style={{ color: 'inherit', justifyContent: 'flex-start', textAlign: 'left', padding: 0 }}
+            onClick={() => setCartOpen(true)} aria-label="Savatchani ochish">
+            <span>{items} ta tovar · {PAYS.find((x) => x.id === pay)!.label}<b className="num">{som(total)}</b></span>
+          </button>
+          <button className="btn btn-success" disabled={!nasiyaOk || sell.isPending} onClick={() => (nasiyaOk ? sell.mutate() : setCartOpen(true))}>{sellLabel}</button>
+        </div>
+      )}
+      {cartOpen && <div className="cart-scrim" onClick={() => setCartOpen(false)} />}
+
+      <aside className={`card cart${cartOpen ? ' open' : ''}`} aria-label="Savatcha">
+        <div className="row"><h2>Savatcha</h2>
+          <button className="btn btn-ghost btn-icon cart-close" aria-label="Yopish" onClick={() => setCartOpen(false)}><X size={20} /></button></div>
+        {cart.length === 0 && (
+          <div className="empty" style={{ padding: '20px 8px' }}><ShoppingBasket size={36} aria-hidden /><span>Tovar tanlang yoki shtrix-kodni skanerlang.</span></div>
+        )}
         {cart.map((l) => (
           <div key={l.product.id} className="cart-line">
-            <span>{l.product.name}</span>
-            <span className="qty">
-              <button className="btn" aria-label="Kamaytirish" onClick={() => add(l.product, -1)}>−</button>
-              <span className="num">{qty(l.qty)}</span>
-              <button className="btn" aria-label="Ko'paytirish" onClick={() => add(l.product, 1)}>+</button>
-            </span>
+            <span>{l.product.name}<br /><small className="muted num">{som(l.product.sell_price)} / {l.product.unit}</small></span>
             <span className="num">{som(Math.round(l.qty * l.product.sell_price))}</span>
+            <span className="qty">
+              <button aria-label="Kamaytirish" onClick={() => add(l.product, -1)}>−</button>
+              <span className="num">{qty(l.qty)}</span>
+              <button aria-label="Ko'paytirish" onClick={() => add(l.product, 1)}>+</button>
+            </span>
           </div>
         ))}
         <div className="pays" role="group" aria-label="To'lov turi">
@@ -183,9 +220,9 @@ export function Kassa() {
           </>
         )}
         <div className="total"><span>Jami</span><span className="num">{som(total)}</span></div>
-        <button className="btn btn-success" style={{ width: '100%' }}
+        <button className="btn btn-success sell"
           disabled={cart.length === 0 || !nasiyaOk || sell.isPending} onClick={() => sell.mutate()}>
-          {sell.isPending ? 'Saqlanmoqda…' : 'Sotish'}
+          <span>{sellLabel}</span>{cart.length > 0 && !sell.isPending && <span className="num">{som(total)}</span>}
         </button>
       </aside>
       {camera && <CameraScanner onCode={(c) => void byCode(c)} onClose={() => setCamera(false)} />}

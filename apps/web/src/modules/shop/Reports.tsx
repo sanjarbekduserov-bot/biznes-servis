@@ -4,7 +4,7 @@ import { BASE, api } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
 import { som, somShort, qty } from '../../shared/format';
 
-interface Report {
+export interface Report {
   from: string; to: string; days: number;
   totals: { revenue: number; profit: number; sales_count: number; avg_check: number; margin: number; cancelled: number;
     nasiya_given: number; debt_collected: number; purchases: number };
@@ -166,7 +166,7 @@ function Kpi({ label, v, d }: { label: string; v: string | undefined; d?: ReactN
   );
 }
 
-function Bars({ rows, total }: { rows: { label: string; value: number; sub?: string }[]; total: number }) {
+export function Bars({ rows, total }: { rows: { label: string; value: number; sub?: string }[]; total: number }) {
   if (!rows.length) return <p className="muted">Ma'lumot yo'q.</p>;
   const max = Math.max(...rows.map((r) => r.value), 1);
   return (
@@ -185,7 +185,7 @@ function Bars({ rows, total }: { rows: { label: string; value: number; sub?: str
 }
 
 // Kunlar bo'yicha savdo (ustunlar) — sichqoncha yoki barmoq bilan bosilganda qiymat
-function DayChart({ days }: { days: Report['by_day'] }) {
+export function DayChart({ days }: { days: Report['by_day'] }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(...days.map((d) => d.revenue), 1);
   const W = 640; const H = 160; const gap = days.length > 40 ? 1 : 3;

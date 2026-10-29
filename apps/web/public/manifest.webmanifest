@@ -3,8 +3,15 @@
   "short_name": "Biznes",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F6F7F9",
-  "theme_color": "#1F4E78",
+  "background_color": "#F3F5FA",
+  "theme_color": "#2645C4",
   "lang": "uz",
-  "icons": []
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
