@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
+import {
+  Calculator, CheckCircle2, ChevronLeft, ChevronRight, Clock, LogIn, LogOut, MinusCircle, Plus, Search, UserCheck, UserX, Users, Wallet,
+} from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PayrollRow } from '@biznes/schemas';
 import { ApiError, api, post } from '../../shared/api/client';
-import { som } from '../../shared/format';
+import { som, somShort } from '../../shared/format';
+import { Avatar, Empty, Kpi, PageBar, Ring, Tabs } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
 import { markAttendance } from '../../shared/offline/attendance';
 import { SALARY_TYPES, monthLabel, monthStart, shiftMonth, time } from './format';
@@ -12,19 +16,28 @@ interface Employee { id: string; name: string; phone: string | null; position: s
   check_in: string | null; check_out: string | null; late_min: number }
 interface AppUser { id: string; name: string; phone: string; role: string }
 
-// Xodimlar (boshqaruvchi uchun): bugungi davomat, ro'yxat, oylik hisob (TZ 2.0, 2.1).
+interface Cell { day: string; in: string | null; out: string | null; late: number; min: number | null }
+interface RangeRow { id: string; name: string; position: string; work_start: string; cells: Cell[] }
+
+type Tab = 'today' | 'grid' | 'list' | 'payroll';
+
+// Xodimlar (boshqaruvchi uchun): bugungi davomat, davomat xaritasi, ro'yxat, oylik hisob (TZ 2.0, 2.1).
 export function Staff() {
-  const [tab, setTab] = useState<'today' | 'list' | 'payroll'>('today');
+  const canManage = useAuth((s) => s.can('staff.manage'));
+  const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(location.hash.split('?')[1]).get('tab') as Tab) || 'today');
+  const [edit, setEdit] = useState<Employee | 'new' | null>(null);
   return (
     <div>
-      <div className="tabs" role="tablist">
-        <button role="tab" className="btn chip" aria-pressed={tab === 'today'} onClick={() => setTab('today')}>Bugun</button>
-        <button role="tab" className="btn chip" aria-pressed={tab === 'list'} onClick={() => setTab('list')}>Xodimlar</button>
-        <button role="tab" className="btn chip" aria-pressed={tab === 'payroll'} onClick={() => setTab('payroll')}>Oylik</button>
-      </div>
+      <PageBar actions={canManage && <button className="btn btn-primary" onClick={() => setEdit('new')}><Plus size={18} aria-hidden />Xodim qo'shish</button>}>
+        <Tabs value={tab} onChange={setTab} items={[
+          { id: 'today', label: 'Bugun' }, { id: 'grid', label: 'Davomat' }, { id: 'list', label: 'Xodimlar' }, { id: 'payroll', label: 'Oylik' },
+        ]} />
+      </PageBar>
       {tab === 'today' && <Today />}
-      {tab === 'list' && <EmployeeList />}
+      {tab === 'grid' && <AttendanceGrid days={14} />}
+      {tab === 'list' && <EmployeeList onEdit={canManage ? setEdit : undefined} />}
       {tab === 'payroll' && <Payroll />}
+      {edit && <EmployeeForm employee={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
     </div>
   );
 }
@@ -32,74 +45,239 @@ export function Staff() {
 function useEmployees(all = false) {
   return useQuery({ queryKey: ['employees', all], queryFn: () => api<Employee[]>(`/v1/employees${all ? '?all=1' : ''}`) });
 }
+function useRange(days: number) {
+  return useQuery({ queryKey: ['attendance-range', days], queryFn: () => api<RangeRow[]>(`/v1/attendance/range?days=${days}`) });
+}
+
+// Kun vaqt chizig'i: 07:00 – 21:00
+const T0 = 7, T1 = 21;
+const pos = (h: number) => `${(Math.min(T1, Math.max(T0, h)) - T0) / (T1 - T0) * 100}%`;
+const hourOf = (iso: string) => { const d = new Date(iso); return d.getHours() + d.getMinutes() / 60; };
+const hm = (t: string) => Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60;
+const dur = (min: number) => `${Math.floor(min / 60)} s ${min % 60} daq`;
+
+function state(e: Employee): { tone: 'ok' | 'warn' | 'bad' | 'plain'; text: string } {
+  if (!e.check_in) return { tone: 'bad', text: 'Kelmadi' };
+  if (e.check_out) return { tone: 'plain', text: 'Ketdi' };
+  return e.late_min > 0 ? { tone: 'warn', text: `Ishda · ${e.late_min} daq kech` } : { tone: 'ok', text: 'Ishda' };
+}
 
 function Today() {
   const qc = useQueryClient();
   const canManage = useAuth((s) => s.can('staff.manage'));
   const q = useEmployees();
+  const range = useRange(14);
+  const pay = useQuery({ queryKey: ['payroll', monthStart()], queryFn: () => api<PayrollRow[]>(`/v1/payroll?month=${monthStart()}`) });
   const [msg, setMsg] = useState('');
   const mark = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'in' | 'out' }) => markAttendance(action, id),
-    onSuccess: (r) => { setMsg(r.queued ? "Internet yo'q: saqlandi, keyin yuboriladi" : ''); void qc.invalidateQueries({ queryKey: ['employees'] }); },
+    onSuccess: (r) => {
+      setMsg(r.queued ? "Internet yo'q: saqlandi, keyin yuboriladi" : '');
+      void qc.invalidateQueries({ queryKey: ['employees'] }); void qc.invalidateQueries({ queryKey: ['attendance-range'] });
+    },
     onError: (e) => setMsg(e instanceof ApiError ? e.message : 'Xato'),
   });
   const list = q.data ?? [];
   const came = list.filter((e) => e.check_in).length;
+  const working = list.filter((e) => e.check_in && !e.check_out).length;
   const late = list.filter((e) => e.late_min > 0).length;
+  const absent = list.length - came;
+  const fund = (pay.data ?? []).reduce((s, r) => s + r.earned + r.bonus, 0);
+  const now = new Date();
+  const nowH = now.getHours() + now.getMinutes() / 60;
+
+  // 14 kunda kim ko'p kechikdi
+  const lateTop = (range.data ?? []).map((r) => ({
+    name: r.name, n: r.cells.filter((c) => c.late > 0).length, min: r.cells.reduce((s, c) => s + c.late, 0),
+  })).filter((x) => x.n > 0).sort((a, b) => b.min - a.min).slice(0, 4);
+  const cells = (range.data ?? []).flatMap((r) => r.cells.slice(0, -1));
+  const rate = cells.length ? Math.round((cells.filter((c) => c.in).length / cells.length) * 100) : 0;
+
   return (
     <div>
-      <div className="kpis" style={{ marginBottom: 12 }}>
-        <div className="card kpi"><div className="label">Keldi</div><div className="value num">{came} / {list.length}</div></div>
-        <div className="card kpi"><div className="label">Kechikdi</div><div className="value num">{late}</div></div>
+      <div className="kpis2">
+        <Kpi icon={UserCheck} tone="ok" label="Ishda" value={<>{working}<small>/ {list.length}</small></>} hint={`${came} kishi keldi`} />
+        <Kpi icon={Clock} tone="warn" label="Kechikdi" value={late} hint="bugun" />
+        <Kpi icon={UserX} tone="bad" label="Kelmadi" value={absent} hint="bugun" />
+        <Kpi icon={Wallet} tone="info" label="Shu oy hisoblandi" value={pay.data ? somShort(fund) : '—'} hint="oylik + bonus" />
       </div>
-      {msg && <p role="status">{msg}</p>}
-      {q.data?.length === 0 && <p className="muted">Xodim yo'q. "Xodimlar" yorlig'ida qo'shing.</p>}
-      <div className="list">
-        {list.map((e) => (
-          <div key={e.id} className="card row">
-            <span>
-              <strong>{e.name}</strong>{' '}
-              {!e.check_in && <span className="badge badge-bad">Kelmadi</span>}
-              {e.check_in && !e.check_out && <span className="badge badge-ok">Ishda</span>}
-              {e.check_out && <span className="badge">Ketdi</span>}
-              {e.late_min > 0 && <span className="badge badge-warn" style={{ marginLeft: 4 }}>{e.late_min} daq kech</span>}
-              <br /><small className="muted num">
-                {e.check_in ? `${time(e.check_in)}${e.check_out ? ` – ${time(e.check_out)}` : ''}` : `ish ${e.work_start} da`}
-              </small>
-            </span>
-            {canManage && !e.check_out && (
-              <button className="btn" disabled={mark.isPending}
-                onClick={() => mark.mutate({ id: e.id, action: e.check_in ? 'out' : 'in' })}>
-                {e.check_in ? 'Ketdi' : 'Keldi'}
-              </button>
-            )}
+      {msg && <p role="status" className="banner">{msg}</p>}
+      <div className="split">
+        <section className="card">
+          <div className="card-title"><h2>Bugungi davomat</h2><small className="only-desktop-inline">07:00 – 21:00</small></div>
+          {q.data?.length === 0 && <Empty icon={Users} title="Hali xodim yo'q">"Xodim qo'shish" tugmasi bilan qo'shing.</Empty>}
+          {!q.data && <div className="skeleton" style={{ height: 180 }} />}
+          <div className="tl-list">
+            {list.map((e) => {
+              const st = state(e);
+              const a = e.check_in ? hourOf(e.check_in) : null;
+              const b = e.check_out ? hourOf(e.check_out) : nowH;
+              return (
+                <div key={e.id} className="tl-row">
+                  <div className="who2">
+                    <Avatar name={e.name} />
+                    <span><b>{e.name}</b><small>{e.position || 'Xodim'} · ish {e.work_start} da</small></span>
+                  </div>
+                  <div className="tl" aria-label={e.check_in ? `Keldi ${time(e.check_in)}${e.check_out ? `, ketdi ${time(e.check_out)}` : ''}` : 'Kelmadi'}>
+                    <span className="tl-start" style={{ left: pos(hm(e.work_start)) }} title={`Ish boshlanishi ${e.work_start}`} />
+                    {a !== null && (
+                      <span className={`tl-seg ${e.late_min > 0 ? 't-warn' : 't-ok'}${e.check_out ? ' done' : ''}`}
+                        style={{ left: pos(a), width: `calc(${pos(Math.max(b, a + 0.15))} - ${pos(a)})` }} />
+                    )}
+                    <span className="tl-now" style={{ left: pos(nowH) }} />
+                  </div>
+                  <div className="tl-meta">
+                    <span className={`pill ${st.tone === 'plain' ? 'plain' : `t-${st.tone}`}`}>{st.text}</span>
+                    <small className="muted num">{e.check_in ? `${time(e.check_in)}${e.check_out ? ` – ${time(e.check_out)}` : ''}` : '—'}</small>
+                  </div>
+                  <div className="tl-act">
+                    {canManage && !e.check_out && (
+                        <button className={`btn${e.check_in ? '' : ' btn-primary'}`} disabled={mark.isPending}
+                          onClick={() => mark.mutate({ id: e.id, action: e.check_in ? 'out' : 'in' })}>
+                          {e.check_in ? <><LogOut size={17} aria-hidden />Ketdi</> : <><LogIn size={17} aria-hidden />Keldi</>}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        ))}
+          {list.length > 0 && (
+            <div className="tl-row tl-axis-row" aria-hidden>
+              <span />
+              <div className="tl-axis">{[7, 10, 13, 16, 19].map((h) => <span key={h} style={{ left: pos(h) }}>{String(h).padStart(2, '0')}:00</span>)}</div>
+              <span /><span />
+            </div>
+          )}
+        </section>
+        <div className="stack">
+          <section className="card">
+            <div className="card-title"><h2>Davomat, 14 kun</h2></div>
+            <div className="ring-row">
+              <Ring value={rate} size={88} stroke={10} tone={rate >= 90 ? 'ok' : rate >= 75 ? 'warn' : 'bad'} />
+              <dl className="kv" style={{ margin: 0, flex: 1 }}>
+                <dt>Bugun keldi</dt><dd className="num">{came} / {list.length}</dd>
+                <dt>Kechikkanlar</dt><dd className="num">{late}</dd>
+                <dt>Hozir ishda</dt><dd className="num">{working}</dd>
+              </dl>
+            </div>
+          </section>
+          <section className="card">
+            <div className="card-title"><h2>Ko'p kechikkanlar</h2><small>14 kun</small></div>
+            {lateTop.length === 0 ? <p className="muted" style={{ margin: 0 }}>Kechikish yo'q.</p> : (
+              <div className="mini-list">
+                {lateTop.map((x) => (
+                  <div key={x.name} className="who2">
+                    <Avatar name={x.name} size={34} />
+                    <span style={{ flex: 1 }}><b>{x.name}</b><small>{x.n} marta</small></span>
+                    <span className="num" style={{ fontWeight: 600 }}>{x.min} daq</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       </div>
     </div>
   );
 }
 
-function EmployeeList() {
-  const canManage = useAuth((s) => s.can('staff.manage'));
+const WD = ['Ya', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh'];
+
+// Davomat xaritasi: qator — xodim, ustun — kun
+function AttendanceGrid({ days }: { days: number }) {
+  const q = useRange(days);
+  const rows = q.data ?? [];
+  const dayList = rows[0]?.cells.map((c) => c.day) ?? [];
+  const todayIso = new Date().toLocaleDateString('sv-SE');
+  return (
+    <section className="card">
+      <div className="card-title">
+        <h2>Davomat xaritasi, {days} kun</h2>
+        <div className="legend-inline">
+          <span><i className="hm t-ok" />O'z vaqtida</span><span><i className="hm t-warn" />Kechikdi</span><span><i className="hm off" />Kelmadi</span>
+        </div>
+      </div>
+      {!q.data && <div className="skeleton" style={{ height: 200 }} />}
+      {q.data?.length === 0 && <Empty icon={Users} title="Hali xodim yo'q" />}
+      {rows.length > 0 && (
+        <div className="dtable-wrap">
+          <table className="heat">
+            <thead>
+              <tr>
+                <th />
+                {dayList.map((d) => {
+                  const dt = new Date(`${d}T00:00:00`);
+                  return <th key={d} className={d === todayIso ? 'today' : undefined}><span>{WD[dt.getDay()]}</span>{dt.getDate()}</th>;
+                })}
+                <th className="r">Keldi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => {
+                const n = r.cells.filter((c) => c.in).length;
+                const hours = r.cells.reduce((s, c) => s + (c.min ?? 0), 0) / 60;
+                return (
+                  <tr key={r.id}>
+                    <td><div className="who2"><Avatar name={r.name} size={32} /><span><b>{r.name}</b><small>{r.position}</small></span></div></td>
+                    {r.cells.map((c) => (
+                      <td key={c.day}>
+                        <i className={`hm ${c.in ? (c.late > 0 ? 't-warn' : 't-ok') : 'off'}${c.day === todayIso ? ' today' : ''}`}
+                          title={c.in ? `${c.day}: ${time(c.in)}${c.out ? ` – ${time(c.out)}` : ''}${c.late ? `, ${c.late} daq kech` : ''}` : `${c.day}: kelmadi`} />
+                      </td>
+                    ))}
+                    <td className="r num"><b>{n}/{r.cells.length}</b><small className="muted" style={{ display: 'block' }}>{Math.round(hours)} soat</small></td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function EmployeeList({ onEdit }: { onEdit?: (e: Employee) => void }) {
   const q = useEmployees(true);
-  const [edit, setEdit] = useState<Employee | 'new' | null>(null);
+  const range = useRange(14);
+  const [search, setSearch] = useState('');
+  const stat = new Map((range.data ?? []).map((r) => [r.id, r.cells.filter((c) => c.in).length / r.cells.length]));
+  const list = (q.data ?? []).filter((e) => !search || `${e.name} ${e.position} ${e.phone ?? ''}`.toLowerCase().includes(search.toLowerCase()));
   return (
     <div>
-      {canManage && <div className="toolbar"><button className="btn btn-primary" onClick={() => setEdit('new')}>+ Xodim qo'shish</button></div>}
-      <div className="list">
-        {q.data?.map((e) => (
-          <button key={e.id} className="card row" style={{ textAlign: 'left', opacity: e.status === 'fired' ? 0.6 : 1 }}
-            onClick={() => canManage && setEdit(e)} disabled={!canManage}>
-            <span><strong>{e.name}</strong>{e.position && <small className="muted"> · {e.position}</small>}
-              {e.status === 'fired' && <span className="badge" style={{ marginLeft: 6 }}>Ishdan ketgan</span>}
-              <br /><small className="muted">{SALARY_TYPES[e.salary_type]}: {som(e.salary_amount)}
-                {e.user_id ? ' · ilovaga kiradi' : ''}</small></span>
-            {e.phone && <span className="muted num">{e.phone}</span>}
-          </button>
-        ))}
+      <div className="toolbar">
+        <label className="search"><Search size={18} aria-hidden />
+          <input className="input" placeholder="Ism, lavozim yoki telefon" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Xodim qidirish" /></label>
       </div>
-      {edit && <EmployeeForm employee={edit === 'new' ? null : edit} onClose={() => setEdit(null)} />}
+      {q.data?.length === 0 && <Empty icon={Users} title="Hali xodim yo'q">"Xodim qo'shish" tugmasi bilan qo'shing.</Empty>}
+      <div className="people">
+        {list.map((e) => {
+          const r = stat.get(e.id);
+          const st = e.status === 'fired' ? { tone: 'plain', text: 'Ishdan ketgan' } : state(e);
+          return (
+            <button key={e.id} className="card person" disabled={!onEdit} onClick={() => onEdit?.(e)} style={{ opacity: e.status === 'fired' ? 0.6 : 1 }}>
+              <div className="person-head">
+                <Avatar name={e.name} size={48} />
+                <span className={`pill ${st.tone === 'plain' ? 'plain' : `t-${st.tone}`}`}>{st.text}</span>
+              </div>
+              <b className="person-name">{e.name}</b>
+              <span className="muted">{e.position || 'Xodim'}{e.user_id ? ' · ilovaga kiradi' : ''}</span>
+              <dl className="person-kv">
+                <dt>{SALARY_TYPES[e.salary_type]}</dt><dd className="num">{som(e.salary_amount)}</dd>
+                <dt>Ish boshlanishi</dt><dd className="num">{e.work_start}</dd>
+                <dt>Telefon</dt><dd className="num">{e.phone ?? '—'}</dd>
+              </dl>
+              {r !== undefined && e.status === 'active' && (
+                <div className="person-rate">
+                  <span className="muted">Davomat, 14 kun</span><b className="num">{Math.round(r * 100)}%</b>
+                  <div className="track"><span className={r >= 0.9 ? 't-ok' : r >= 0.75 ? 't-warn' : 't-bad'} style={{ width: `${r * 100}%` }} /></div>
+                </div>
+              )}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -173,24 +351,34 @@ function Payroll() {
   const q = useQuery({ queryKey: ['payroll', month], queryFn: () => api<PayrollRow[]>(`/v1/payroll?month=${month}`) });
   const [action, setAction] = useState<{ row: PayrollRow; kind: 'advance' | 'fine' | 'bonus' | 'pay' } | null>(null);
   const rows = q.data ?? [];
-  const totalToPay = rows.reduce((s, r) => s + Math.max(0, r.to_pay), 0);
+  const sum = (f: (r: PayrollRow) => number) => rows.reduce((s, r) => s + f(r), 0);
+  const totalToPay = sum((r) => Math.max(0, r.to_pay));
   const isCurrent = month === monthStart();
   return (
     <div>
-      <div className="toolbar" style={{ alignItems: 'center' }}>
-        <button className="btn" aria-label="Oldingi oy" onClick={() => setMonth(shiftMonth(month, -1))}>‹</button>
-        <strong style={{ minWidth: 140, textAlign: 'center' }}>{monthLabel(month)}</strong>
-        <button className="btn" aria-label="Keyingi oy" disabled={isCurrent} onClick={() => setMonth(shiftMonth(month, 1))}>›</button>
+      <div className="toolbar month-switch">
+        <button className="btn btn-icon" aria-label="Oldingi oy" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={20} /></button>
+        <strong>{monthLabel(month)}</strong>
+        <button className="btn btn-icon" aria-label="Keyingi oy" disabled={isCurrent} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={20} /></button>
       </div>
-      <p className="muted">Berilishi kerak: <strong className="num">{som(totalToPay)}</strong></p>
-      {rows.length === 0 && !q.isLoading && <p className="muted">Bu oy uchun ma'lumot yo'q.</p>}
+      <div className="kpis2">
+        <Kpi icon={Calculator} tone="info" label="Hisoblandi" value={somShort(sum((r) => r.earned + r.bonus))} hint={`bonus ${somShort(sum((r) => r.bonus))}`} />
+        <Kpi icon={MinusCircle} tone="warn" label="Avans va jarima" value={somShort(sum((r) => r.advance + r.fine))} hint={`jarima ${somShort(sum((r) => r.fine))}`} />
+        <Kpi icon={CheckCircle2} tone="ok" label="Berildi" value={somShort(sum((r) => r.paid))} />
+        <Kpi icon={Wallet} tone="bad" label="Berilishi kerak" value={somShort(totalToPay)} hint={`${rows.filter((r) => r.to_pay > 0).length} kishiga`} />
+      </div>
+      {rows.length === 0 && !q.isLoading && <Empty icon={Wallet} title="Bu oy uchun ma'lumot yo'q" />}
 
       {/* Telefon: kartalar */}
       <div className="list only-mobile">
         {rows.map((r) => (
           <div key={r.employee_id} className="card">
-            <div className="row"><strong>{r.name}</strong><strong className="num">{som(r.to_pay)}</strong></div>
-            <small className="muted">{r.days} kun{r.salary_type === 'hourly' ? ` · ${r.hours} soat` : ''}{r.late_days ? ` · ${r.late_days} marta kechikdi` : ''}</small>
+            <div className="who2">
+              <Avatar name={r.name} />
+              <span style={{ flex: 1 }}><b>{r.name}</b><small>{r.days} kun{r.salary_type === 'hourly' ? ` · ${r.hours} soat` : ''}{r.late_days ? ` · ${r.late_days} marta kech` : ''}</small></span>
+              <b className="num">{som(r.to_pay)}</b>
+            </div>
+            <PaidBar r={r} />
             <div className="payroll-lines">
               <span>Hisoblandi</span><span className="num">{som(r.earned)}</span>
               {r.bonus > 0 && <><span>Bonus</span><span className="num">+{som(r.bonus)}</span></>}
@@ -203,33 +391,49 @@ function Payroll() {
         ))}
       </div>
 
-      {/* Desktop: jadval */}
-      <table className="table only-desktop">
-        <thead><tr><th>Xodim</th><th>Kun</th><th>Hisoblandi</th><th>Bonus</th><th>Jarima</th><th>Avans</th><th>Berildi</th><th>Qoldi</th>{canManage && <th />}</tr></thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.employee_id}>
-              <td>{r.name}<br /><small className="muted">{SALARY_TYPES[r.salary_type]} {som(r.salary_amount)}</small></td>
-              <td className="num">{r.days}{r.salary_type === 'hourly' ? ` (${r.hours} s)` : ''}{r.late_days ? <small className="muted"> · {r.late_days} kech</small> : null}</td>
-              <td className="num">{som(r.earned)}</td><td className="num">{som(r.bonus)}</td><td className="num">{som(r.fine)}</td>
-              <td className="num">{som(r.advance)}</td><td className="num">{som(r.paid)}</td><td className="num"><strong>{som(r.to_pay)}</strong></td>
-              {canManage && <td><Actions onPick={(kind) => setAction({ row: r, kind })} canPay={r.to_pay > 0} /></td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* Kompyuter: jadval */}
+      {rows.length > 0 && (
+        <section className="card only-desktop-block">
+          <table className="dtable">
+            <thead><tr><th>Xodim</th><th>Kun</th><th className="r">Hisoblandi</th><th className="r">Bonus</th><th className="r">Jarima</th><th className="r">Avans</th><th className="r">Berildi</th><th className="r">Qoldi</th>{canManage && <th />}</tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.employee_id}>
+                  <td><div className="who2"><Avatar name={r.name} size={36} /><span><b>{r.name}</b><small>{SALARY_TYPES[r.salary_type]} {som(r.salary_amount)}</small></span></div></td>
+                  <td className="num">{r.days}{r.salary_type === 'hourly' ? ` (${r.hours} s)` : ''}{r.late_days ? <small className="muted" style={{ display: 'block' }}>{r.late_days} marta kech</small> : null}</td>
+                  <td className="r num">{som(r.earned)}</td>
+                  <td className="r num">{r.bonus ? <span className="delta-up">+{somShort(r.bonus)}</span> : '—'}</td>
+                  <td className="r num">{r.fine ? <span className="delta-down">−{somShort(r.fine)}</span> : '—'}</td>
+                  <td className="r num">{r.advance ? somShort(r.advance) : '—'}</td>
+                  <td className="r num">{r.paid ? somShort(r.paid) : '—'}</td>
+                  <td className="r num" style={{ minWidth: 140 }}><b>{som(r.to_pay)}</b><PaidBar r={r} /></td>
+                  {canManage && <td className="r"><Actions onPick={(kind) => setAction({ row: r, kind })} canPay={r.to_pay > 0} /></td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       {action && <MoneyForm month={month} {...action} onClose={() => setAction(null)} />}
     </div>
   );
 }
 
+// Berilgan ulush (avans + to'lov) / hisoblangan
+function PaidBar({ r }: { r: PayrollRow }) {
+  const total = r.earned + r.bonus - r.fine;
+  const given = r.advance + r.paid;
+  const p = total > 0 ? Math.min(100, (given / total) * 100) : 0;
+  return <div className="track mini" title={`Berildi ${Math.round(p)}%`}><span className="t-ok" style={{ width: `${p}%` }} /></div>;
+}
+
 function Actions({ onPick, canPay }: { onPick: (k: 'advance' | 'fine' | 'bonus' | 'pay') => void; canPay: boolean }) {
   return (
-    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+    <div className="row-actions">
       <button className="btn" onClick={() => onPick('advance')}>Avans</button>
       <button className="btn" onClick={() => onPick('fine')}>Jarima</button>
       <button className="btn" onClick={() => onPick('bonus')}>Bonus</button>
-      {canPay && <button className="btn btn-success" onClick={() => onPick('pay')}>To'lash</button>}
+      {canPay && <button className="btn btn-primary" onClick={() => onPick('pay')}>To'lash</button>}
     </div>
   );
 }

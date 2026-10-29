@@ -23,6 +23,7 @@ import { Billing } from '../modules/billing/Billing';
 import { daysLeft, useTenant } from '../shared/tenant';
 import { AdminApp } from '../modules/admin/Admin';
 import { BranchPicker } from '../modules/settings/Branches';
+import { GlobalSearch, Notifications } from './Topbar';
 
 // Oddiy hash-marshrutlash (TZ 4.1 dagi TanStack Router'ga keyinroq o'tiladi).
 // module — do'konda yoqilgan bo'lsa ko'rinadi (tenants.modules).
@@ -60,7 +61,8 @@ export function App() {
   const [booting, setBooting] = useState(true);
   const [online, setOnline] = useState(navigator.onLine);
   const pending = useOffline((s) => s.pending);
-  const hash = useHash();
+  const fullHash = useHash();
+  const hash = fullHash.split('?')[0]!;   // "#/crm?contact=…" → "#/crm"
 
   const tenant = useTenant(Boolean(token));
   useEffect(() => { void refresh().finally(() => setBooting(false)); }, []);
@@ -96,7 +98,9 @@ export function App() {
       <header className="topbar">
         <h1>{route?.title ?? 'Menyu'}</h1>
         {!online && <span className="netdot" role="status" aria-label="Internet yo'q" title="Internet yo'q" />}
+        <GlobalSearch pages={allowed.map((r) => ({ path: r.path, title: r.title, icon: r.icon }))} />
         <BranchPicker />
+        <Notifications />
       </header>
       <main className="content">
         {!online && <div className="banner" role="status"><WifiOff size={18} aria-hidden />Internet yo'q. Sotuvlar saqlanadi va ulanish tiklanganda yuboriladi{pending ? ` (${pending} ta kutmoqda)` : ''}.</div>}
@@ -106,7 +110,7 @@ export function App() {
         {tenant.data?.status === 'active' && left !== null && left <= 3 && can('billing.manage') && (
           <div className="banner" role="status">{left >= 0 ? `Obuna ${left} kundan keyin tugaydi.` : `Obuna ${-left} kun oldin tugagan: ${7 + left} kundan keyin faqat ko'rish rejimi.`} <a href="#/obuna">Uzaytirish</a></div>
         )}
-        {route ? route.el : many && hash === '#/menyu'
+        {route ? <Fragment key={fullHash}>{route.el}</Fragment> : many && hash === '#/menyu'
           ? <Menu routes={allowed} name={user.name} role={ROLE_NAMES[user.role] ?? user.role} onLogout={logout} />
           : <p>Sizga ochiq bo'lim yo'q.</p>}
       </main>

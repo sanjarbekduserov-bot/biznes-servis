@@ -17,8 +17,10 @@ const empty: Form = { code: '', name: '', category: '', unit: 'dona', buy_price:
 export function Products() {
   const qc = useQueryClient();
   const canWrite = useAuth((s) => s.can('product.write'));
-  const [q, setQ] = useState('');
-  const [low, setLow] = useState(false);
+  // Umumiy qidiruv va bildirishnomalardan: #/tovarlar?q=non yoki ?low=1
+  const params = new URLSearchParams(location.hash.split('?')[1]);
+  const [q, setQ] = useState(params.get('q') ?? '');
+  const [low, setLow] = useState(params.get('low') === '1');
   const [edit, setEdit] = useState<Product | 'new' | null>(null);
   const [adjust, setAdjust] = useState<Product | null>(null);
   const [transfer, setTransfer] = useState<Product | null>(null);

@@ -35,8 +35,10 @@ async function run(browser: Browser, view: keyof typeof VIEWS) {
   await login(page);
   for (const [hash, name] of [
     ['#/', '02-bosh'], ['#/tovarlar', '04-tovarlar'], ['#/qarzlar', '05-qarzlar'],
-    ['#/hisobot', '06-hisobot'], ['#/xodimlar', '07-xodimlar'], ['#/crm', '08-crm'],
-    ['#/obuna', '09-obuna'], ['#/sozlamalar', '10-sozlamalar'],
+    ['#/hisobot', '06-hisobot'], ['#/xodimlar', '07-xodimlar'], ['#/xodimlar?tab=grid', '07b-davomat'],
+    ['#/xodimlar?tab=list', '07c-xodimlar-royxat'], ['#/xodimlar?tab=payroll', '07d-oylik'],
+    ['#/crm', '08-crm'], ['#/crm?tab=board', '08b-crm-doska'], ['#/crm?tab=contacts', '08c-mijozlar'],
+    ['#/kirim', '12-kirim'], ['#/obuna', '09-obuna'], ['#/sozlamalar', '10-sozlamalar'],
   ] as const) {
     await page.goto(`/${hash}`);
     await shoot(page, name, view, view === 'desktop');
@@ -47,6 +49,20 @@ async function run(browser: Browser, view: keyof typeof VIEWS) {
   const tiles = page.locator('.prod:not([disabled])');
   for (let i = 0; i < 3; i++) await tiles.nth(i * 2).click().catch(() => undefined);
   await shoot(page, '03-kassa', view);
+  // Mijoz kartasi
+  await page.goto('/#/crm?tab=contacts');
+  await page.waitForTimeout(1000);
+  await page.getByText('Restoran "Osh markazi"').first().click().catch(() => undefined);
+  await shoot(page, '08d-mijoz-karta', view);
+  // Umumiy qidiruv va bildirishnomalar
+  await page.goto('/#/');
+  await page.waitForTimeout(800);
+  await page.getByRole('button', { name: 'Qidirish' }).click();
+  await page.getByLabel("Qidiruv so'zi").fill('sut');
+  await shoot(page, '13-qidiruv', view);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^Bildirishnomalar/ }).click();
+  await shoot(page, '14-bildirishnoma', view);
   if (view === 'mobile') {
     await page.goto('/#/menyu');
     await shoot(page, '11-menyu', view);

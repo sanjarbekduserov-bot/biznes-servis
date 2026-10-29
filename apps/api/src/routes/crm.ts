@@ -104,6 +104,54 @@ export async function crmRoutes(app: FastifyInstance) {
     withTenant(db, ctxOf(req), async (tx) =>
       (await tx.query('SELECT crm_complete_activity($1) AS r', [req.params.id])).rows[0].r));
 
+  // Statistika (CRM bosh paneli): bosqichlar voronkasi, shu oy natijasi, 6 oylik yutuqlar, manbalar.
+  // Menejer (crm_manager) — faqat o'ziga biriktirilgan buyurtmalar.
+  r.get('/crm/stats', { preHandler: read }, async (req) => withTenant(db, ctxOf(req), async (tx) => {
+    const mine = req.auth!.role === 'crm_manager' ? req.auth!.sub : null;
+    const tz = `(SELECT timezone FROM tenants WHERE id = app_tenant())`;
+    const m0 = `(date_trunc('month', now() AT TIME ZONE ${tz}) AT TIME ZONE ${tz})`;
+    const scope = `($1::uuid IS NULL OR o.assignee_id = $1)`;
+    const paid = `coalesce((SELECT sum(p.amount) FROM crm_payments p WHERE p.tenant_id = o.tenant_id AND p.order_id = o.id), 0)`;
+    const [stages, month, months, sources, misc] = await inSeq([
+      () => tx.query(`SELECT o.stage, count(*)::int AS count, coalesce(sum(o.amount), 0)::bigint AS amount
+                FROM crm_orders o WHERE ${scope} AND (o.stage NOT IN ('won','lost') OR o.closed_at >= ${m0})
+                GROUP BY o.stage`, [mine]),
+      () => tx.query(`SELECT
+                  count(*) FILTER (WHERE o.stage = 'won' AND o.closed_at >= ${m0})::int AS won_count,
+                  coalesce(sum(o.amount) FILTER (WHERE o.stage = 'won' AND o.closed_at >= ${m0}), 0)::bigint AS won_amount,
+                  count(*) FILTER (WHERE o.stage = 'lost' AND o.closed_at >= ${m0})::int AS lost_count,
+                  coalesce(sum(o.amount) FILTER (WHERE o.stage = 'won' AND o.closed_at >= ${m0} - interval '1 month'
+                    AND o.closed_at < ${m0}), 0)::bigint AS prev_won_amount,
+                  count(*) FILTER (WHERE o.stage = 'won' AND o.closed_at >= now() - interval '90 days')::int AS won_90,
+                  count(*) FILTER (WHERE o.stage = 'lost' AND o.closed_at >= now() - interval '90 days')::int AS lost_90,
+                  coalesce(sum(o.amount - ${paid}) FILTER (WHERE o.stage = 'won' AND o.amount > ${paid}), 0)::bigint AS unpaid
+                FROM crm_orders o WHERE ${scope}`, [mine]),
+      () => tx.query(`SELECT to_char(g.m, 'YYYY-MM') AS month,
+                  coalesce(sum(o.amount), 0)::bigint AS amount, count(o.id)::int AS count
+                FROM generate_series(date_trunc('month', now() AT TIME ZONE ${tz}) - interval '5 months',
+                                     date_trunc('month', now() AT TIME ZONE ${tz}), interval '1 month') AS g(m)
+                LEFT JOIN crm_orders o ON o.stage = 'won' AND ${scope}
+                  AND date_trunc('month', o.closed_at AT TIME ZONE ${tz}) = g.m
+                GROUP BY g.m ORDER BY g.m`, [mine]),
+      () => tx.query(`SELECT coalesce(nullif(c.source, ''), 'Boshqa') AS source, count(*)::int AS count
+                FROM crm_contacts c GROUP BY 1 ORDER BY 2 DESC LIMIT 6`),
+      () => tx.query(`SELECT
+                  (SELECT count(*) FROM crm_activities a WHERE a.kind = 'task' AND a.done_at IS NULL AND a.due_at < now()
+                     AND ($1::uuid IS NULL OR a.user_id = $1))::int AS overdue_tasks,
+                  (SELECT count(*) FROM crm_contacts)::int AS contacts,
+                  (SELECT count(*) FROM crm_contacts WHERE created_at >= ${m0})::int AS new_contacts`, [mine]),
+    ]);
+    const mo = month.rows[0];
+    const closed = mo.won_90 + mo.lost_90;
+    return {
+      stages: stages.rows, by_month: months.rows, sources: sources.rows,
+      won_count: mo.won_count, won_amount: Number(mo.won_amount), lost_count: mo.lost_count,
+      prev_won_amount: Number(mo.prev_won_amount), unpaid: Number(mo.unpaid),
+      conversion: closed ? Math.round((mo.won_90 / closed) * 100) : null,
+      ...misc.rows[0],
+    };
+  }));
+
   // Bugungi ishlar. Menejer (crm_manager) — faqat o'ziniki; egasi/boshqaruvchi — hammasi yoki ?mine=1.
   r.get('/crm/today', {
     preHandler: read,

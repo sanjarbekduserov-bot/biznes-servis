@@ -98,6 +98,26 @@ export async function staffRoutes(app: FastifyInstance) {
      LEFT JOIN attendance a ON a.tenant_id = e.tenant_id AND a.employee_id = e.id AND a.day = d.day
      WHERE e.status = 'active' ORDER BY lower(e.name)`, [req.query.day ?? null])).rows));
 
+  // Davomat xaritasi: oxirgi N kun (7–31) har xodim uchun — keldi/kechikdi/kelmadi va ishlagan daqiqalar
+  r.get('/attendance/range', {
+    preHandler: app.needsModule('staff', 'staff.read'),
+    schema: { querystring: z.object({ days: z.coerce.number().int().min(7).max(31).default(14) }) },
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => {
+    const { rows } = await tx.query(
+      `WITH t AS (SELECT (now() AT TIME ZONE timezone)::date AS today FROM tenants WHERE id = app_tenant()),
+            d AS (SELECT (t.today - g)::date AS day FROM t, generate_series(0, $1 - 1) AS g)
+       SELECT e.id, e.name, e.position, to_char(e.work_start, 'HH24:MI') AS work_start,
+              json_agg(json_build_object(
+                'day', d.day, 'in', a.check_in, 'out', a.check_out, 'late', coalesce(a.late_min, 0),
+                'min', CASE WHEN a.check_out IS NOT NULL THEN (extract(epoch FROM a.check_out - a.check_in) / 60)::int END
+              ) ORDER BY d.day) AS cells
+       FROM employees e CROSS JOIN d
+       LEFT JOIN attendance a ON a.tenant_id = e.tenant_id AND a.employee_id = e.id AND a.day = d.day
+       WHERE e.status = 'active'
+       GROUP BY e.tenant_id, e.id ORDER BY lower(e.name) LIMIT 100`, [req.query.days]);
+    return rows;
+  }));
+
   // ---- oylik
   r.get('/payroll', {
     preHandler: app.needsModule('staff', 'staff.read'),

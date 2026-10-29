@@ -156,16 +156,19 @@ BEGIN
   -- 7. CRM: buyurtmalar turli bosqichlarda, vazifalar
   PERFORM set_config('app.user_id', manager::text, true);
   FOR c IN SELECT * FROM (VALUES
-    ('Restoran "Osh markazi"','+998901010101','Guruch 50 kg, yog'' 20 l', 1950000, 'proposal', 2),
-    ('Maktab oshxonasi','+998902020202','Oylik non va sut', 4800000, 'contacted', 5),
-    ('To''yxona "Navro''z"','+998903030303','Ichimliklar 300 dona', 4200000, 'new', 3),
-    ('Ofis (IT kompaniya)','+998904040404','Choy, qahva, pechenye', 850000, 'won', NULL),
-    ('Kafe "Lazzat"','+998905050505','Haftalik sabzavot', 1200000, 'new', -1),
-    ('Bog''cha №12','+998906060606','Sut mahsulotlari', 2300000, 'lost', NULL),
-    ('Do''kon "Baraka"','+998907070707','Ulgurji shakar 200 kg', 2800000, 'proposal', 0)
-  ) AS v(name, phone, title, amount, stage, due) LOOP
+    ('Restoran "Osh markazi"','+998901010101','Guruch 50 kg, yog'' 20 l', 1950000, 'proposal', 2, 'Instagram'),
+    ('Maktab oshxonasi','+998902020202','Oylik non va sut', 4800000, 'contacted', 5, 'Tanish'),
+    ('To''yxona "Navro''z"','+998903030303','Ichimliklar 300 dona', 4200000, 'new', 3, 'Instagram'),
+    ('Ofis (IT kompaniya)','+998904040404','Choy, qahva, pechenye', 850000, 'won', NULL, 'Telegram'),
+    ('Kafe "Lazzat"','+998905050505','Haftalik sabzavot', 1200000, 'new', -1, 'OLX'),
+    ('Bog''cha №12','+998906060606','Sut mahsulotlari', 2300000, 'lost', NULL, 'OLX'),
+    ('Do''kon "Baraka"','+998907070707','Ulgurji shakar 200 kg', 2800000, 'proposal', 0, 'Tanish'),
+    ('Fitnes klub "Atlet"','+998908080808','Suv va sharbatlar', 1650000, 'contacted', 4, 'Instagram'),
+    ('Mehmonxona "Sharq"','+998909090909','Nonushta mahsulotlari', 3900000, 'new', 6, 'Telegram'),
+    ('Oshxona "Milliy taomlar"','+998901112233','Go''sht mahsulotlari', 5200000, 'proposal', 1, 'OLX')
+  ) AS v(name, phone, title, amount, stage, due, src) LOOP
     s := crm_create_order(jsonb_build_object('title', c.title, 'amount', c.amount,
-          'contact', jsonb_build_object('name', c.name, 'phone', c.phone, 'source', 'OLX')) ||
+          'contact', jsonb_build_object('name', c.name, 'phone', c.phone, 'source', c.src)) ||
           CASE WHEN c.due IS NOT NULL THEN jsonb_build_object('due_date', today + c.due) ELSE '{}'::jsonb END);
     oid := (s->>'id')::uuid; ver := 1;
     IF c.stage <> 'new' THEN
@@ -179,6 +182,24 @@ BEGIN
         'text', CASE c.stage WHEN 'proposal' THEN 'Taklif bo''yicha javobni so''rash' ELSE 'Qayta qo''ng''iroq qilish' END,
         'due_at', now() + (c.due - 1) * interval '1 day'));
     END IF;
+  END LOOP;
+
+  -- O'tgan oylarda yutilgan buyurtmalar (CRM grafigi uchun)
+  FOR c IN SELECT * FROM (VALUES
+    ('Restoran "Osh markazi"','+998901010101','Guruch va yog''', 2400000, 5), ('Maktab oshxonasi','+998902020202','Non va sut', 3100000, 5),
+    ('Ofis (IT kompaniya)','+998904040404','Choy va qahva', 900000, 4), ('Kafe "Lazzat"','+998905050505','Sabzavot', 1500000, 4),
+    ('Do''kon "Baraka"','+998907070707','Shakar 100 kg', 1400000, 3), ('Mehmonxona "Sharq"','+998909090909','Nonushta', 3600000, 3),
+    ('To''yxona "Navro''z"','+998903030303','Ichimliklar', 5200000, 2), ('Fitnes klub "Atlet"','+998908080808','Suv', 1200000, 2),
+    ('Oshxona "Milliy taomlar"','+998901112233','Go''sht', 4300000, 1), ('Ofis (IT kompaniya)','+998904040404','Pechenye', 750000, 1),
+    ('Restoran "Osh markazi"','+998901010101','Ziravorlar', 980000, 1), ('Maktab oshxonasi','+998902020202','Sut', 2700000, 0)
+  ) AS v(name, phone, title, amount, back) LOOP
+    s := crm_create_order(jsonb_build_object('title', c.title, 'amount', c.amount, 'contact', jsonb_build_object('name', c.name, 'phone', c.phone)));
+    oid := (s->>'id')::uuid;
+    PERFORM crm_update_order(jsonb_build_object('id', oid, 'version', 1, 'stage', 'won'));
+    PERFORM crm_add_payment(jsonb_build_object('order_id', oid, 'amount', CASE WHEN c.back = 0 THEN c.amount / 2 ELSE c.amount END));
+    UPDATE crm_orders SET closed_at = now() - c.back * interval '1 month' - interval '2 days',
+                          created_at = now() - c.back * interval '1 month' - interval '9 days'
+     WHERE tenant_id = t AND id = oid;
   END LOOP;
 
   -- 8. Ikkinchi filial: tovar ko'chirildi, 7 kunlik sotuvlar

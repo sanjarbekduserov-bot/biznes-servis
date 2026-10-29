@@ -104,6 +104,13 @@ describe('3-bosqich', () => {
 
     const day = await app.inject({ method: 'GET', url: '/v1/attendance', headers: bearer(owner) });
     expect(day.json().find((x: { employee_id: string }) => x.employee_id === eid).state).toBe('present');
+    // Davomat xaritasi: 7 kun, bugungi katak oxirida va "keldi" belgilangan
+    const range = await app.inject({ method: 'GET', url: '/v1/attendance/range?days=7', headers: bearer(owner) });
+    expect(range.statusCode, range.body).toBe(200);
+    const mine = range.json().find((x: { id: string }) => x.id === eid);
+    expect(mine.cells).toHaveLength(7);
+    expect(mine.cells[6].in).toBeTruthy();
+    expect((await app.inject({ method: 'GET', url: '/v1/attendance/range', headers: bearer(staff) })).statusCode).toBe(403);
 
     const adv = await app.inject({ method: 'POST', url: '/v1/salary-adjustments', headers: { ...bearer(owner), 'idempotency-key': key() },
       payload: { employee_id: eid, kind: 'advance', amount: 20000 } });
@@ -149,6 +156,13 @@ describe('3-bosqich', () => {
     expect(card.json().orders[0].paid).toBe(500000);
     const search = await app.inject({ method: 'GET', url: '/v1/crm/contacts?q=dilsh', headers: bearer(owner) });
     expect(search.json().items.length).toBe(1);
+    // Statistika: 6 oylik qator, muddati o'tgan vazifa hisoblangan
+    const st = await app.inject({ method: 'GET', url: '/v1/crm/stats', headers: bearer(owner) });
+    expect(st.statusCode, st.body).toBe(200);
+    expect(st.json().by_month).toHaveLength(6);
+    expect(st.json().overdue_tasks).toBeGreaterThanOrEqual(1);
+    expect(st.json().contacts).toBeGreaterThanOrEqual(1);
+    expect(Array.isArray(st.json().stages)).toBe(true);
   });
 
   it('Google Sheets: fayl ulash, xato havola, hozir yangilash, uzish', async () => {
