@@ -28,7 +28,7 @@ Har o'zgarishdan keyin: baza testlari + typecheck + API testlari yashil bo'lishi
 2. API faqat `app_user` roli bilan ishlaydi (BYPASSRLS yo'q). Hech qachon API'ga `app_owner` yoki superuser ulanishini bermang.
 3. Mijoz konteksti (`tenant_id`) faqat JWT'dan (`req.auth.tid`) olinadi — so'rov tanasi, query yoki header'dan EMAS. Har so'rov `withTenant()` ichida.
 4. Yozish amallari (sotuv, kirim, to'lov va h.k.) — bitta baza funksiyasi, bitta tranzaksiya: qulf (`FOR UPDATE`, ID tartibida), o'zgarish, `audit()`, `emit()` (outbox). `Idempotency-Key` majburiy.
-5. Biznes funksiyalari `SECURITY INVOKER`. `SECURITY DEFINER` faqat login qidiruvlari uchun, `SET search_path = public, pg_temp` bilan.
+5. Biznes funksiyalari `SECURITY INVOKER`. `SECURITY DEFINER` faqat JWT konteksti yo'q joylar uchun (login qidiruvlari, Payme/Click webhook'lari, super-admin) — `SET search_path = public, pg_temp` bilan. Har migratsiya oxirida `REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;` va aniq GRANT.
 6. Xatolar: bazada `app_error('kod', details)`, API'da `{code, message, details}`. Yangi kodni `apps/api/src/lib/errors.ts` dagi `MESSAGES` (o'zbekcha matn) va `STATUS` ga qo'shing.
 7. Pul — butun so'm, `bigint`. Miqdor — `numeric(14,3)`. Vaqt — `timestamptz`; kun chegarasi mijoz vaqt mintaqasida (`tenants.timezone`, standart Asia/Tashkent).
 8. ID — UUIDv7 (`uuid_v7()`).

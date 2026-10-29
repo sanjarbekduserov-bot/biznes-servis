@@ -1,7 +1,8 @@
 # 2-bosqich: vazifalar
 
 > Holat (29.10.2026): 0–8 vazifalar bajarildi. CI to'liq yashil: o'rnatish, baza testlari, typecheck,
-> API testlari, build, audit (zod 4.6.6, fastify-type-provider-zod 6). Qolgan: Playwright oflayn testi (4-vazifa), 3-bosqich.
+> API testlari, build, audit (zod 4.6.6, fastify-type-provider-zod 6), Playwright oflayn testi.
+> 3-bosqich ham bajarildi (Xodimlar, CRM, obuna Click/Payme, Google Sheets) — README'ga qarang.
 
 Avval `AGENTS.md` ni o'qing. Vazifalarni tartib bilan bajaring; har biri alohida PR.
 Har PR oxirida: `bash db/tests/run.sh`, `pnpm -r typecheck`, API testlari, `pnpm -r build` — hammasi yashil.

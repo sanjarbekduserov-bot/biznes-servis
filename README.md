@@ -1,4 +1,4 @@
-# Biznes servis — 1 va 2-bosqich
+# Biznes servis — 1, 2 va 3-bosqich
 
 TZ 2.0 asosidagi markaziy ilova: Do'kon moduli uchun backend, baza, worker va veb-ilova skeleti.
 Asosiy ma'lumot PostgreSQL'da, har bir mijoz (tenant) boshqasidan Row Level Security bilan ajratilgan.
@@ -35,6 +35,38 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
   -d "url=https://api.SIZNING-DOMEN.uz/v1/telegram/webhook" -d "secret_token=$TELEGRAM_WEBHOOK_SECRET"
 ```
 
+## 3-bosqich (qo'shildi)
+
+| Qism | Nima | Tekshirilgan |
+| --- | --- | --- |
+| Xodimlar (`004_staff.sql`) | Xodimlar, davomat (Keldim/Ketdim, kechikish, oflayn vaqt), avans/jarima/bonus, oylik hisob (oylik/kunlik/soatbay) va to'lov | `db/tests/05_staff.sql`, API testi |
+| CRM (`005_crm.sql`) | Mijozlar, buyurtmalar Kanban'da (bir vaqtda o'zgartirish ziddiyati aniqlanadi), to'lovlar, muloqot va vazifalar, bugungi ishlar | `db/tests/06_crm.sql`, API testi |
+| Obuna (`006_billing.sql`) | Start / Biznes tariflari, 1–12 oy (yillik — 2 oy bepul), Payme Merchant API, Click SHOP API, to'lovdan keyin obuna uzayadi, 7 kundan keyin "faqat o'qish", super-admin | `db/tests/07_billing.sql`, API testi (imzo, avtorizatsiya, to'liq oqim) |
+| Google Sheets (`007_sheets.sql`) | Har modul uchun mijozning o'z fayli, 2 daqiqada yangilanadi, formula himoyasi | `db/tests/08_sheets.sql` |
+| Veb | Davomat (o'z telefonidan, oflayn), Xodimlar, CRM (Kanban), Obuna, Sozlamalar → Google Sheets; menyu modullarga qarab | Typecheck, build |
+| Brauzer testi | Oflayn → 3 sotuv → onlayn → bazada aniq 3 ta (Playwright, telefon o'lchami) | CI |
+
+### To'lov tizimlarini ulash
+
+1. **Payme** (biznes kabinet): endpoint `https://api.SIZNING-DOMEN.uz/v1/billing/payme`, hisob maydoni nomi `invoice`.
+   `.env`: `PAYME_MERCHANT_ID`, `PAYME_KEY` (test uchun `PAYME_CHECKOUT_URL=https://checkout.test.paycom.uz` va test kaliti).
+2. **Click** (merchant kabinet): Prepare URL `…/v1/billing/click/prepare`, Complete URL `…/v1/billing/click/complete`.
+   `.env`: `CLICK_SERVICE_ID`, `CLICK_MERCHANT_ID`, `CLICK_SECRET_KEY`.
+3. Kalit bo'sh bo'lsa, shu to'lov usuli ilovada ko'rinmaydi.
+
+### Google Sheets'ni ulash
+
+1. Google Cloud'da loyiha → Sheets API'ni yoqing → servis akkaunti yarating → JSON kalit.
+2. `.env`: API uchun `GOOGLE_SA_EMAIL`, worker uchun `GOOGLE_SA_JSON` (JSON yoki base64).
+3. Mijoz: Sozlamalar → Google Sheets: faylni shu email'ga "Muharrir" qilib ulashadi va havolani qo'yadi.
+
+### Pilot mijozga modullarni yoqish (super-admin)
+
+```bash
+curl -X PATCH http://localhost:8080/v1/admin/tenants/TENANT_ID -H "x-admin-key: $ADMIN_API_KEY" \
+  -H "Content-Type: application/json" -d '{"modules":["shop","staff","crm"],"subscription_until":"2027-01-31"}'
+```
+
 ## Tuzilma
 
 ```text
@@ -45,6 +77,7 @@ packages/schemas  backend va frontend uchun umumiy Zod sxemalari
 db/roles.sql      baza rollari (app_owner, app_user, app_worker)
 db/migrations     SQL migratsiyalar
 db/tests          baza testlari (psql bilan)
+e2e               brauzer testlari (Playwright)
 ```
 
 ## Mahalliy ishga tushirish
@@ -95,11 +128,11 @@ DATABASE_URL=postgres://app_user:user_parol@localhost:5432/biznes pnpm --filter 
 | TZ | Hozir | Qachon |
 | --- | --- | --- |
 | TanStack Router, Tailwind | Oddiy hash-marshrut, CSS tokenlar | 2-bosqich (ekranlar ko'paygach) |
-| Google Sheets nusxasi | Worker'da joy tayyor | 3-bosqich (Google Cloud loyihasi va OAuth kerak) |
+| Google Sheets: `drive.file` OAuth | Servis akkaunti: mijoz faylni ulashadi | Mijozlar ko'paysa OAuth'ga o'tish mumkin |
 | Katta jadvallarni oylar bo'yicha bo'lish (partitsiya) | Oddiy jadvallar + indekslar | 3 000 mijoz bosqichidan oldin (TZ 9.3) |
 | Terraform, Cloud Run deploy | Dockerfile + docker-compose | Ishga tushirish bosqichida |
 
-## Keyingi bosqich (3)
+## Keyingi bosqich (4)
 
-Google Sheets nusxasi, Xodimlar moduli (davomat, oylik), CRM moduli, Click/Payme obuna, super-admin ilovasi,
-TanStack Router + Tailwind'ga o'tish, katta jadvallarni partitsiyalash.
+Super-admin veb-ilovasi (hozir API orqali), eski Apps Script fayllaridan import, filiallar,
+TanStack Router + Tailwind'ga o'tish, katta jadvallarni partitsiyalash, ishga tushirish (domen, server, monitoring).
