@@ -7,7 +7,7 @@ import { qty, som } from '../../shared/format';
 import { useBarcodeScanner } from '../../shared/useBarcodeScanner';
 import { CameraScanner } from '../../shared/CameraScanner';
 import { all, put, clear } from '../../shared/offline/idb';
-import { enqueueSale, isNetworkError, useOffline, dismissReview } from '../../shared/offline/sales';
+import { enqueueSale, isTemporaryError, useOffline, dismissReview } from '../../shared/offline/sales';
 import { useBranches } from '../../shared/branch';
 import { useNeedBranch } from '../settings/Branches';
 
@@ -32,7 +32,7 @@ async function loadProducts(search: string): Promise<Product[]> {
     if (!search) { await clear('products'); await Promise.all(items.map((p) => put('products', p.id, p))); }
     return items;
   } catch (e) {
-    if (!isNetworkError(e)) throw e;
+    if (!isTemporaryError(e)) throw e;
     const cached = await all<Product>('products');
     const s = search.toLowerCase();
     return s ? cached.filter((p) => p.name.toLowerCase().includes(s) || p.code === search || p.barcodes.includes(search)) : cached;
@@ -76,7 +76,7 @@ export function Kassa() {
       add(await api<Product>(`/v1/products/by-barcode/${encodeURIComponent(code)}`));
       setSearch('');
     } catch (e) {
-      if (isNetworkError(e)) {
+      if (isTemporaryError(e)) {
         const p = (await all<Product>('products')).find((x) => x.barcodes.includes(code));
         if (p) { add(p); return; }
       }
@@ -105,7 +105,7 @@ export function Kassa() {
       try {
         return { online: true as const, res: await post<SaleResult>('/v1/sales', body, saleKey, 8_000) };
       } catch (e) {
-        if (!isNetworkError(e)) throw e;
+        if (!isTemporaryError(e)) throw e;
         await enqueueSale({ key: saleKey, body, created_at: body.offline_created_at!, total, label: cart.map((l) => l.product.name).join(', ') });
         return { online: false as const };
       }

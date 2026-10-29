@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { ApiError, post } from '../api/client';
 import { all, del, put } from './idb';
-import { isNetworkError } from './sales';
+import { isTemporaryError } from './sales';
 
 // Davomatning oflayn navbati (TZ 2.0, 4.3: oflaynda sotuv va davomat ishlaydi).
 // "Keldim" bosilgan vaqt `at` sifatida saqlanadi — kech yuborilsa ham vaqt to'g'ri qoladi.
@@ -21,7 +21,7 @@ export async function markAttendance(action: 'in' | 'out', employeeId?: string):
     await post('/v1/attendance', item.body, item.key, 8_000);
     return { queued: false };
   } catch (e) {
-    if (!isNetworkError(e)) throw e;
+    if (!isTemporaryError(e)) throw e;
     await put('kv', `att:${item.key}`, item);
     await useAttendanceQueue.getState().refresh();
     return { queued: true };
@@ -40,7 +40,8 @@ export async function syncAttendance(): Promise<string[]> {
       try {
         await post('/v1/attendance', it.body, it.key);
       } catch (e) {
-        if (isNetworkError(e) || (e instanceof ApiError && e.status === 401)) break;
+        // Vaqtinchalik xato yoki sessiya tugagan — belgi navbatda qoladi, keyinroq yuboriladi
+        if (isTemporaryError(e) || (e instanceof ApiError && e.status === 401)) break;
         errors.push(e instanceof ApiError ? e.message : 'Xato');   // masalan, allaqachon belgilangan
       }
       await del('kv', `att:${it.key}`);
