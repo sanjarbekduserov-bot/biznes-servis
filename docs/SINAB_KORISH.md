@@ -67,6 +67,12 @@ Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlayd
 - [ ] 7 kun / 30 kun, grafikda kunni bosish, eng ko'p sotilgan tovarlar, kassirlar
 - [ ] "Excel'ga yuklab olish" — fayl Excel'da to'g'ri ochildi
 
+**Filiallar** (demo'da 2 ta: Asosiy va Chilonzor)
+- [ ] Yuqoridagi tanlovda filialni almashtiring — qoldiq, bosh sahifa va hisobot shu filialga o'zgaradi
+- [ ] Tovarlar → Ko'chirish: Asosiydan Chilonzorga 5 dona
+- [ ] Sozlamalar → Foydalanuvchilar: kassirni Chilonzorga biriktiring — u faqat shu filialda sotadi
+- [ ] Sozlamalar → Filiallar: yangi filial qo'shish
+
 **Xodimlar**
 - [ ] Bugun: kim keldi, kim kechikdi; boshqaruvchi "Keldi" belgilaydi
 - [ ] Oylik: avans, jarima, bonus, "To'lash"

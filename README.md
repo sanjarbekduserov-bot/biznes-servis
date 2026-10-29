@@ -147,7 +147,14 @@ DATABASE_URL=postgres://app_user:user_parol@localhost:5432/biznes pnpm --filter 
 | Import (`009_import.sql`) | Excel/Sheets'dan tovarlar, qoldiqlar, shtrix-kodlar va mijozlarning boshlang'ich qarzlari; avval tekshirish, xato qatorlar ro'yxati; o'zbek va rus sarlavhalari avtomatik taniladi | `db/tests/10_import.sql`, `stage4.test.ts`, `parse.test.ts`, e2e |
 | Super-admin paneli | `/#/admin` — barcha do'konlar, yangi do'kon (pilot 3 oy), modullar, tarif, muddat, bloklash | e2e: admin do'kon ochadi → egasi kiradi → import → Kassa |
 
-## Keyingi bosqich (5)
+## 5-bosqich (qo'shildi)
+
+| Qism | Nima | Tekshirilgan |
+| --- | --- | --- |
+| Demo va sinash | `docker-compose.demo.yml` — butun tizim bitta buyruq bilan, demo do'kon; [qo'llanma](docs/SINAB_KORISH.md) | CI'da docker bilan ishga tushirib tekshiriladi |
+| Hisobotlar (`010_reports.sql`) | Davr, oldingi davr bilan solishtirish, kunlar grafigi, tovarlar, kategoriyalar, kassirlar, sotilmagan tovarlar, Excel (CSV) | `11_reports.sql`, API, e2e |
+| Filiallar (`011_branches.sql`) | Har filialda qoldiq, sotuv, hisobot; ko'chirish; kassirni filialga biriktirish | `12_branches.sql`, parallel test (sotuv + ko'chirish), API, e2e |
+
+## Keyingi bosqich
 
 Ishga tushirish: server va domen, Payme/Click va Google kalitlari bilan test, monitoring (Sentry), zaxira nusxa.
-Keyin: filiallar, TanStack Router + Tailwind'ga o'tish, katta jadvallarni partitsiyalash.
