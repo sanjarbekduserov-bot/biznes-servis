@@ -335,6 +335,9 @@ END $$;
 
 -- ---------------------------------------------------------------- huquqlar
 
+-- Yangi funksiyalar standart holatda PUBLIC uchun ochiq — yopib, faqat kerakli rollarga beramiz.
+REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
+
 GRANT SELECT, INSERT, UPDATE ON employees, attendance TO app_user;
 GRANT SELECT, INSERT, UPDATE (cancelled) ON salary_adjustments TO app_user;
 GRANT SELECT, INSERT ON salary_payments TO app_user;

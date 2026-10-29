@@ -60,6 +60,21 @@ export const MESSAGES: Record<string, string> = {
   device_required: 'Qurilma ID kerak',
   device_conflict: 'Qurilma ID boshqa foydalanuvchiga tegishli',
   device_not_found: 'Qurilma topilmadi',
+  module_disabled: "Bu modul yoqilmagan. Obuna bo'limida yoqing",
+  employee_not_found: 'Xodim topilmadi',
+  employee_exists: 'Bu xodim (telefon yoki foydalanuvchi) allaqachon bor',
+  employee_not_linked: "Siz xodimlar ro'yxatiga bog'lanmagansiz. Boshqaruvchiga murojaat qiling",
+  already_checked_in: '"Keldim" bugun allaqachon belgilangan',
+  not_checked_in: '"Keldim" belgilanmagan',
+  invalid_time: "Vaqt noto'g'ri (oxirgi 48 soat ichida bo'lishi kerak)",
+  invalid_action: "Amal noto'g'ri",
+  contact_not_found: 'Mijoz topilmadi',
+  order_not_found: 'Buyurtma topilmadi',
+  version_conflict: "Buyurtmani kimdir hozirgina o'zgartirdi. Sahifa yangilandi, qayta urinib ko'ring",
+  due_required: 'Vazifa uchun muddat kerak',
+  plan_not_found: 'Tarif topilmadi',
+  invoice_not_found: "To'lov hisobi topilmadi",
+  billing_disabled: "Onlayn to'lov hali ulanmagan",
   try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };
@@ -87,6 +102,19 @@ const STATUS: Record<string, number> = {
   phone_taken: 409,
   device_conflict: 409,
   last_owner: 409,
+  module_disabled: 403,
+  employee_not_found: 404,
+  employee_exists: 409,
+  employee_not_linked: 409,
+  already_checked_in: 409,
+  not_checked_in: 409,
+  contact_not_found: 404,
+  order_not_found: 404,
+  version_conflict: 409,
+  invoice_not_found: 404,
+  billing_disabled: 503,
+  not_found: 404,
+  forbidden: 403,
 };
 
 type PgError = { code?: string; message?: string; detail?: string; constraint?: string };
@@ -99,7 +127,7 @@ export function fromDb(err: unknown): unknown {
     try { details = e.detail ? JSON.parse(e.detail) : undefined; } catch { details = undefined; }
     return new AppError(STATUS[e.message] ?? 400, e.message, undefined, details);
   }
-  if (e?.code === '23514' || e?.code === '22P02' || e?.code === '22003') {
+  if (e?.code === '23514' || e?.code === '22P02' || e?.code === '22003' || e?.code === '22007' || e?.code === '22008') {
     // CHECK, noto'g'ri format, son chegaradan tashqari — foydalanuvchi ma'lumoti xato
     return new AppError(400, 'validation', undefined, { constraint: e.constraint });
   }

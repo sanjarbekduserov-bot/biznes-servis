@@ -1,7 +1,9 @@
 import { timingSafeEqual, createHash } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
-import { TenantCreate } from '@biznes/schemas';
+import { z } from 'zod';
+import { IsoDate, TenantCreate, Uuid } from '@biznes/schemas';
+import { invalidateModules } from '../lib/modules.js';
 import { AppError } from '../lib/errors.js';
 import { hashPin } from '../lib/pin.js';
 import { fromDb } from '../lib/errors.js';
@@ -29,6 +31,31 @@ export async function adminRoutes(app: FastifyInstance) {
     try {
       const { rows } = await db.query('SELECT admin_create_tenant($1::jsonb) AS r', [JSON.stringify(payload)]);
       return reply.status(201).send(rows[0].r);
+    } catch (e) {
+      throw fromDb(e);
+    }
+  });
+
+  r.get('/tenants', { preHandler: requireAdmin }, async () =>
+    (await db.query('SELECT admin_list_tenants() AS r')).rows[0].r);
+
+  // Tarif, holat, modullar, obuna muddati (qo'lda to'lov, pilot, bloklash)
+  r.patch('/tenants/:id', {
+    preHandler: requireAdmin,
+    schema: {
+      params: z.object({ id: Uuid }),
+      body: z.object({
+        plan: z.enum(['pilot', 'start', 'biznes', 'pro']).optional(),
+        status: z.enum(['active', 'readonly', 'blocked']).optional(),
+        modules: z.array(z.enum(['shop', 'staff', 'crm'])).min(1).optional(),
+        subscription_until: IsoDate.nullable().optional(),
+      }).refine((v) => Object.keys(v).length > 0, "Kamida bitta maydon o'zgarsin"),
+    },
+  }, async (req) => {
+    try {
+      const { rows } = await db.query('SELECT admin_update_tenant($1, $2::jsonb) AS r', [req.params.id, JSON.stringify(req.body)]);
+      invalidateModules(req.params.id);
+      return rows[0].r;
     } catch (e) {
       throw fromDb(e);
     }

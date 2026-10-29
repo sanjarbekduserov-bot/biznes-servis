@@ -10,10 +10,11 @@ import {
   jsonSchemaTransform, serializerCompiler, validatorCompiler, hasZodFastifySchemaValidationErrors,
 } from 'fastify-type-provider-zod';
 import type { Config } from './config.js';
-import type { Db } from './lib/db.js';
+import { withTenant, type Db } from './lib/db.js';
 import { AppError, MESSAGES } from './lib/errors.js';
 import { TokenService, type AccessClaims } from './lib/tokens.js';
 import type { Permission } from './lib/rbac.js';
+import { tenantModules, type Module } from './lib/modules.js';
 import { authRoutes } from './routes/auth.js';
 import { productRoutes } from './routes/products.js';
 import { saleRoutes } from './routes/sales.js';
@@ -24,6 +25,9 @@ import { adminRoutes } from './routes/admin.js';
 import { healthRoutes } from './routes/health.js';
 import { userRoutes } from './routes/users.js';
 import { telegramRoutes } from './routes/telegram.js';
+import { staffRoutes } from './routes/staff.js';
+import { crmRoutes } from './routes/crm.js';
+import { billingRoutes } from './routes/billing.js';
 
 export interface Deps {
   config: Config;
@@ -37,6 +41,8 @@ declare module 'fastify' {
     deps: Deps;
     authenticate: (req: FastifyRequest) => Promise<void>;
     needs: (...perms: Permission[]) => (req: FastifyRequest) => Promise<void>;
+    /** Ruxsat + modul yoqilganligi (tenants.modules). */
+    needsModule: (module: Module, ...perms: Permission[]) => (req: FastifyRequest) => Promise<void>;
   }
   interface FastifyRequest {
     auth: AccessClaims | null;
@@ -99,6 +105,16 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     const have = new Set(req.auth!.perms);
     if (!perms.every((p) => have.has(p))) throw new AppError(403, 'forbidden', undefined, { need: perms });
   });
+  app.decorate('needsModule', (module: Module, ...perms: Permission[]) => {
+    const check = app.needs(...perms);
+    return async (req: FastifyRequest) => {
+      await check(req);
+      const ctx = { tenantId: req.auth!.tid, userId: req.auth!.sub };
+      const modules = await tenantModules(ctx.tenantId, () => withTenant(deps.db, ctx, async (tx) =>
+        ((await tx.query('SELECT modules FROM tenants WHERE id = app_tenant()')).rows[0]?.modules ?? []) as string[]));
+      if (!modules.includes(module)) throw new AppError(403, 'module_disabled', undefined, { module });
+    };
+  });
 
   // ---- bitta xato formati
   app.setErrorHandler((err, req, reply: FastifyReply) => {
@@ -130,6 +146,9 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(dashboardRoutes, { prefix: '/v1' });
   await app.register(userRoutes, { prefix: '/v1' });
   await app.register(telegramRoutes, { prefix: '/v1/telegram' });
+  await app.register(staffRoutes, { prefix: '/v1' });
+  await app.register(crmRoutes, { prefix: '/v1' });
+  await app.register(billingRoutes, { prefix: '/v1' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
 
   return app;

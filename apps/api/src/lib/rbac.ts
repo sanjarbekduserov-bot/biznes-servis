@@ -8,15 +8,20 @@ export const PERMISSIONS = [
   'payment.create', 'debt.read',
   'report.read',
   'user.manage', 'audit.read', 'tenant.manage',
+  // 3-bosqich
+  'attendance.self', 'staff.read', 'staff.manage',
+  'crm.read', 'crm.write',
+  'billing.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   owner: PERMISSIONS,
-  manager: PERMISSIONS.filter((p) => p !== 'tenant.manage'),
-  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create'],
-  crm_manager: ['product.read', 'debt.read'],
-  staff: [],
+  // Boshqaruvchi: egasidek, lekin obuna va do'kon sozlamalarisiz (TZ 2.2)
+  manager: PERMISSIONS.filter((p) => p !== 'tenant.manage' && p !== 'billing.manage'),
+  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self'],
+  crm_manager: ['product.read', 'debt.read', 'crm.read', 'crm.write', 'attendance.self'],
+  staff: ['attendance.self'],
 };
 
 export function permissionsFor(role: Role, extra: readonly string[] = []): Permission[] {

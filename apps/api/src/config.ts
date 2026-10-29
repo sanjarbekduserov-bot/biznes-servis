@@ -18,6 +18,13 @@ const Env = z.object({
   TELEGRAM_WEBHOOK_SECRET: z.string().optional().default(''),
   APP_URL: z.string().default('http://localhost:5173'),
   AUTH_RATE_MAX: z.coerce.number().int().min(1).default(10),
+  // Obuna to'lovi (TZ 2.3). Kalitlar faqat serverda; bo'sh bo'lsa shu to'lov usuli o'chiq.
+  PAYME_MERCHANT_ID: z.string().optional().default(''),
+  PAYME_KEY: z.string().optional().default(''),
+  PAYME_CHECKOUT_URL: z.string().url().default('https://checkout.paycom.uz'),
+  CLICK_SERVICE_ID: z.string().optional().default(''),
+  CLICK_MERCHANT_ID: z.string().optional().default(''),
+  CLICK_SECRET_KEY: z.string().optional().default(''),
 });
 
 export type Config = z.infer<typeof Env>;

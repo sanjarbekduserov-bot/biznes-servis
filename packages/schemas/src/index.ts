@@ -8,6 +8,8 @@ export const Uuid = z.string().uuid();
 export const Money = z.number().int().nonnegative().max(1_000_000_000_000);
 export const Qty = z.number().positive().max(1_000_000);
 export const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+// Query bayrog'i: ?x=1 / ?x=true → true; yo'q yoki 0/false → false (z.coerce.boolean "0" ni true qiladi)
+export const Flag = z.enum(['0', '1', 'true', 'false']).optional().transform((v) => v === '1' || v === 'true');
 
 export const PaymentType = z.enum(['naqd', 'karta', 'click_payme', 'nasiya']);
 export type PaymentType = z.infer<typeof PaymentType>;
@@ -156,7 +158,110 @@ export const SettingsUpdate = z.object({
   payable_days: z.number().int().min(0).max(365).optional(),
   report_hour: z.number().int().min(0).max(23).optional(),
   reminder_hour: z.number().int().min(0).max(23).optional(),
+  work_days: z.number().int().min(1).max(31).optional(),     // oylik hisob: oydagi ish kunlari
 });
+
+// ---- 3-bosqich: Xodimlar moduli
+export const SalaryType = z.enum(['monthly', 'daily', 'hourly']);
+export const HHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Vaqt SS:DD ko\'rinishida');
+export const EmployeeCreate = z.object({
+  name: z.string().trim().min(1).max(120),
+  phone: Phone.optional(),
+  position: z.string().trim().max(80).optional(),
+  user_id: Uuid.optional(),
+  salary_type: SalaryType.default('monthly'),
+  salary_amount: Money.default(0),
+  work_start: HHMM.default('09:00'),
+});
+export type EmployeeCreate = z.input<typeof EmployeeCreate>;
+export const EmployeeUpdate = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  phone: Phone.nullable().optional(),
+  position: z.string().trim().max(80).optional(),
+  user_id: Uuid.nullable().optional(),
+  salary_type: SalaryType.optional(),
+  salary_amount: Money.optional(),
+  work_start: HHMM.optional(),
+  status: z.enum(['active', 'fired']).optional(),
+}).refine((v) => Object.keys(v).length > 0, "Kamida bitta maydon o'zgarsin");
+export const AttendanceMark = z.object({
+  action: z.enum(['in', 'out']),
+  employee_id: Uuid.optional(),
+  at: z.string().datetime({ offset: true }).optional(),   // oflayn navbatdan: qurilma vaqti
+});
+export type AttendanceMark = z.infer<typeof AttendanceMark>;
+export const SalaryAdjustmentCreate = z.object({
+  employee_id: Uuid,
+  kind: z.enum(['advance', 'fine', 'bonus']),
+  amount: Money.refine((v) => v > 0, "Summa 0 dan katta bo'lsin"),
+  day: IsoDate.optional(),
+  note: z.string().max(300).default(''),
+});
+export const SalaryPay = z.object({
+  employee_id: Uuid,
+  month: IsoDate,
+  amount: Money.refine((v) => v > 0, "Summa 0 dan katta bo'lsin"),
+  method: z.enum(['naqd', 'karta', 'click_payme']).default('naqd'),
+});
+export const PayrollRow = z.object({
+  employee_id: Uuid, name: z.string(), position: z.string(), salary_type: SalaryType, salary_amount: z.number(),
+  days: z.number(), hours: z.number(), late_days: z.number(),
+  earned: z.number(), bonus: z.number(), fine: z.number(), advance: z.number(), paid: z.number(), to_pay: z.number(),
+});
+export type PayrollRow = z.infer<typeof PayrollRow>;
+
+// ---- 3-bosqich: CRM moduli
+export const CrmStage = z.enum(['new', 'contacted', 'proposal', 'won', 'lost']);
+export type CrmStage = z.infer<typeof CrmStage>;
+export const CrmContactSave = z.object({
+  name: z.string().trim().min(1).max(120),
+  phone: Phone.optional(),
+  company: z.string().trim().max(120).optional(),
+  source: z.string().trim().max(60).optional(),
+  note: z.string().max(1000).optional(),
+  owner_id: Uuid.optional(),
+});
+export const CrmContactUpdate = CrmContactSave.partial().extend({ phone: Phone.nullable().optional() })
+  .refine((v) => Object.keys(v).length > 0, "Kamida bitta maydon o'zgarsin");
+export const CrmOrderCreate = z.object({
+  title: z.string().trim().min(1).max(200),
+  amount: Money.default(0),
+  stage: CrmStage.default('new'),
+  contact_id: Uuid.optional(),
+  contact: z.object({ name: z.string().trim().min(1).max(120), phone: Phone.optional() }).optional(),
+  assignee_id: Uuid.optional(),
+  due_date: IsoDate.optional(),
+}).refine((v) => v.contact_id || v.contact, { message: 'Mijozni tanlang yoki yozing', path: ['contact'] });
+export type CrmOrderCreate = z.input<typeof CrmOrderCreate>;
+export const CrmOrderUpdate = z.object({
+  version: z.number().int().positive(),
+  stage: CrmStage.optional(),
+  title: z.string().trim().min(1).max(200).optional(),
+  amount: Money.optional(),
+  assignee_id: Uuid.nullable().optional(),
+  due_date: IsoDate.nullable().optional(),
+  lost_reason: z.string().trim().max(300).optional(),
+});
+export type CrmOrderUpdate = z.infer<typeof CrmOrderUpdate>;
+export const CrmPaymentCreate = z.object({
+  amount: Money.refine((v) => v > 0, "Summa 0 dan katta bo'lsin"),
+  method: z.enum(['naqd', 'karta', 'click_payme']).default('naqd'),
+});
+export const CrmActivityCreate = z.object({
+  contact_id: Uuid.optional(),
+  order_id: Uuid.optional(),
+  kind: z.enum(['call', 'meeting', 'note', 'task']),
+  text: z.string().trim().min(1).max(2000),
+  due_at: z.string().datetime({ offset: true }).optional(),
+}).refine((v) => v.contact_id || v.order_id, { message: 'Mijoz yoki buyurtma kerak', path: ['contact_id'] })
+  .refine((v) => v.kind !== 'task' || v.due_at, { message: 'Vazifa uchun muddat kerak', path: ['due_at'] });
+export type CrmActivityCreate = z.input<typeof CrmActivityCreate>;
+export const CrmOrder = z.object({
+  id: Uuid, contact_id: Uuid, contact: z.string(), phone: z.string().nullable(), title: z.string(), amount: z.number(),
+  paid: z.number(), stage: CrmStage, assignee_id: Uuid.nullable(), assignee: z.string().nullable(),
+  due_date: z.string().nullable(), version: z.number(), updated_at: z.string(),
+});
+export type CrmOrder = z.infer<typeof CrmOrder>;
 
 // ---- admin
 export const TenantCreate = z.object({

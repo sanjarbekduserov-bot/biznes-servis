@@ -268,6 +268,9 @@ END $$;
 
 -- ---------------------------------------------------------------- huquqlar
 
+-- Yangi funksiyalar standart holatda PUBLIC uchun ochiq — yopib, faqat kerakli rollarga beramiz.
+REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
+
 GRANT SELECT, INSERT, UPDATE ON crm_contacts, crm_orders TO app_user;
 GRANT SELECT, INSERT ON crm_payments TO app_user;
 GRANT SELECT, INSERT, UPDATE (done_at) ON crm_activities TO app_user;
