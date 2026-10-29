@@ -14,7 +14,7 @@ export async function userRoutes(app: FastifyInstance) {
 
   r.get('/users', { preHandler: app.needs('user.manage') }, async (req) =>
     withTenant(db, ctxOf(req), async (tx) => (await tx.query(
-      `SELECT u.id, u.name, u.phone, u.role, u.status, u.created_at,
+      `SELECT u.id, u.name, u.phone, u.role, u.status, u.created_at, u.branch_id,
               (u.locked_until > now()) AS locked,
               (SELECT max(last_seen_at) FROM devices d WHERE d.tenant_id = u.tenant_id AND d.user_id = u.id) AS last_seen
        FROM users u ORDER BY u.role, u.name`)).rows));

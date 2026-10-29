@@ -23,7 +23,13 @@ export function createPool(url: string, max: number): Db {
   return pool;
 }
 
-export interface Ctx { tenantId: string; userId: string }
+export interface Ctx {
+  tenantId: string;
+  userId: string;
+  /** Ilovada tanlangan filial (X-Branch-Id). Bazada tekshiriladi: begona yoki arxivdagi filial — e'tiborsiz,
+   *  filialga biriktirilgan foydalanuvchi uchun — har doim o'z filiali (current_branch()). */
+  branchId?: string;
+}
 
 // Har biznes so'rovi — bitta tranzaksiya, boshida mijoz konteksti o'rnatiladi.
 // RLS shu kontekst bo'yicha boshqa mijozlar qatorini yashiradi (TZ 3.4, 6.1).
@@ -32,8 +38,8 @@ export async function withTenant<T>(db: Db, ctx: Ctx, fn: (tx: Tx) => Promise<T>
   try {
     await client.query('BEGIN');
     await client.query(
-      "SELECT set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true)",
-      [ctx.tenantId, ctx.userId],
+      "SELECT set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true), set_config('app.branch_id', $3, true)",
+      [ctx.tenantId, ctx.userId, ctx.branchId ?? ''],
     );
     const result = await fn(client);
     await client.query('COMMIT');

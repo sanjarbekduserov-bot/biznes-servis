@@ -7,6 +7,8 @@ import { useBarcodeScanner } from '../../shared/useBarcodeScanner';
 import { CameraScanner } from '../../shared/CameraScanner';
 import { all, put, clear } from '../../shared/offline/idb';
 import { enqueueSale, isNetworkError, useOffline, dismissReview } from '../../shared/offline/sales';
+import { useBranches } from '../../shared/branch';
+import { useNeedBranch } from '../settings/Branches';
 
 interface Line { product: Product; qty: number }
 const PAYS: { id: PaymentType; label: string }[] = [
@@ -46,6 +48,8 @@ export function Kassa() {
   const [toast, setToast] = useState('');
   const [camera, setCamera] = useState(false);
   const { pending, review } = useOffline();
+  const needBranch = useNeedBranch();
+  const { currentName, multi } = useBranches();
   // Savatcha o'zgarsa — yangi kalit (bu yangi sotuv); o'zgarmasa, qayta bosish o'sha kalitni yuboradi.
   const [saleKey, setSaleKey] = useState(() => crypto.randomUUID());
   useEffect(() => { setSaleKey(crypto.randomUUID()); }, [cart, pay, customer]);
@@ -119,6 +123,8 @@ export function Kassa() {
     <div className="kassa">
       <section>
         {pending > 0 && <div className="banner" role="status">Yuborilishi kutilayotgan sotuvlar: {pending}</div>}
+        {needBranch && <div className="banner" role="status">Filial tanlanmagan: sotuvlar «{currentName}» filialiga yoziladi. Yuqorida filialni tanlang.</div>}
+        {multi && !needBranch && <p className="muted" style={{ margin: '0 0 8px' }}>Filial: <strong>{currentName}</strong></p>}
         {review.length > 0 && (
           <div className="card" style={{ marginBottom: 12, borderColor: 'var(--danger)' }}>
             <strong>Ko'rib chiqish kerak ({review.length})</strong>

@@ -152,3 +152,7 @@ button, input, select { font: inherit; color: inherit; }
 .table.compact td { padding: 6px 4px; }
 .delta-up { color: var(--success); } .delta-down { color: var(--danger); }
 .tabs > .btn { flex-shrink: 0; }
+/* Filial tanlovi */
+.branch-picker { width: auto; min-height: 36px; padding: 4px 8px; max-width: 180px; }
+.only-desktop-inline { display: none; }
+@media (min-width: 1024px) { .only-desktop-inline { display: inline; } }

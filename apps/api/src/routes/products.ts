@@ -6,10 +6,18 @@ import { callFn, withTenant } from '../lib/db.js';
 import { ctxOf } from '../lib/ctx.js';
 import { AppError } from '../lib/errors.js';
 
+// Qoldiq: filial tanlangan yoki foydalanuvchi filialga biriktirilgan bo'lsa — shu filial qoldig'i,
+// aks holda barcha filiallar jami (branch_scoped(), bazada aniqlanadi).
 const SELECT = `
   SELECT p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
          coalesce(array_agg(b.code) FILTER (WHERE b.code IS NOT NULL), '{}') AS barcodes
-  FROM products p LEFT JOIN barcodes b ON b.tenant_id = p.tenant_id AND b.product_id = p.id`;
+  FROM (SELECT p0.tenant_id, p0.id, p0.code, p0.name, p0.category, p0.unit, p0.buy_price, p0.sell_price, p0.min_stock, p0.archived,
+               CASE WHEN branch_scoped()
+                    THEN coalesce((SELECT bs.stock FROM branch_stock bs WHERE bs.tenant_id = p0.tenant_id
+                                     AND bs.branch_id = current_branch() AND bs.product_id = p0.id), 0)
+                    ELSE p0.stock END AS stock
+        FROM products p0) p
+  LEFT JOIN barcodes b ON b.tenant_id = p.tenant_id AND b.product_id = p.id`;
 
 export async function productRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();

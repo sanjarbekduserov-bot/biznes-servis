@@ -32,6 +32,13 @@ test('demo do\'kon: asosiy bo\'limlar ma\'lumot bilan ochiladi', async ({ page }
   await page.getByRole('button', { name: 'Sotuvlar (har qator)' }).click();
   expect((await download).suggestedFilename()).toMatch(/^sotuvlar_.*\.csv$/);
 
+  // Filiallar: yuqoridan tanlanadi, Kassa shu filialda sotadi
+  await page.goto('/#/kassa');
+  await expect(page.getByText('Filial tanlanmagan')).toBeVisible();
+  await page.locator('header').getByLabel('Filial').selectOption({ label: 'Chilonzor filiali' });
+  await expect(page.getByText('Filial: Chilonzor filiali')).toBeVisible();
+  await page.locator('header').getByLabel('Filial').selectOption({ label: 'Barcha filiallar' });
+
   await page.goto('/#/tovarlar');
   await expect(page.getByText('Pomidor').first()).toBeVisible();
 });

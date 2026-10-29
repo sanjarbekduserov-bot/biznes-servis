@@ -181,5 +181,26 @@ BEGIN
     END IF;
   END LOOP;
 
+  -- 8. Ikkinchi filial: tovar ko'chirildi, 7 kunlik sotuvlar
+  PERFORM set_config('app.user_id', owner::text, true);
+  oid := (save_branch('{"name":"Chilonzor filiali","address":"Chilonzor, 9-kvartal"}')->>'id')::uuid;
+  PERFORM transfer_stock(jsonb_build_object('to_branch', oid, 'items',
+    (SELECT jsonb_agg(jsonb_build_object('product_id', x, 'qty', 15)) FROM unnest(pids[1:20]) x)));
+  PERFORM set_config('app.branch_id', oid::text, true);
+  FOR d IN REVERSE 6..0 LOOP
+    FOR i IN 1..(4 + floor(random() * 5)::int) LOOP
+      BEGIN
+        s := create_sale(jsonb_build_object('payment_type', (ARRAY['naqd','karta','click_payme'])[1 + floor(random() * 3)::int],
+          'items', jsonb_build_array(jsonb_build_object('product_id', pids[1 + floor(random() * 20)::int], 'qty', 1 + floor(random() * 2)::int))));
+      EXCEPTION WHEN OTHERS THEN CONTINUE;
+      END;
+      ts := ((today - d) + time '10:00' + (random() * interval '10 hours')) AT TIME ZONE tz;
+      IF d = 0 AND ts > now() THEN ts := now() - random() * interval '1 hour'; END IF;
+      UPDATE sales SET created_at = ts WHERE tenant_id = t AND id = (s->>'id')::uuid;
+    END LOOP;
+    PERFORM refresh_daily_stats(t, today - d);
+  END LOOP;
+  PERFORM set_config('app.branch_id', '', true);
+
   RAISE NOTICE 'demo do''koni tayyor: kod "demo", egasi +998900000001 / PIN 1111';
 END $demo$;

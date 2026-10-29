@@ -5,6 +5,8 @@ import { ApiError, api } from '../../shared/api/client';
 import { qty, som } from '../../shared/format';
 import { useAuth } from '../../shared/auth';
 import { CameraScanner } from '../../shared/CameraScanner';
+import { useBranches } from '../../shared/branch';
+import { TransferForm, useNeedBranch } from '../settings/Branches';
 
 const UNITS = ['dona', 'kg', 'litr', 'metr', 'quti'] as const;
 type Form = { code: string; name: string; category: string; unit: (typeof UNITS)[number]; buy_price: string;
@@ -19,6 +21,9 @@ export function Products() {
   const [low, setLow] = useState(false);
   const [edit, setEdit] = useState<Product | 'new' | null>(null);
   const [adjust, setAdjust] = useState<Product | null>(null);
+  const [transfer, setTransfer] = useState<Product | null>(null);
+  const { multi } = useBranches();
+  const needBranch = useNeedBranch();   // "Barcha filiallar" — qoldiq jami; sanoq va ko'chirish uchun filial tanlanadi
 
   const list = useQuery({
     queryKey: ['products-admin', q, low],
@@ -32,6 +37,7 @@ export function Products() {
         <button className="btn chip" aria-pressed={low} onClick={() => setLow(!low)}>Kam qolgan</button>
         {canWrite && <button className="btn btn-primary" onClick={() => setEdit('new')}>+ Tovar</button>}
       </div>
+      {needBranch && <p className="muted">Qoldiq — barcha filiallar jami. Sanoq va ko'chirish uchun yuqorida filialni tanlang.</p>}
       {list.isError && <p className="error">Yuklanmadi.</p>}
       {list.data?.items.length === 0 && <p className="muted">{q || low ? 'Topilmadi.' : "Hali tovar yo'q. Birinchi tovarni qo'shing."}</p>}
 
@@ -51,23 +57,27 @@ export function Products() {
               <td>{p.code}</td><td>{p.name}</td><td>{p.category}</td>
               <td className="num">{som(p.buy_price)}</td><td className="num">{som(p.sell_price)}</td>
               <td className="num">{p.stock <= p.min_stock ? <span className="badge badge-warn">{qty(p.stock)} {p.unit}</span> : `${qty(p.stock)} ${p.unit}`}</td>
-              <td>{canWrite && <><button className="btn" onClick={() => setEdit(p)}>Tahrirlash</button> <button className="btn" onClick={() => setAdjust(p)}>Sanoq</button></>}</td>
+              <td>{canWrite && <><button className="btn" onClick={() => setEdit(p)}>Tahrirlash</button>
+                {!needBranch && <> <button className="btn" onClick={() => setAdjust(p)}>Sanoq</button></>}
+                {multi && !needBranch && <> <button className="btn" onClick={() => setTransfer(p)}>Ko'chirish</button></>}</>}</td>
             </tr>
           ))}
         </tbody>
       </table>
 
       {edit && <ProductForm product={edit === 'new' ? null : edit} onClose={() => setEdit(null)}
-        onAdjust={(p) => { setEdit(null); setAdjust(p); }}
+        onAdjust={needBranch ? undefined : (p) => { setEdit(null); setAdjust(p); }}
+        onTransfer={multi && !needBranch ? (p) => { setEdit(null); setTransfer(p); } : undefined}
         onSaved={() => { setEdit(null); void qc.invalidateQueries({ queryKey: ['products-admin'] }); void qc.invalidateQueries({ queryKey: ['products'] }); }} />}
+      {transfer && <TransferForm product={transfer} onClose={() => setTransfer(null)} />}
       {adjust && <AdjustForm product={adjust} onClose={() => setAdjust(null)}
         onSaved={() => { setAdjust(null); void qc.invalidateQueries({ queryKey: ['products-admin'] }); }} />}
     </div>
   );
 }
 
-function ProductForm({ product, onClose, onSaved, onAdjust }: {
-  product: Product | null; onClose: () => void; onSaved: () => void; onAdjust: (p: Product) => void;
+function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
+  product: Product | null; onClose: () => void; onSaved: () => void; onAdjust?: (p: Product) => void; onTransfer?: (p: Product) => void;
 }) {
   const [f, setF] = useState<Form>(product ? {
     code: product.code, name: product.name, category: product.category, unit: product.unit,
@@ -123,7 +133,8 @@ function ProductForm({ product, onClose, onSaved, onAdjust }: {
         {error && <p className="error" role="alert">{error}</p>}
         <div className="toolbar">
           <button className="btn btn-primary" disabled={save.isPending}>{save.isPending ? 'Saqlanmoqda…' : 'Saqlash'}</button>
-          {product && <button type="button" className="btn" onClick={() => onAdjust(product)}>Qoldiqni sanash</button>}
+          {product && onAdjust && <button type="button" className="btn" onClick={() => onAdjust(product)}>Qoldiqni sanash</button>}
+          {product && onTransfer && <button type="button" className="btn" onClick={() => onTransfer(product)}>Ko'chirish</button>}
           <button type="button" className="btn" onClick={onClose}>Bekor</button>
         </div>
         {camera && <CameraScanner continuous={false} onCode={(c) => setF((x) => ({ ...x, barcode: c }))} onClose={() => setCamera(false)} />}

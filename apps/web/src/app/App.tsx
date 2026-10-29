@@ -17,6 +17,7 @@ import { Crm } from '../modules/crm/Crm';
 import { Billing } from '../modules/billing/Billing';
 import { daysLeft, useTenant } from '../shared/tenant';
 import { AdminApp } from '../modules/admin/Admin';
+import { BranchPicker } from '../modules/settings/Branches';
 
 // Oddiy hash-marshrutlash (TZ 4.1 dagi TanStack Router'ga keyinroq o'tiladi).
 // module — do'konda yoqilgan bo'lsa ko'rinadi (tenants.modules).
@@ -81,7 +82,8 @@ export function App() {
     <div className="shell">
       <header className="topbar">
         <h1>{route?.title ?? 'Menyu'}</h1>
-        <span className="muted">{user.name}</span>
+        <BranchPicker />
+        <span className="muted only-desktop-inline">{user.name}</span>
         <button className="btn" onClick={async () => { await post('/v1/auth/logout', {}).catch(() => {}); clear(); }}>Chiqish</button>
       </header>
       <main className="content">

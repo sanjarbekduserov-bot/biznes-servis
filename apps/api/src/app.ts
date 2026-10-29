@@ -30,6 +30,7 @@ import { crmRoutes } from './routes/crm.js';
 import { billingRoutes } from './routes/billing.js';
 import { sheetsRoutes } from './routes/sheets.js';
 import { importRoutes } from './routes/import.js';
+import { branchRoutes } from './routes/branches.js';
 
 export interface Deps {
   config: Config;
@@ -79,7 +80,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     credentials: true,
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
     // X-Admin-Key — super-admin paneli (/#/admin) uchun
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Admin-Key'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Admin-Key', 'X-Branch-Id'],
   });
   await app.register(cookie);
   await app.register(rateLimit, {
@@ -157,6 +158,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(billingRoutes, { prefix: '/v1' });
   await app.register(sheetsRoutes, { prefix: '/v1' });
   await app.register(importRoutes, { prefix: '/v1' });
+  await app.register(branchRoutes, { prefix: '/v1' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
 
   return app;

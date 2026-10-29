@@ -5,7 +5,8 @@ import { useAuth } from '../../shared/auth';
 
 import type { TenantInfo as Tenant } from '../../shared/tenant';
 import { ImportCard } from '../import/Import';
-interface User { id: string; name: string; phone: string; role: string; status: string; locked: boolean }
+import { BranchesCard, UserBranchSelect } from './Branches';
+interface User { id: string; name: string; phone: string; role: string; status: string; locked: boolean; branch_id: string | null }
 interface Device { id: string; name: string; approved: boolean; user_name: string; created_at: string }
 
 const ROLES: Record<string, string> = { owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim' };
@@ -18,6 +19,7 @@ export function Settings() {
       <ShopSettings canEdit={can('tenant.manage')} />
       {can('user.manage') && <PendingDevices />}
       {can('user.manage') && <Users />}
+      {can('tenant.manage') && <BranchesCard />}
       {can('tenant.manage') && <Telegram />}
       {can('import.run') && <ImportCard />}
       {can('tenant.manage') && <SheetsSettings />}
@@ -133,9 +135,12 @@ function Users() {
             <span>{u.name} <small className="muted">· {ROLES[u.role] ?? u.role} · {u.phone}</small>
               {u.locked && <span className="badge badge-warn" style={{ marginLeft: 6 }}>bloklangan</span>}
               {u.status !== 'active' && <span className="badge badge-bad" style={{ marginLeft: 6 }}>o'chirilgan</span>}</span>
-            {(isOwner || u.role !== 'owner') && (
-              <button className="btn" onClick={() => toggle.mutate(u)}>{u.status === 'active' ? "O'chirish" : 'Yoqish'}</button>
-            )}
+            <span style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+              {u.role !== 'owner' && <UserBranchSelect userId={u.id} value={u.branch_id} />}
+              {(isOwner || u.role !== 'owner') && (
+                <button className="btn" onClick={() => toggle.mutate(u)}>{u.status === 'active' ? "O'chirish" : 'Yoqish'}</button>
+              )}
+            </span>
           </div>
         ))}
       </div>

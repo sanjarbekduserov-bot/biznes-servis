@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import type { SaleCreate } from '@biznes/schemas';
-import { ApiError, post } from '../api/client';
+import { ApiError, api } from '../api/client';
+import { useBranch } from '../branch';
 import { all, del, put } from './idb';
 
 // Oflayn sotuv navbati (TZ 2.0, 4.3). Har sotuv o'z Idempotency-Key'i bilan saqlanadi:
 // ulanish tiklanganda qayta yuborilsa ham serverda bitta sotuv bo'ladi.
-export interface QueuedSale { key: string; body: SaleCreate; created_at: string; label: string; total: number }
+// branch — sotuv qilingan paytdagi filial tanlovi (keyin tanlov o'zgarsa ham sotuv o'sha filialga yoziladi)
+export interface QueuedSale { key: string; body: SaleCreate; created_at: string; label: string; total: number; branch?: string }
 export interface ReviewSale extends QueuedSale { error: string }
 
 interface OfflineState {
@@ -22,7 +24,7 @@ export const useOffline = create<OfflineState>((set) => ({
 }));
 
 export async function enqueueSale(s: QueuedSale) {
-  await put('outbox', s.key, s);
+  await put('outbox', s.key, { ...s, branch: s.branch ?? useBranch.getState().id });
   await useOffline.getState().refresh();
 }
 
@@ -40,7 +42,10 @@ export async function syncSales(): Promise<void> {
       try {
         // Tana o'zgarmasdan yuboriladi (offline_created_at allaqachon ichida) — aks holda server
         // birinchi urinish yetib borgan bo'lsa idempotency_mismatch deydi.
-        await post('/v1/sales', s.body, s.key);
+        await api('/v1/sales', {
+          method: 'POST', body: JSON.stringify(s.body), idempotencyKey: s.key,
+          ...(s.branch ? { headers: { 'X-Branch-Id': s.branch } } : {}),
+        });
         await del('outbox', s.key);
       } catch (e) {
         if (isNetworkError(e)) break;                 // yana uzildi — keyinroq

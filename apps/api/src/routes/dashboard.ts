@@ -12,11 +12,22 @@ export async function dashboardRoutes(app: FastifyInstance) {
   r.get('/dashboard', {
     preHandler: app.needs('report.read'),
     schema: { querystring: z.object({ day: IsoDate.optional() }), response: { 200: Dashboard } },
-  }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query(
-    `SELECT dashboard_day(coalesce($1::date,
-       (SELECT (now() AT TIME ZONE timezone)::date FROM tenants WHERE id = app_tenant()))) AS r`,
-    [req.query.day ?? null],
-  )).rows[0].r));
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => {
+    const day = `coalesce($1::date, (SELECT (now() AT TIME ZONE timezone)::date FROM tenants WHERE id = app_tenant()))`;
+    if (!(await tx.query('SELECT branch_scoped() AS b')).rows[0].b) {
+      return (await tx.query(`SELECT dashboard_day(${day}) AS r`, [req.query.day ?? null])).rows[0].r;
+    }
+    // Tanlangan filial: shu kunning filial hisobotidan
+    const { rows } = await tx.query(
+      `WITH d AS (SELECT ${day} AS day), r AS (SELECT report_period(d.day, d.day, current_branch()) AS r FROM d)
+       SELECT jsonb_build_object('day', d.day, 'revenue', (r->'totals'->>'revenue')::bigint, 'profit', (r->'totals'->>'profit')::bigint,
+         'sales_count', (r->'totals'->>'sales_count')::int, 'by_payment', r->'by_payment',
+         'low_stock', (SELECT count(*) FROM products p JOIN branch_stock bs ON bs.tenant_id = p.tenant_id AND bs.product_id = p.id
+                        AND bs.branch_id = current_branch()
+                      WHERE NOT p.archived AND p.min_stock > 0 AND bs.stock <= p.min_stock)) AS r
+       FROM d, r`, [req.query.day ?? null]);
+    return rows[0].r;
+  }));
 
   // Davr hisoboti — worker yangilab turadigan kunlik agregatdan (TZ 9.4).
   r.get('/reports/daily', {
@@ -35,7 +46,8 @@ export async function dashboardRoutes(app: FastifyInstance) {
     preHandler: app.needs('report.read'),
     schema: { querystring: Period },
   }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query(
-    'SELECT report_period($1::date, $2::date) AS r', [req.query.from, req.query.to])).rows[0].r));
+    'SELECT report_period($1::date, $2::date, CASE WHEN branch_scoped() THEN current_branch() END) AS r',
+    [req.query.from, req.query.to])).rows[0].r));
 
   // Excel uchun CSV (UTF-8 BOM, ";" ajratgich — Excel o'zbek/rus sozlamalarida to'g'ri ochadi).
   r.get('/reports/export', {
@@ -47,7 +59,8 @@ export async function dashboardRoutes(app: FastifyInstance) {
       const tz = `(SELECT timezone FROM tenants WHERE id = app_tenant())`;
       const range = `s.created_at >= ($1::date::timestamp AT TIME ZONE ${tz})
                      AND s.created_at < (($2::date + 1)::timestamp AT TIME ZONE ${tz})
-                     AND $2::date - $1::date BETWEEN 0 AND 366`;
+                     AND $2::date - $1::date BETWEEN 0 AND 366
+                     AND (NOT branch_scoped() OR s.branch_id = current_branch())`;
       if (kind === 'sales') {
         return (await tx.query(
           `SELECT to_char(s.created_at AT TIME ZONE ${tz}, 'YYYY-MM-DD') AS "Sana",

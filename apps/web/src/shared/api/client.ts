@@ -1,5 +1,6 @@
 import type { AuthResult } from '@biznes/schemas';
 import { useAuth } from '../auth';
+import { useBranch } from '../branch';
 
 export const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080';
 
@@ -38,6 +39,8 @@ export async function api<T>(path: string, init: RequestInit & { idempotencyKey?
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
+  const branch = useBranch.getState().id;
+  if (branch && !headers.has('X-Branch-Id')) headers.set('X-Branch-Id', branch);
   const { idempotencyKey, timeoutMs = TIMEOUT_MS, ...rest } = init;
   if (idempotencyKey) headers.set('Idempotency-Key', idempotencyKey);
   const res = await fetch(`${BASE}${path}`, {
