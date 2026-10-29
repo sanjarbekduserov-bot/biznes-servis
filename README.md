@@ -1,4 +1,4 @@
-# Biznes servis — 1-bosqich (poydevor)
+# Biznes servis — 1 va 2-bosqich
 
 TZ 2.0 asosidagi markaziy ilova: Do'kon moduli uchun backend, baza, worker va veb-ilova skeleti.
 Asosiy ma'lumot PostgreSQL'da, har bir mijoz (tenant) boshqasidan Row Level Security bilan ajratilgan.
@@ -17,6 +17,23 @@ Asosiy ma'lumot PostgreSQL'da, har bir mijoz (tenant) boshqasidan Row Level Secu
 | Worker | outbox → BullMQ, kunlik agregat | Kod yozilgan; SQL qismi tekshirilgan |
 | Veb-ilova (React PWA) | PIN bilan kirish, Kassa (qidiruv, USB skaner, savatcha, nasiya), Bosh sahifa; telefon va desktop maketi | Kod yozilgan; build `pnpm install` dan keyin |
 | CI (GitHub Actions) | baza testlari, tip tekshiruvi, API testlari, build, audit | — |
+
+## 2-bosqich (qo'shildi)
+
+| Qism | Nima | Tekshirilgan |
+| --- | --- | --- |
+| `003_stage2.sql` | Sozlamalar (nasiya muddati, hisobot soati), tovarni tahrirlash, shtrix-kod qo'shish/o'chirish, inventarizatsiya (sabab bilan), yetkazib beruvchilar va bizning qarzlar, foydalanuvchilar (oxirgi egasini o'chirib bo'lmaydi), qurilma tasdig'i, Telegram bog'lash, worker hisobotlari | Ha (`db/tests/04_stage2.sql`) |
+| API | `PATCH /products/:id`, shtrix-kodlar, `/adjust`, `/purchases` ro'yxati, `/suppliers`, `/payables`, `/supplier-payments`, `/customers/:id`, `/users`, `/devices`, `/settings`, `/audit`, `/telegram/link-code`, `/telegram/webhook` | Kod + `apps/api/test/stage2.test.ts` |
+| Kirish | Kassir/xodim uchun qurilma majburiy; yangi qurilma egasi tasdiqlaguncha kira olmaydi | Baza testi + API testi |
+| Worker | Telegram: kechki hisobot, qarz eslatmasi, kam qoldiq (mijoz vaqtida, kuniga bir marta); "yangi qurilma" xabari | SQL qismi tekshirilgan |
+| Veb | Tovarlar, Kirim, Qarzlar (bizga / biz to'laymiz), Sozlamalar (foydalanuvchilar, qurilmalar, Telegram), oflayn sotuv navbati (IndexedDB), kamera bilan skaner, service worker | Sintaksis va ichki tiplar |
+
+Telegram webhook'ni o'rnatish (bir marta):
+
+```bash
+curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
+  -d "url=https://api.SIZNING-DOMEN.uz/v1/telegram/webhook" -d "secret_token=$TELEGRAM_WEBHOOK_SECRET"
+```
 
 ## Tuzilma
 
@@ -78,13 +95,11 @@ DATABASE_URL=postgres://app_user:user_parol@localhost:5432/biznes pnpm --filter 
 | TZ | Hozir | Qachon |
 | --- | --- | --- |
 | TanStack Router, Tailwind | Oddiy hash-marshrut, CSS tokenlar | 2-bosqich (ekranlar ko'paygach) |
-| Qurilmani bog'lash va egasi tasdig'i | Qurilma ID saqlanadi, tasdiq yo'q | 2-bosqich |
-| Oflayn sotuv navbati (IndexedDB) | Oflayn holat banneri | 2-bosqich |
-| Google Sheets nusxasi | Worker'da joy tayyor | 2-bosqich (Google Cloud loyihasi va OAuth kerak) |
+| Google Sheets nusxasi | Worker'da joy tayyor | 3-bosqich (Google Cloud loyihasi va OAuth kerak) |
 | Katta jadvallarni oylar bo'yicha bo'lish (partitsiya) | Oddiy jadvallar + indekslar | 3 000 mijoz bosqichidan oldin (TZ 9.3) |
 | Terraform, Cloud Run deploy | Dockerfile + docker-compose | Ishga tushirish bosqichida |
 
-## Keyingi bosqich (2)
+## Keyingi bosqich (3)
 
-Kirim, qarzlar va tovarlar ekranlari; oflayn sotuv; kamera bilan shtrix-kod; Google Sheets nusxasi;
-Telegram bot (kechki hisobot, qarz eslatmasi); qurilma tasdig'i; xodim qo'shish va rollar.
+Google Sheets nusxasi, Xodimlar moduli (davomat, oylik), CRM moduli, Click/Payme obuna, super-admin ilovasi,
+TanStack Router + Tailwind'ga o'tish, katta jadvallarni partitsiyalash.

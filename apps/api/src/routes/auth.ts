@@ -70,11 +70,15 @@ export async function authRoutes(app: FastifyInstance) {
       if (u) await recordFailure(db, u.tenant_id, u.user_id);
       throw new AppError(401, 'invalid_credentials');
     }
-    await withTenant(db, { tenantId: u.tenant_id, userId: u.user_id }, (tx) => tx.query(
-      'UPDATE users SET failed_pin = 0, locked_until = NULL WHERE tenant_id = $1 AND id = $2',
-      [u.tenant_id, u.user_id],
-    ));
-    // Qurilmani bog'lash va egasi tasdig'i — 2-bosqich (TZ 6.2). Hozircha qurilma ID saqlanadi.
+    // Qurilmani bog'lash (TZ 6.2): egasining qurilmasi darhol, boshqalarniki — egasi tasdiqlagach.
+    if (!device_id && u.role !== 'owner') throw new AppError(400, 'device_required');
+    const approved = await withTenant(db, { tenantId: u.tenant_id, userId: u.user_id }, async (tx) => {
+      await tx.query('UPDATE users SET failed_pin = 0, locked_until = NULL WHERE tenant_id = $1 AND id = $2',
+        [u.tenant_id, u.user_id]);
+      if (!device_id) return true;
+      return (await tx.query('SELECT register_device($1, $2) AS ok', [device_id, req.body.device_name ?? ''])).rows[0].ok as boolean;
+    });
+    if (!approved) throw new AppError(403, 'device_pending', undefined, { device_id });
     return issue(reply, u, undefined, device_id);
   });
 

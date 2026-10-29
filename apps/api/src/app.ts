@@ -22,6 +22,8 @@ import { debtRoutes } from './routes/debts.js';
 import { dashboardRoutes } from './routes/dashboard.js';
 import { adminRoutes } from './routes/admin.js';
 import { healthRoutes } from './routes/health.js';
+import { userRoutes } from './routes/users.js';
+import { telegramRoutes } from './routes/telegram.js';
 
 export interface Deps {
   config: Config;
@@ -126,6 +128,8 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(purchaseRoutes, { prefix: '/v1' });
   await app.register(debtRoutes, { prefix: '/v1' });
   await app.register(dashboardRoutes, { prefix: '/v1' });
+  await app.register(userRoutes, { prefix: '/v1' });
+  await app.register(telegramRoutes, { prefix: '/v1/telegram' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
 
   return app;

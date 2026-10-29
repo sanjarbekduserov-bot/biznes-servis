@@ -3,6 +3,7 @@ import type { AuthResult } from '@biznes/schemas';
 import { PinLogin } from '@biznes/schemas';
 import { ApiError, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
+import { deviceId, deviceName } from '../../shared/device';
 
 const LAST_TENANT = 'biznes.tenant';
 
@@ -17,7 +18,10 @@ export function Login() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError('');
-    const parsed = PinLogin.safeParse({ tenant: tenant.trim().toLowerCase(), phone: phone.replace(/\s/g, ''), pin });
+    const parsed = PinLogin.safeParse({
+      tenant: tenant.trim().toLowerCase(), phone: phone.replace(/\s/g, ''), pin,
+      device_id: deviceId(), device_name: deviceName(),
+    });
     if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Ma'lumot noto'g'ri"); return; }
     setBusy(true);
     try {

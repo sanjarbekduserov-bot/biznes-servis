@@ -13,6 +13,10 @@ const Env = z.object({
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
   DB_POOL_MAX: z.coerce.number().int().default(10),
   // PIN bilan kirish: bir IP'dan daqiqasiga nechta urinish (testlarda oshiriladi)
+  // Telegram bot (TZ 1.0, 6.6). Token faqat serverda.
+  TELEGRAM_BOT_TOKEN: z.string().optional().default(''),
+  TELEGRAM_WEBHOOK_SECRET: z.string().optional().default(''),
+  APP_URL: z.string().default('http://localhost:5173'),
   AUTH_RATE_MAX: z.coerce.number().int().min(1).default(10),
 });
 

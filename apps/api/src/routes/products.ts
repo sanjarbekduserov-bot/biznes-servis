@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { Product, ProductCreate } from '@biznes/schemas';
+import { Barcode, Product, ProductCreate, ProductUpdate, StockAdjust } from '@biznes/schemas';
 import { callFn, withTenant } from '../lib/db.js';
 import { ctxOf } from '../lib/ctx.js';
 import { AppError } from '../lib/errors.js';
@@ -22,13 +22,14 @@ export async function productRoutes(app: FastifyInstance) {
       querystring: z.object({
         q: z.string().max(100).optional(),
         category: z.string().max(80).optional(),
+        low: z.enum(['1', 'true']).optional(),
         cursor: z.string().uuid().optional(),
         limit: z.coerce.number().int().min(1).max(100).default(50),
       }),
       response: { 200: z.object({ items: z.array(Product), next_cursor: z.string().nullable() }) },
     },
   }, async (req) => {
-    const { q, category, cursor, limit } = req.query;
+    const { q, category, low, cursor, limit } = req.query;
     const rows = await withTenant(db, ctxOf(req), async (tx) => (await tx.query(
       `${SELECT}
        WHERE NOT p.archived
@@ -36,10 +37,11 @@ export async function productRoutes(app: FastifyInstance) {
               OR EXISTS (SELECT 1 FROM barcodes b2 WHERE b2.tenant_id = p.tenant_id AND b2.product_id = p.id AND b2.code = $1))
          AND ($2::text IS NULL OR p.category = $2)
          AND ($3::uuid IS NULL OR p.id > $3)
+         AND (NOT $5::boolean OR (p.min_stock > 0 AND p.stock <= p.min_stock))
        GROUP BY p.tenant_id, p.id
        ORDER BY p.id
        LIMIT $4`,
-      [q ?? null, category ?? null, cursor ?? null, limit + 1],
+      [q ?? null, category ?? null, cursor ?? null, limit + 1, !!low],
     )).rows);
     const more = rows.length > limit;
     const items = more ? rows.slice(0, limit) : rows;
@@ -66,4 +68,45 @@ export async function productRoutes(app: FastifyInstance) {
     const res = await withTenant(db, ctxOf(req), (tx) => callFn<{ id: string }>(tx, 'create_product', req.body));
     return reply.status(201).send(res);
   });
+
+  const IdParam = z.object({ id: z.string().uuid() });
+
+  r.patch('/products/:id', {
+    preHandler: app.needs('product.write'),
+    schema: { params: IdParam, body: ProductUpdate },
+  }, async (req) => withTenant(db, ctxOf(req), (tx) =>
+    callFn<{ id: string }>(tx, 'update_product', { ...req.body, id: req.params.id })));
+
+  r.post('/products/:id/barcodes', {
+    preHandler: app.needs('product.write'),
+    schema: { params: IdParam, body: z.object({ code: Barcode }) },
+  }, async (req, reply) => {
+    await withTenant(db, ctxOf(req), (tx) => tx.query('SELECT add_barcode($1, $2)', [req.params.id, req.body.code]));
+    return reply.status(201).send({ ok: true });
+  });
+
+  r.delete('/products/:id/barcodes/:code', {
+    preHandler: app.needs('product.write'),
+    schema: { params: z.object({ id: z.string().uuid(), code: Barcode }) },
+  }, async (req) => {
+    await withTenant(db, ctxOf(req), (tx) => tx.query('SELECT remove_barcode($1, $2)', [req.params.id, req.params.code]));
+    return { ok: true };
+  });
+
+  // Inventarizatsiya: haqiqiy qoldiqni kiritish (sabab majburiy, auditga yoziladi).
+  r.post('/products/:id/adjust', {
+    preHandler: app.needs('product.write'),
+    schema: { params: IdParam, body: StockAdjust },
+  }, async (req) => withTenant(db, ctxOf(req), (tx) =>
+    callFn(tx, 'adjust_stock', { product_id: req.params.id, ...req.body })));
+
+  // Tovar tarixi: oxirgi harakatlar
+  r.get('/products/:id/moves', {
+    preHandler: app.needs('product.read'),
+    schema: { params: IdParam },
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query(
+    `SELECT m.created_at, m.kind, m.qty, u.name AS user_name
+     FROM stock_moves m LEFT JOIN users u ON u.tenant_id = m.tenant_id AND u.id = m.user_id
+     WHERE m.product_id = $1 ORDER BY m.created_at DESC LIMIT 100`, [req.params.id],
+  )).rows));
 }

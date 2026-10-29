@@ -13,3 +13,8 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={qc}><App /></QueryClientProvider>
   </StrictMode>,
 );
+
+// Service worker: ilova fayllari keshda — internet yo'q bo'lsa ham ochiladi (TZ 4.3).
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => { void navigator.serviceWorker.register('/sw.js'); });
+}

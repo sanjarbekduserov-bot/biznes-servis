@@ -1,4 +1,7 @@
-# 2-bosqich: Codex uchun vazifalar
+# 2-bosqich: vazifalar
+
+> Holat (29.10.2026): 1–8 vazifalar kodi yozildi (Claude). Baza qismi testdan o'tgan.
+> Codex uchun asosiy ish: **0. Tekshiruv** — `pnpm install`, barcha testlar va build yashil bo'lsin, topilgan xatolarni tuzatish.
 
 Avval `AGENTS.md` ni o'qing. Vazifalarni tartib bilan bajaring; har biri alohida PR.
 Har PR oxirida: `bash db/tests/run.sh`, `pnpm -r typecheck`, API testlari, `pnpm -r build` — hammasi yashil.

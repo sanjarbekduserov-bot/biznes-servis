@@ -84,7 +84,9 @@ export const SaleCancel = z.object({ reason: z.string().trim().min(2).max(300) }
 // ---- kirim
 export const PurchaseCreate = z.object({
   payment_type: PaymentType,
+  supplier_id: Uuid.optional(),
   supplier: z.string().max(120).default(''),
+  supplier_phone: Phone.optional(),
   due_date: IsoDate.optional(),
   items: z.array(z.object({ product_id: Uuid, qty: Qty, buy_price: Money })).min(1).max(500),
 });
@@ -105,6 +107,56 @@ export const Dashboard = z.object({
   by_payment: z.record(z.number()), low_stock: z.number(),
 });
 export type Dashboard = z.infer<typeof Dashboard>;
+
+// ---- 2-bosqich: tovarni tahrirlash, inventarizatsiya
+export const ProductUpdate = z.object({
+  name: z.string().trim().min(1).max(200).optional(),
+  category: z.string().max(80).optional(),
+  unit: Unit.optional(),
+  buy_price: Money.optional(),
+  sell_price: Money.optional(),
+  min_stock: z.number().nonnegative().optional(),
+  archived: z.boolean().optional(),
+}).refine((v) => Object.keys(v).length > 0, "Kamida bitta maydon o'zgarsin");
+export type ProductUpdate = z.infer<typeof ProductUpdate>;
+
+export const Barcode = z.string().regex(/^[0-9A-Za-z-]{4,64}$/);
+export const StockAdjust = z.object({
+  actual_stock: z.number().nonnegative().max(100_000_000),
+  reason: z.string().trim().min(2).max(300),
+});
+
+// ---- yetkazib beruvchiga to'lov
+export const SupplierPaymentCreate = z.object({
+  supplier_id: Uuid,
+  amount: Money.refine((v) => v > 0, "Summa 0 dan katta bo'lsin"),
+  method: z.enum(['naqd', 'karta', 'click_payme']),
+  note: z.string().max(300).default(''),
+});
+
+// ---- foydalanuvchilar
+export const UserCreate = z.object({
+  name: z.string().trim().min(1).max(120),
+  phone: Phone,
+  role: Role,
+  pin: Pin,
+});
+export const UserUpdate = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  role: Role.optional(),
+  status: z.enum(['active', 'disabled']).optional(),
+  pin: Pin.optional(),
+}).refine((v) => Object.keys(v).length > 0, "Kamida bitta maydon o'zgarsin");
+
+// ---- sozlamalar
+export const SettingsUpdate = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  timezone: z.string().max(60).optional(),
+  nasiya_days: z.number().int().min(0).max(365).optional(),
+  payable_days: z.number().int().min(0).max(365).optional(),
+  report_hour: z.number().int().min(0).max(23).optional(),
+  reminder_hour: z.number().int().min(0).max(23).optional(),
+});
 
 // ---- admin
 export const TenantCreate = z.object({

@@ -48,6 +48,19 @@ export const MESSAGES: Record<string, string> = {
   overpayment: "To'lov qarzdan ko'p",
   slug_taken: "Bu do'kon kodi band",
   rate_limited: "Juda ko'p so'rov. Birozdan keyin urinib ko'ring",
+  invalid_setting: "Sozlama qiymati noto'g'ri",
+  barcode_not_found: 'Shtrix-kod topilmadi',
+  supplier_required: 'Nasiya kirim uchun yetkazib beruvchini yozing',
+  supplier_not_found: 'Yetkazib beruvchi topilmadi',
+  forbidden_role: "Bu rolni faqat do'kon egasi bera oladi",
+  phone_taken: 'Bu telefon raqamli foydalanuvchi bor',
+  last_owner: "Do'konda kamida bitta faol egasi qolishi kerak",
+  user_not_found: 'Foydalanuvchi topilmadi',
+  device_pending: "Bu qurilma hali tasdiqlanmagan. Do'kon egasidan tasdiqlashni so'rang",
+  device_required: 'Qurilma ID kerak',
+  device_conflict: 'Qurilma ID boshqa foydalanuvchiga tegishli',
+  device_not_found: 'Qurilma topilmadi',
+  try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };
 
@@ -65,6 +78,15 @@ const STATUS: Record<string, number> = {
   slug_taken: 409,
   idempotency_mismatch: 422,
   overpayment: 422,
+  supplier_not_found: 404,
+  user_not_found: 404,
+  device_not_found: 404,
+  barcode_not_found: 404,
+  forbidden_role: 403,
+  device_pending: 403,
+  phone_taken: 409,
+  device_conflict: 409,
+  last_owner: 409,
 };
 
 type PgError = { code?: string; message?: string; detail?: string; constraint?: string };

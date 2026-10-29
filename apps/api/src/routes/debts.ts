@@ -1,8 +1,10 @@
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { z } from 'zod';
 import { PaymentCreate } from '@biznes/schemas';
 import { callFn, withTenant } from '../lib/db.js';
 import { ctxOf, idemKey } from '../lib/ctx.js';
+import { AppError } from '../lib/errors.js';
 
 export async function debtRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
@@ -37,4 +39,21 @@ export async function debtRoutes(app: FastifyInstance) {
       callFn<{ id: string; balance: number; replayed?: boolean }>(tx, 'add_payment', { ...req.body, idempotency_key: key }));
     return reply.status(res.replayed ? 200 : 201).send(res);
   });
+
+  // Mijoz kartasi: nasiya sotuvlari va to'lovlar tarixi.
+  r.get('/customers/:id', {
+    preHandler: app.needs('debt.read'),
+    schema: { params: z.object({ id: z.string().uuid() }) },
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => {
+    const c = (await tx.query('SELECT id, name, phone, created_at FROM customers WHERE id = $1', [req.params.id])).rows[0];
+    if (!c) throw new AppError(404, 'customer_not_found');
+    const [sales, payments, bal] = await Promise.all([
+      tx.query(`SELECT id, created_at, total, due_date, status FROM sales
+                WHERE customer_id = $1 AND payment_type = 'nasiya' ORDER BY created_at DESC LIMIT 100`, [req.params.id]),
+      tx.query(`SELECT id, created_at, amount, method, note FROM payments
+                WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 100`, [req.params.id]),
+      tx.query('SELECT customer_balance($1) AS b', [req.params.id]),
+    ]);
+    return { ...c, balance: bal.rows[0].b, sales: sales.rows, payments: payments.rows };
+  }));
 }

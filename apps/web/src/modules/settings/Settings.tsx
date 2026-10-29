@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiError, api, post } from '../../shared/api/client';
+import { useAuth } from '../../shared/auth';
+
+interface Tenant { name: string; slug: string; plan: string; timezone: string;
+  settings: { nasiya_days: number; payable_days: number; report_hour: number; reminder_hour: number } }
+interface User { id: string; name: string; phone: string; role: string; status: string; locked: boolean }
+interface Device { id: string; name: string; approved: boolean; user_name: string; created_at: string }
+
+const ROLES: Record<string, string> = { owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim' };
+
+// Sozlamalar: do'kon, foydalanuvchilar, qurilmalar, Telegram (TZ 2.0, 2.2 va 6.2; TZ 1.0, 6.6).
+export function Settings() {
+  const can = useAuth((s) => s.can);
+  return (
+    <div style={{ display: 'grid', gap: 16, maxWidth: 760 }}>
+      <ShopSettings canEdit={can('tenant.manage')} />
+      {can('user.manage') && <PendingDevices />}
+      {can('user.manage') && <Users />}
+      {can('tenant.manage') && <Telegram />}
+    </div>
+  );
+}
+
+function ShopSettings({ canEdit }: { canEdit: boolean }) {
+  const qc = useQueryClient();
+  const t = useQuery({ queryKey: ['settings'], queryFn: () => api<Tenant>('/v1/settings') });
+  const [msg, setMsg] = useState('');
+  const save = useMutation({
+    mutationFn: (body: Record<string, unknown>) => api('/v1/settings', { method: 'PATCH', body: JSON.stringify(body) }),
+    onSuccess: () => { setMsg('Saqlandi'); void qc.invalidateQueries({ queryKey: ['settings'] }); },
+    onError: (e) => setMsg(e instanceof ApiError ? e.message : 'Xato'),
+  });
+  if (!t.data) return <div className="card"><div className="skeleton" /></div>;
+  const s = t.data.settings;
+  return (
+    <form className="card" onSubmit={(e) => {
+      e.preventDefault();
+      const f = new FormData(e.currentTarget);
+      const num = (k: string) => Number(f.get(k));
+      save.mutate({ name: String(f.get('name')), nasiya_days: num('nasiya_days'), payable_days: num('payable_days'),
+        report_hour: num('report_hour'), reminder_hour: num('reminder_hour') });
+    }}>
+      <h2 style={{ marginTop: 0, fontSize: 17 }}>Do'kon</h2>
+      <p className="muted">Kod: <strong>{t.data.slug}</strong> · Tarif: {t.data.plan}</p>
+      <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0 }}>
+        <div className="field"><label htmlFor="sn">Nomi</label><input id="sn" name="name" className="input" defaultValue={t.data.name} /></div>
+        <div className="field"><label htmlFor="sd">Nasiya muddati (kun)</label><input id="sd" name="nasiya_days" type="number" min={0} max={365} className="input" defaultValue={s.nasiya_days} /></div>
+        <div className="field"><label htmlFor="sp">Yetkazib beruvchiga to'lov muddati (kun)</label><input id="sp" name="payable_days" type="number" min={0} max={365} className="input" defaultValue={s.payable_days} /></div>
+        <div className="field"><label htmlFor="sr">Kechki hisobot soati</label><input id="sr" name="report_hour" type="number" min={0} max={23} className="input" defaultValue={s.report_hour} /></div>
+        <div className="field"><label htmlFor="sm">Qarz eslatmasi soati</label><input id="sm" name="reminder_hour" type="number" min={0} max={23} className="input" defaultValue={s.reminder_hour} /></div>
+        {canEdit && <button className="btn btn-primary" disabled={save.isPending}>Saqlash</button>}
+      </fieldset>
+      {msg && <p role="status">{msg}</p>}
+    </form>
+  );
+}
+
+function PendingDevices() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['devices-pending'], queryFn: () => api<Device[]>('/v1/devices?pending=1'), refetchInterval: 30_000 });
+  const decide = useMutation({
+    mutationFn: ({ id, ok }: { id: string; ok: boolean }) => post(`/v1/devices/${id}/${ok ? 'approve' : 'reject'}`, {}),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['devices-pending'] }),
+  });
+  if (!q.data?.length) return null;
+  return (
+    <div className="card" style={{ borderColor: 'var(--warning)' }}>
+      <h2 style={{ marginTop: 0, fontSize: 17 }}>Tasdiq kutayotgan qurilmalar</h2>
+      {q.data.map((d) => (
+        <div key={d.id} className="row" style={{ marginBottom: 8 }}>
+          <span><strong>{d.user_name}</strong> — {d.name || 'Qurilma'}<br /><small className="muted">{new Date(d.created_at).toLocaleString('uz-UZ')}</small></span>
+          <span style={{ display: 'flex', gap: 6 }}>
+            <button className="btn btn-primary" onClick={() => decide.mutate({ id: d.id, ok: true })}>Tasdiqlash</button>
+            <button className="btn" onClick={() => decide.mutate({ id: d.id, ok: false })}>Rad etish</button>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Users() {
+  const qc = useQueryClient();
+  const isOwner = useAuth((s) => s.user?.role === 'owner');
+  const q = useQuery({ queryKey: ['users'], queryFn: () => api<User[]>('/v1/users') });
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState('');
+  const create = useMutation({
+    mutationFn: (b: Record<string, string>) => post('/v1/users', b),
+    onSuccess: () => { setAdding(false); setError(''); void qc.invalidateQueries({ queryKey: ['users'] }); },
+    onError: (e) => setError(e instanceof ApiError ? e.message : 'Xato'),
+  });
+  const toggle = useMutation({
+    mutationFn: (u: User) => api(`/v1/users/${u.id}`, { method: 'PATCH',
+      body: JSON.stringify({ status: u.status === 'active' ? 'disabled' : 'active' }) }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['users'] }),
+    onError: (e) => setError(e instanceof ApiError ? e.message : 'Xato'),
+  });
+  return (
+    <div className="card">
+      <div className="row"><h2 style={{ margin: 0, fontSize: 17 }}>Foydalanuvchilar</h2>
+        <button className="btn" onClick={() => setAdding(!adding)}>{adding ? 'Yopish' : "+ Qo'shish"}</button></div>
+      {adding && (
+        <form style={{ marginTop: 12 }} onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget);
+          create.mutate({ name: String(f.get('name')), phone: String(f.get('phone')).replace(/\s/g, ''),
+            role: String(f.get('role')), pin: String(f.get('pin')) });
+        }}>
+          <div className="field"><label htmlFor="un">Ism</label><input id="un" name="name" className="input" required /></div>
+          <div className="field"><label htmlFor="up">Telefon</label><input id="up" name="phone" className="input" inputMode="tel" defaultValue="+998" required /></div>
+          <div className="field"><label htmlFor="ur">Rol</label>
+            <select id="ur" name="role" className="input" defaultValue="cashier">
+              {Object.entries(ROLES).filter(([k]) => isOwner || k !== 'owner').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select></div>
+          <div className="field"><label htmlFor="upin">PIN (4–6 raqam)</label><input id="upin" name="pin" className="input" inputMode="numeric" pattern="\d{4,6}" required /></div>
+          <button className="btn btn-primary" disabled={create.isPending}>Saqlash</button>
+        </form>
+      )}
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="list" style={{ marginTop: 12 }}>
+        {q.data?.map((u) => (
+          <div key={u.id} className="row">
+            <span>{u.name} <small className="muted">· {ROLES[u.role] ?? u.role} · {u.phone}</small>
+              {u.locked && <span className="badge badge-warn" style={{ marginLeft: 6 }}>bloklangan</span>}
+              {u.status !== 'active' && <span className="badge badge-bad" style={{ marginLeft: 6 }}>o'chirilgan</span>}</span>
+            {(isOwner || u.role !== 'owner') && (
+              <button className="btn" onClick={() => toggle.mutate(u)}>{u.status === 'active' ? "O'chirish" : 'Yoqish'}</button>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Telegram() {
+  const [code, setCode] = useState<string | null>(null);
+  const chats = useQuery({ queryKey: ['tg-chats'], queryFn: () => api<{ chat_id: string; title: string }[]>('/v1/telegram/chats') });
+  const get = useMutation({
+    mutationFn: () => post<{ code: string }>('/v1/telegram/link-code', {}),
+    onSuccess: (r) => setCode(r.code),
+  });
+  return (
+    <div className="card">
+      <h2 style={{ marginTop: 0, fontSize: 17 }}>Telegram</h2>
+      {chats.data?.length ? <p>Ulangan: {chats.data.map((c) => c.title || c.chat_id).join(', ')}</p>
+        : <p className="muted">Kechki hisobot va qarz eslatmalari Telegram'ga keladi.</p>}
+      {code ? (
+        <p>Botga yuboring: <code style={{ fontSize: 18 }}>/start {code}</code><br /><small className="muted">Kod 10 daqiqa amal qiladi.</small></p>
+      ) : <button className="btn btn-primary" onClick={() => get.mutate()} disabled={get.isPending}>Telegramni ulash</button>}
+    </div>
+  );
+}
