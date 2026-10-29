@@ -1,0 +1,16 @@
+{
+  "name": "biznes-servis",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @biznes/schemas build && pnpm -r --parallel --filter ./apps/** dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:migrate": "pnpm --filter @biznes/api migrate",
+    "db:test": "bash db/tests/run.sh"
+  }
+}

@@ -1,0 +1,90 @@
+# Biznes servis — 1-bosqich (poydevor)
+
+TZ 2.0 asosidagi markaziy ilova: Do'kon moduli uchun backend, baza, worker va veb-ilova skeleti.
+Asosiy ma'lumot PostgreSQL'da, har bir mijoz (tenant) boshqasidan Row Level Security bilan ajratilgan.
+
+## Nima tayyor
+
+| Qism | Holat | Tekshirilgan |
+| --- | --- | --- |
+| Baza sxemasi (`db/migrations/001_core.sql`) | tenant, foydalanuvchi, sessiya, tovar, shtrix-kod, sotuv, kirim, qoldiq harakati, to'lov, audit, outbox, idempotency, kunlik agregat | Ha, PostgreSQL 16 da |
+| Biznes mantiqi (`002_functions.sql`) | sotuv (qoldiq qulf ostida), bekor qilish, kirim, nasiya, qarz to'lovi, bosh sahifa, agregat | Ha |
+| Mijozlar izolyatsiyasi (RLS) | har jadvalda `tenant_id` + majburiy RLS; API roli RLS'ni chetlab o'ta olmaydi | Ha |
+| Parallel sotuv | 5 dona qolgan tovarga 40 ta kassa bir vaqtda: aniq 5 tasi o'tadi, qoldiq 0 | Ha |
+| Deadlock | 30 ta sotuv teskari tartibda: deadlock 0 | Ha |
+| Idempotency | bir xil kalit bilan 10 ta parallel so'rov: bitta sotuv, 10 ta bir xil javob | Ha |
+| API (Fastify + TypeScript) | PIN bilan kirish (Argon2id), JWT + refresh rotatsiya, Google bilan kirish, RBAC, tovarlar, sotuv, kirim, qarzlar, bosh sahifa, super-admin | Kod yozilgan, sintaksis va ichki tiplar tekshirilgan; ishga tushirish `pnpm install` dan keyin |
+| Worker | outbox → BullMQ, kunlik agregat | Kod yozilgan; SQL qismi tekshirilgan |
+| Veb-ilova (React PWA) | PIN bilan kirish, Kassa (qidiruv, USB skaner, savatcha, nasiya), Bosh sahifa; telefon va desktop maketi | Kod yozilgan; build `pnpm install` dan keyin |
+| CI (GitHub Actions) | baza testlari, tip tekshiruvi, API testlari, build, audit | — |
+
+## Tuzilma
+
+```text
+apps/api        Fastify API (REST /v1), testlar: apps/api/test
+apps/worker     outbox relay + BullMQ ishlovchilar
+apps/web        React PWA (kassa, bosh sahifa)
+packages/schemas  backend va frontend uchun umumiy Zod sxemalari
+db/roles.sql      baza rollari (app_owner, app_user, app_worker)
+db/migrations     SQL migratsiyalar
+db/tests          baza testlari (psql bilan)
+```
+
+## Mahalliy ishga tushirish
+
+Kerak: Node.js 22, pnpm 10, Docker (yoki o'zingizning PostgreSQL 16 + Redis 7).
+
+```bash
+cp .env.example .env            # JWT_SECRET va ADMIN_API_KEY ni almashtiring
+docker compose up -d            # PostgreSQL + Redis (rollar avtomatik yaratiladi)
+pnpm install
+pnpm db:migrate                 # migratsiyalar
+pnpm dev                        # API :8080, web :5173, worker
+```
+
+Birinchi do'konni yaratish (super-admin):
+
+```bash
+curl -X POST http://localhost:8080/v1/admin/tenants \
+  -H "x-admin-key: $ADMIN_API_KEY" -H "Content-Type: application/json" \
+  -d '{"slug":"dokon-test","name":"Test do'"'"'kon","owner":{"name":"Suxrobbek","phone":"+998908151512","pin":"1234"}}'
+```
+
+Keyin http://localhost:5173 — do'kon kodi `dokon-test`, telefon va PIN bilan kiring.
+API hujjati (OpenAPI): http://localhost:8080/docs
+
+## Testlar
+
+```bash
+# Baza testlari: toza baza yaratadi (superuser kerak: PGHOST/PGUSER/PGPASSWORD)
+PGPASSWORD=postgres bash db/tests/run.sh
+# API testlari (baza testlaridan keyin, migratsiya qilingan bazada)
+pnpm --filter @biznes/schemas build
+DATABASE_URL=postgres://app_user:user_parol@localhost:5432/biznes pnpm --filter @biznes/api test
+```
+
+## Xavfsizlik qarorlari (TZ 6-bo'lim)
+
+- API `app_user` roli bilan ulanadi: `BYPASSRLS` yo'q, DDL yo'q, `sales`/`audit_log` dan o'chirish huquqi yo'q.
+- Mijoz konteksti faqat tokendan olinadi (`tid`), so'rov tanasidan emas; har tranzaksiya boshida `app.tenant_id` o'rnatiladi.
+- Biznes funksiyalari `SECURITY INVOKER`: chaqiruvchining RLS'i bilan ishlaydi. Faqat login qidiruvlari `SECURITY DEFINER` va `search_path` qat'iy.
+- PIN: Argon2id; 5 noto'g'ri urinish — 15 daqiqa blok; topilmagan foydalanuvchida ham bir xil vaqt.
+- Refresh token: bazada faqat SHA-256 xeshi; har ishlatilganda almashadi; eski token qayta kelsa butun sessiya oilasi yopiladi.
+- Audit jurnali faqat qo'shiladi (trigger UPDATE/DELETE ni taqiqlaydi).
+- Refresh cookie `SameSite=Strict`: veb-ilova va API bir domen ostida bo'lishi kerak (masalan `app.biznes.uz` va `api.biznes.uz`).
+
+## TZ'dan farqlar (1-bosqich uchun, ataylab)
+
+| TZ | Hozir | Qachon |
+| --- | --- | --- |
+| TanStack Router, Tailwind | Oddiy hash-marshrut, CSS tokenlar | 2-bosqich (ekranlar ko'paygach) |
+| Qurilmani bog'lash va egasi tasdig'i | Qurilma ID saqlanadi, tasdiq yo'q | 2-bosqich |
+| Oflayn sotuv navbati (IndexedDB) | Oflayn holat banneri | 2-bosqich |
+| Google Sheets nusxasi | Worker'da joy tayyor | 2-bosqich (Google Cloud loyihasi va OAuth kerak) |
+| Katta jadvallarni oylar bo'yicha bo'lish (partitsiya) | Oddiy jadvallar + indekslar | 3 000 mijoz bosqichidan oldin (TZ 9.3) |
+| Terraform, Cloud Run deploy | Dockerfile + docker-compose | Ishga tushirish bosqichida |
+
+## Keyingi bosqich (2)
+
+Kirim, qarzlar va tovarlar ekranlari; oflayn sotuv; kamera bilan shtrix-kod; Google Sheets nusxasi;
+Telegram bot (kechki hisobot, qarz eslatmasi); qurilma tasdig'i; xodim qo'shish va rollar.

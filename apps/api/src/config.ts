@@ -1,0 +1,31 @@
+import { z } from 'zod';
+
+const Env = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().default(8080),
+  DATABASE_URL: z.string().url(),
+  REDIS_URL: z.string().url().optional(),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET kamida 32 belgi bo\'lsin'),
+  ACCESS_TOKEN_TTL_SEC: z.coerce.number().int().min(60).max(3600).default(900),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  ADMIN_API_KEY: z.string().optional().default(''),
+  CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  DB_POOL_MAX: z.coerce.number().int().default(10),
+  // PIN bilan kirish: bir IP'dan daqiqasiga nechta urinish (testlarda oshiriladi)
+  AUTH_RATE_MAX: z.coerce.number().int().min(1).default(10),
+});
+
+export type Config = z.infer<typeof Env>;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const parsed = Env.safeParse(env);
+  if (!parsed.success) {
+    const msg = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+    throw new Error(`Sozlamalar xato: ${msg}`);
+  }
+  if (parsed.data.NODE_ENV === 'production' && parsed.data.ADMIN_API_KEY.length < 32) {
+    throw new Error('Prod muhitida ADMIN_API_KEY kamida 32 belgi bo\'lishi shart');
+  }
+  return parsed.data;
+}

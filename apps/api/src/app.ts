@@ -1,0 +1,132 @@
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
+import cookie from '@fastify/cookie';
+import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
+import type { Redis } from 'ioredis';
+import {
+  jsonSchemaTransform, serializerCompiler, validatorCompiler, hasZodFastifySchemaValidationErrors,
+} from 'fastify-type-provider-zod';
+import type { Config } from './config.js';
+import type { Db } from './lib/db.js';
+import { AppError, MESSAGES } from './lib/errors.js';
+import { TokenService, type AccessClaims } from './lib/tokens.js';
+import type { Permission } from './lib/rbac.js';
+import { authRoutes } from './routes/auth.js';
+import { productRoutes } from './routes/products.js';
+import { saleRoutes } from './routes/sales.js';
+import { purchaseRoutes } from './routes/purchases.js';
+import { debtRoutes } from './routes/debts.js';
+import { dashboardRoutes } from './routes/dashboard.js';
+import { adminRoutes } from './routes/admin.js';
+import { healthRoutes } from './routes/health.js';
+
+export interface Deps {
+  config: Config;
+  db: Db;
+  tokens: TokenService;
+  redis?: Redis;
+}
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    deps: Deps;
+    authenticate: (req: FastifyRequest) => Promise<void>;
+    needs: (...perms: Permission[]) => (req: FastifyRequest) => Promise<void>;
+  }
+  interface FastifyRequest {
+    auth: AccessClaims | null;
+  }
+}
+
+export async function buildApp(deps: Deps): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: deps.config.NODE_ENV === 'test' ? false : {
+      level: 'info',
+      // Shaxsiy ma'lumot loglarga tushmasin (TZ 6.4)
+      redact: ['req.headers.authorization', 'req.headers.cookie', 'req.body.pin', 'req.body.phone'],
+    },
+    trustProxy: true,
+    bodyLimit: 1_000_000,
+    genReqId: () => crypto.randomUUID(),
+  });
+
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+  app.decorate('deps', deps);
+  app.decorateRequest('auth', null);
+
+  await app.register(helmet, {
+    contentSecurityPolicy: false, // API JSON qaytaradi; CSP veb-ilova hostingida qo'yiladi
+    hsts: { maxAge: 31536000, includeSubDomains: true },
+  });
+  await app.register(cors, {
+    origin: deps.config.CORS_ORIGIN.split(',').map((s) => s.trim()),
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
+  });
+  await app.register(cookie);
+  await app.register(rateLimit, {
+    global: true,
+    max: 600,
+    timeWindow: '1 minute',
+    ...(deps.redis ? { redis: deps.redis, nameSpace: 'rl:' } : {}),
+    errorResponseBuilder: (_req, ctx) => ({
+      statusCode: 429, code: 'rate_limited', message: MESSAGES.rate_limited, details: { retry_after: ctx.after },
+    }),
+  });
+
+  if (deps.config.NODE_ENV !== 'production') {
+    await app.register(swagger, {
+      openapi: { info: { title: 'Biznes servis API', version: '0.1.0' } },
+      transform: jsonSchemaTransform,
+    });
+    await app.register(swaggerUi, { routePrefix: '/docs' });
+  }
+
+  // ---- kirish va ruxsat
+  app.decorate('authenticate', async (req: FastifyRequest) => {
+    const h = req.headers.authorization;
+    if (!h?.startsWith('Bearer ')) throw new AppError(401, 'unauthorized');
+    req.auth = await deps.tokens.verifyAccess(h.slice(7));
+  });
+  app.decorate('needs', (...perms: Permission[]) => async (req: FastifyRequest) => {
+    await app.authenticate(req);
+    const have = new Set(req.auth!.perms);
+    if (!perms.every((p) => have.has(p))) throw new AppError(403, 'forbidden', undefined, { need: perms });
+  });
+
+  // ---- bitta xato formati
+  app.setErrorHandler((err, req, reply: FastifyReply) => {
+    if (err instanceof AppError) {
+      return reply.status(err.status).send({ code: err.code, message: err.message, details: err.details });
+    }
+    if (hasZodFastifySchemaValidationErrors(err)) {
+      return reply.status(400).send({
+        code: 'validation', message: MESSAGES.validation,
+        details: err.validation.map((v) => ({ path: v.instancePath, message: v.message })),
+      });
+    }
+    const status = (err as { statusCode?: number }).statusCode;
+    if (status === 429) return reply.status(429).send(err);
+    if (status && status >= 400 && status < 500) {
+      return reply.status(status).send({ code: 'bad_request', message: err.message });
+    }
+    req.log.error({ err }, 'kutilmagan xato');
+    return reply.status(500).send({ code: 'internal', message: MESSAGES.internal });
+  });
+  app.setNotFoundHandler((_req, reply) => reply.status(404).send({ code: 'not_found', message: MESSAGES.not_found }));
+
+  await app.register(healthRoutes);
+  await app.register(authRoutes, { prefix: '/v1/auth' });
+  await app.register(productRoutes, { prefix: '/v1' });
+  await app.register(saleRoutes, { prefix: '/v1' });
+  await app.register(purchaseRoutes, { prefix: '/v1' });
+  await app.register(debtRoutes, { prefix: '/v1' });
+  await app.register(dashboardRoutes, { prefix: '/v1' });
+  await app.register(adminRoutes, { prefix: '/v1/admin' });
+
+  return app;
+}

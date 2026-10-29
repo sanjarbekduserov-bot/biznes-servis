@@ -1,0 +1,46 @@
+import pg from 'pg';
+import { Redis } from 'ioredis';
+import { Queue, Worker } from 'bullmq';
+import { relayOnce } from './relay.js';
+import { handle, type EventJob } from './handlers.js';
+
+const DATABASE_URL = process.env.DATABASE_WORKER_URL;
+const REDIS_URL = process.env.REDIS_URL ?? 'redis://localhost:6379';
+if (!DATABASE_URL) throw new Error('DATABASE_WORKER_URL kerak');
+
+const db = new pg.Pool({ connectionString: DATABASE_URL, max: 5, application_name: 'biznes-worker' });
+const connection = new Redis(REDIS_URL, { maxRetriesPerRequest: null });
+const QUEUE = 'events';
+const queue = new Queue(QUEUE, { connection });
+
+const worker = new Worker<EventJob>(QUEUE, async (job) => handle(db, job.name, job.data), {
+  connection,
+  concurrency: 20,
+});
+worker.on('failed', (job, err) => console.error(`hodisa xatosi ${job?.name} #${job?.id}:`, err.message));
+
+let stopping = false;
+async function relayLoop() {
+  while (!stopping) {
+    try {
+      const n = await relayOnce(db, queue);
+      if (n === 0) await new Promise((r) => setTimeout(r, 500));
+    } catch (e) {
+      console.error('outbox relay xatosi', e);
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+}
+void relayLoop();
+console.log('worker ishga tushdi');
+
+async function shutdown() {
+  stopping = true;
+  await worker.close();
+  await queue.close();
+  await db.end();
+  connection.disconnect();
+  process.exit(0);
+}
+process.on('SIGTERM', () => void shutdown());
+process.on('SIGINT', () => void shutdown());

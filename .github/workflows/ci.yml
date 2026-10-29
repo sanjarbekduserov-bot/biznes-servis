@@ -1,0 +1,41 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      DATABASE_URL: postgres://app_user:user_parol@127.0.0.1:5432/biznes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: sudo apt-get install -y postgresql-client
+      - run: pnpm install --frozen-lockfile=false
+      - run: pnpm --filter @biznes/schemas build
+      - name: Baza testlari (RLS, parallel sotuv, idempotency)
+        run: bash db/tests/run.sh
+      - name: Tip tekshiruvi
+        run: pnpm -r typecheck
+      - name: API testlari
+        run: pnpm --filter @biznes/api test
+      - name: Build
+        run: pnpm -r build
+      - name: Bog'liqliklar auditi
+        run: pnpm audit --prod --audit-level high
