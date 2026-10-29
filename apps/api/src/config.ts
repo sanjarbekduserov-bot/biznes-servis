@@ -4,6 +4,8 @@ const Env = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().default(8080),
   DATABASE_URL: z.string().url(),
+  // Tizim so'rovlari (Payme/Click webhook, super-admin) — alohida app_system roli (faqat aniq funksiyalar)
+  DATABASE_SYSTEM_URL: z.string().url().default('postgres://app_system:system_parol@127.0.0.1:5432/biznes'),
   REDIS_URL: z.string().url().optional(),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET kamida 32 belgi bo\'lsin'),
   ACCESS_TOKEN_TTL_SEC: z.coerce.number().int().min(60).max(3600).default(900),
@@ -36,6 +38,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!parsed.success) {
     const msg = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
     throw new Error(`Sozlamalar xato: ${msg}`);
+  }
+  if (parsed.data.NODE_ENV === 'production' && !env.DATABASE_SYSTEM_URL) {
+    throw new Error('Prod muhitida DATABASE_SYSTEM_URL aniq berilishi shart');
   }
   if (parsed.data.NODE_ENV === 'production' && parsed.data.ADMIN_API_KEY.length < 32) {
     throw new Error('Prod muhitida ADMIN_API_KEY kamida 32 belgi bo\'lishi shart');

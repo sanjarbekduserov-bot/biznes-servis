@@ -33,6 +33,8 @@ import { sheetsRoutes } from './routes/sheets.js';
 export interface Deps {
   config: Config;
   db: Db;
+  /** app_system ulanishi: to'lov webhook'lari va super-admin (app_user bu funksiyalarni chaqira olmaydi) */
+  sysDb: Db;
   tokens: TokenService;
   redis?: Redis;
 }

@@ -23,10 +23,11 @@ beforeAll(async () => {
     TELEGRAM_BOT_TOKEN: '', // test: xabar yuborilmaydi
     DATABASE_URL: process.env.DATABASE_URL ?? 'postgres://app_user:user_parol@127.0.0.1:5432/biznes',
   });
-  app = await buildApp({ config, db: createPool(config.DATABASE_URL, 5), tokens: new TokenService(config.JWT_SECRET, 900) });
+  app = await buildApp({ config, db: createPool(config.DATABASE_URL, 5), sysDb: createPool(config.DATABASE_SYSTEM_URL, 2), tokens: new TokenService(config.JWT_SECRET, 900) });
 });
 afterAll(async () => {
   await app.deps.db.end();
+  await app.deps.sysDb.end();
   await app.close();
 });
 

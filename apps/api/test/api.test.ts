@@ -23,11 +23,13 @@ beforeAll(async () => {
   app = await buildApp({
     config,
     db: createPool(config.DATABASE_URL, 5),
+    sysDb: createPool(config.DATABASE_SYSTEM_URL, 2),
     tokens: new TokenService(config.JWT_SECRET, 900),
   });
 });
 afterAll(async () => {
   await app.deps.db.end();
+  await app.deps.sysDb.end();
   await app.close();
 });
 

@@ -29,10 +29,11 @@ beforeAll(async () => {
     GOOGLE_SA_EMAIL: 'nusxa@loyiha.iam.gserviceaccount.com',
     DATABASE_URL: process.env.DATABASE_URL ?? 'postgres://app_user:user_parol@127.0.0.1:5432/biznes',
   });
-  app = await buildApp({ config, db: createPool(config.DATABASE_URL, 5), tokens: new TokenService(config.JWT_SECRET, 900) });
+  app = await buildApp({ config, db: createPool(config.DATABASE_URL, 5), sysDb: createPool(config.DATABASE_SYSTEM_URL, 2), tokens: new TokenService(config.JWT_SECRET, 900) });
 });
 afterAll(async () => {
   await app.deps.db.end();
+  await app.deps.sysDb.end();
   await app.close();
 });
 
@@ -204,6 +205,17 @@ describe('3-bosqich', () => {
       expect(b.json().invoices[0].status).toBe('paid');
     });
 
+    it('Payme: noto\'g\'ri JSON — HTTP 200 va -32700', async () => {
+      const r = await app.inject({ method: 'POST', url: '/v1/billing/payme',
+        headers: { authorization: `Basic ${Buffer.from(`Paycom:${PAYME_KEY}`).toString('base64')}`, 'content-type': 'application/json' },
+        payload: '{"method": "CheckTransaction", ' });
+      expect(r.statusCode).toBe(200);
+      expect(r.json().error.code).toBe(-32700);
+      // Boshqa route'larda oddiy JSON ishlayveradi
+      const ok = await app.inject({ method: 'GET', url: '/v1/billing', headers: bearer(owner) });
+      expect(ok.statusCode).toBe(200);
+    });
+
     it('Click: imzo noto\'g\'ri — -1; prepare + complete', async () => {
       const inv = (await app.inject({ method: 'POST', url: '/v1/billing/invoices', headers: bearer(owner), payload: { plan: 'start', months: 1 } })).json();
       const base = { click_trans_id: `9${Date.now() % 1e9}`, service_id: '111', click_paydoc_id: '1', merchant_trans_id: String(inv.number),
@@ -216,6 +228,10 @@ describe('3-bosqich', () => {
       const bad = await app.inject({ method: 'POST', url: '/v1/billing/click/prepare', headers: hdr,
         payload: form({ ...base, action: '0', sign_string: '0'.repeat(32) }) });
       expect(bad.json().error).toBe(-1);
+      expect(typeof bad.json().click_trans_id).toBe('number');
+      const broken = await app.inject({ method: 'POST', url: '/v1/billing/click/prepare', headers: hdr,
+        payload: form({ click_trans_id: '55', merchant_trans_id: 'x' }) });
+      expect(broken.json()).toMatchObject({ error: -8, click_trans_id: 55, merchant_trans_id: 'x' });
       const prep = await app.inject({ method: 'POST', url: '/v1/billing/click/prepare', headers: hdr,
         payload: form({ ...base, action: '0', sign_string: sign('0') }) });
       expect(prep.json().error, prep.body).toBe(0);

@@ -1,6 +1,6 @@
 -- Test yordamchilari (superuser sifatida yaratiladi, keyingi testlar ishlatadi).
 CREATE SCHEMA IF NOT EXISTS t;
-GRANT USAGE ON SCHEMA t TO app_user, app_worker;
+GRANT USAGE ON SCHEMA t TO app_user, app_worker, app_system;
 
 CREATE OR REPLACE FUNCTION t.eq(actual anyelement, expected anyelement, what text) RETURNS void
 LANGUAGE plpgsql AS $$
@@ -33,11 +33,11 @@ LANGUAGE sql AS $$
          set_config('app.user_id', coalesce(usr::text, ''), false);
 $$;
 
-GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA t TO app_user, app_worker;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA t TO app_user, app_worker, app_system;
 
 -- Ikki mijoz (tenant) va ularning egalari.
 CREATE TABLE t.ids (k text PRIMARY KEY, v uuid);
-GRANT SELECT ON t.ids TO app_user, app_worker;
+GRANT SELECT ON t.ids TO app_user, app_worker, app_system;
 INSERT INTO t.ids
 SELECT 'ta', (r->>'tenant_id')::uuid FROM (SELECT admin_create_tenant(
   '{"slug":"dokon-a","name":"A do''kon","owner":{"name":"Ali","phone":"+998901111111","pin_hash":"x"}}') r) z;

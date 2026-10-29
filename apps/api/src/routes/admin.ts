@@ -11,7 +11,7 @@ import { fromDb } from '../lib/errors.js';
 // Super-admin (Suxrobbek) — alohida kalit bilan. Keyingi bosqichda alohida admin ilovasi.
 export async function adminRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
-  const { db, config } = app.deps;
+  const { sysDb: db, config } = app.deps;
 
   const requireAdmin = async (req: FastifyRequest) => {
     const given = req.headers['x-admin-key'];

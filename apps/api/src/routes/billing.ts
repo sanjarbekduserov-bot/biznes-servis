@@ -21,10 +21,17 @@ const safeEqual = (a: string, b: string) => {
   return timingSafeEqual(x, y);
 };
 const md5 = (s: string) => createHash('md5').update(s).digest('hex');
+const PARSE_ERROR = '__json_parse_error';
 
 export async function billingRoutes(app: FastifyInstance) {
   const r = app.withTypeProvider<ZodTypeProvider>();
-  const { db, config } = app.deps;
+  const { db, sysDb, config } = app.deps;
+
+  // JSON parser shu plagin ichida: noto'g'ri JSON Payme'ga HTTP 200 + -32700 bilan qaytishi kerak
+  app.removeContentTypeParser('application/json');
+  app.addContentTypeParser('application/json', { parseAs: 'string', bodyLimit: 100_000 }, (_req, body, done) => {
+    try { done(null, body === '' ? {} : JSON.parse(body as string)); } catch { done(null, { [PARSE_ERROR]: true }); }
+  });
 
   // Click so'rovlari application/x-www-form-urlencoded (faqat shu plagin ichida)
   app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 10_000 },
@@ -45,7 +52,9 @@ export async function billingRoutes(app: FastifyInstance) {
   }));
 
   r.post('/billing/invoices', {
-    preHandler: app.needs('billing.manage'),
+    preHandler: [app.needs('billing.manage'), async (req) => {
+      if ((req.body as Record<string, unknown> | undefined)?.[PARSE_ERROR]) throw new AppError(400, 'validation');
+    }],
     schema: { body: z.object({ plan: z.enum(['start', 'biznes']), months: z.union([z.literal(1), z.literal(3), z.literal(6), z.literal(12)]) }) },
   }, async (req, reply) => reply.status(201).send(
     await withTenant(db, ctxOf(req), (tx) => callFn(tx, 'billing_create_invoice', req.body))));
@@ -84,13 +93,14 @@ export async function billingRoutes(app: FastifyInstance) {
     ({ jsonrpc: '2.0', id: id ?? null, error: { code, message: { uz: en, ru: en, en } } });
 
   app.post('/billing/payme', { config: { rateLimit: { max: 600, timeWindow: '1 minute' } } }, async (req) => {
-    const body = req.body as { id?: unknown; method?: unknown; params?: unknown } | undefined;
+    const body = req.body as { id?: unknown; method?: unknown; params?: unknown; [PARSE_ERROR]?: true } | undefined;
     if (!paymeAuthOk(req)) return rpcError(body?.id, -32504, 'Insufficient privileges');
+    if (body?.[PARSE_ERROR]) return rpcError(null, -32700, 'Parse error');
     if (!body || typeof body.method !== 'string' || typeof body.params !== 'object' || body.params === null) {
       return rpcError(body?.id, -32600, 'Invalid request');
     }
     try {
-      const { rows } = await db.query('SELECT payme_rpc($1, $2::jsonb) AS r', [body.method, JSON.stringify(body.params)]);
+      const { rows } = await sysDb.query('SELECT payme_rpc($1, $2::jsonb) AS r', [body.method, JSON.stringify(body.params)]);
       return { jsonrpc: '2.0', id: body.id ?? null, ...rows[0].r };
     } catch (e) {
       req.log.error({ err: e, method: body.method }, 'payme');
@@ -113,10 +123,15 @@ export async function billingRoutes(app: FastifyInstance) {
     sign_string: z.string().regex(/^[0-9a-f]{32}$/i),
   });
   const click = (action: '0' | '1') => async (req: FastifyRequest) => {
-    const parsed = ClickBody.safeParse(req.body);
-    if (!parsed.success) return { error: -8, error_note: 'Error in request from click' };
+    const raw = (req.body ?? {}) as Record<string, string | undefined>;
+    const idNum = (v: string | undefined) => (v && /^\d{1,15}$/.test(v) ? Number(v) : v ?? null);
+    const parsed = ClickBody.safeParse(raw);
+    if (!parsed.success) {
+      return { click_trans_id: idNum(raw.click_trans_id), merchant_trans_id: raw.merchant_trans_id ?? null,
+        error: -8, error_note: 'Error in request from click' };
+    }
     const b = parsed.data;
-    const base = { click_trans_id: b.click_trans_id, merchant_trans_id: b.merchant_trans_id };
+    const base = { click_trans_id: idNum(b.click_trans_id), merchant_trans_id: b.merchant_trans_id };
     if (!config.CLICK_SECRET_KEY) return { ...base, error: -8, error_note: 'Billing disabled' };
     const sign = md5(b.click_trans_id + b.service_id + config.CLICK_SECRET_KEY + b.merchant_trans_id
       + (action === '1' ? (b.merchant_prepare_id ?? '') : '') + b.amount + b.action + b.sign_time);
@@ -126,7 +141,7 @@ export async function billingRoutes(app: FastifyInstance) {
     if (b.action !== action) return { ...base, error: -3, error_note: 'Action not found' };
     if (action === '1' && !b.merchant_prepare_id) return { ...base, error: -6, error_note: 'Transaction not found' };
     const fn = action === '0' ? 'click_prepare' : 'click_complete';
-    const { rows } = await db.query(`SELECT ${fn}($1::jsonb) AS r`, [JSON.stringify(b)]);
+    const { rows } = await sysDb.query(`SELECT ${fn}($1::jsonb) AS r`, [JSON.stringify(b)]);
     return { ...base, ...rows[0].r };
   };
   app.post('/billing/click/prepare', { config: { rateLimit: { max: 600, timeWindow: '1 minute' } } }, click('0'));
