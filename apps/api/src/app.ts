@@ -77,7 +77,9 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(cors, {
     origin: deps.config.CORS_ORIGIN.split(',').map((s) => s.trim()),
     credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    // X-Admin-Key — super-admin paneli (/#/admin) uchun
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Admin-Key'],
   });
   await app.register(cookie);
   await app.register(rateLimit, {
