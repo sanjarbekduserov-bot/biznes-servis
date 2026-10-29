@@ -49,3 +49,16 @@ jobs:
           ci/step.sh e2e pnpm --filter @biznes/e2e e2e
       - name: Bog'liqliklar auditi
         run: ci/step.sh audit pnpm audit --prod --audit-level high
+
+  # Foydalanuvchi qo'llanmasidagi yo'l: docker compose bilan demo — haqiqatan ishga tushadimi
+  demo-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Demo'ni ishga tushirish
+        run: ci/step.sh compose-up docker compose -f docker-compose.demo.yml up -d --build
+      - name: Kirish va asosiy so'rovlar (veb manzili orqali)
+        run: ci/step.sh demo-smoke bash ci/demo-smoke.sh
+      - name: Loglar (xato bo'lsa)
+        if: failure()
+        run: ci/step.sh compose-logs sh -c "docker compose -f docker-compose.demo.yml logs --tail=40 app api web; exit 1"
