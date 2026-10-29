@@ -1,3 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# registry'da 1.0.10 topilmadi (404) — barqaror versiyaga mahkamlangan
+overrides:
+  '@types/estree': 1.0.8
