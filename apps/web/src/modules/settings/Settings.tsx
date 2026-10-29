@@ -18,6 +18,7 @@ export function Settings() {
       {can('user.manage') && <PendingDevices />}
       {can('user.manage') && <Users />}
       {can('tenant.manage') && <Telegram />}
+      {can('tenant.manage') && <SheetsSettings />}
     </div>
   );
 }
@@ -155,6 +156,66 @@ function Telegram() {
       {code ? (
         <p>Botga yuboring: <code style={{ fontSize: 18 }}>/start {code}</code><br /><small className="muted">Kod 10 daqiqa amal qiladi.</small></p>
       ) : <button className="btn btn-primary" onClick={() => get.mutate()} disabled={get.isPending}>Telegramni ulash</button>}
+    </div>
+  );
+}
+
+interface SheetLink { module: 'shop' | 'staff' | 'crm'; spreadsheet_id: string; dirty: boolean; last_synced_at: string | null; last_error: string | null }
+const MODULE_NAMES = { shop: "Do'kon", staff: 'Xodimlar', crm: 'CRM' } as const;
+
+// Google Sheets nusxasi (TZ 2.0, 3.2): har modul uchun o'z fayli, avtomatik yangilanadi.
+function SheetsSettings() {
+  const qc = useQueryClient();
+  const tenant = useQuery({ queryKey: ['settings'], queryFn: () => api<Tenant>('/v1/settings') });
+  const q = useQuery({ queryKey: ['sheets'], queryFn: () => api<{ service_email: string | null; links: SheetLink[] }>('/v1/sheets'), refetchInterval: 30_000 });
+  const [error, setError] = useState('');
+  const done = () => { setError(''); void qc.invalidateQueries({ queryKey: ['sheets'] }); };
+  const fail = (e: unknown) => setError(e instanceof ApiError ? e.message : 'Xato');
+  const link = useMutation({
+    mutationFn: ({ module, url }: { module: string; url: string }) => api(`/v1/sheets/${module}`, { method: 'PUT', body: JSON.stringify({ url }) }),
+    onSuccess: done, onError: fail,
+  });
+  const unlink = useMutation({ mutationFn: (m: string) => api(`/v1/sheets/${m}`, { method: 'DELETE' }), onSuccess: done, onError: fail });
+  const sync = useMutation({ mutationFn: (m: string) => post(`/v1/sheets/${m}/sync`, {}), onSuccess: done, onError: fail });
+  if (!q.data || !tenant.data) return null;
+  if (!q.data.service_email) return null;   // serverda Google ulanmagan
+  const modules = tenant.data.modules.filter((m): m is SheetLink['module'] => m in MODULE_NAMES);
+  return (
+    <div className="card">
+      <h2 style={{ marginTop: 0, fontSize: 17 }}>Google Sheets nusxasi</h2>
+      <p className="muted">Ma'lumotlaringiz o'z Google Sheets faylingizga avtomatik ko'chiriladi (bir necha daqiqada).
+        Faylni yarating, <strong>Ulashish</strong> → <code>{q.data.service_email}</code> ni <strong>Muharrir</strong> qilib qo'shing va havolani shu yerga qo'ying.</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      {modules.map((m) => {
+        const l = q.data.links.find((x) => x.module === m);
+        return (
+          <form key={m} style={{ borderTop: '1px solid var(--border)', paddingTop: 12, marginTop: 12 }} onSubmit={(e) => {
+            e.preventDefault();
+            link.mutate({ module: m, url: String(new FormData(e.currentTarget).get('url')) });
+          }}>
+            <strong>{MODULE_NAMES[m]}</strong>
+            {l ? (
+              <>
+                <p style={{ margin: '4px 0' }}>
+                  <a href={`https://docs.google.com/spreadsheets/d/${l.spreadsheet_id}`} target="_blank" rel="noreferrer">Faylni ochish</a>
+                  {' · '}{l.last_error ? <span className="error">{l.last_error}</span>
+                    : l.last_synced_at ? <span className="muted">yangilandi {new Date(l.last_synced_at).toLocaleString('uz-UZ', { dateStyle: 'short', timeStyle: 'short' })}</span>
+                    : <span className="muted">birinchi yangilash kutilmoqda…</span>}
+                </p>
+                <div className="toolbar">
+                  <button type="button" className="btn" onClick={() => sync.mutate(m)} disabled={sync.isPending}>Hozir yangilash</button>
+                  <button type="button" className="btn" onClick={() => unlink.mutate(m)}>Uzish</button>
+                </div>
+              </>
+            ) : (
+              <div className="toolbar" style={{ marginTop: 6 }}>
+                <input name="url" className="input" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label={`${MODULE_NAMES[m]} fayli havolasi`} required />
+                <button className="btn btn-primary" disabled={link.isPending}>Ulash</button>
+              </div>
+            )}
+          </form>
+        );
+      })}
     </div>
   );
 }

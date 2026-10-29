@@ -26,6 +26,7 @@ beforeAll(async () => {
     CLICK_SERVICE_ID: '111',
     CLICK_MERCHANT_ID: '222',
     CLICK_SECRET_KEY: CLICK_SECRET,
+    GOOGLE_SA_EMAIL: 'nusxa@loyiha.iam.gserviceaccount.com',
     DATABASE_URL: process.env.DATABASE_URL ?? 'postgres://app_user:user_parol@127.0.0.1:5432/biznes',
   });
   app = await buildApp({ config, db: createPool(config.DATABASE_URL, 5), tokens: new TokenService(config.JWT_SECRET, 900) });
@@ -147,6 +148,20 @@ describe('3-bosqich', () => {
     expect(card.json().orders[0].paid).toBe(500000);
     const search = await app.inject({ method: 'GET', url: '/v1/crm/contacts?q=dilsh', headers: bearer(owner) });
     expect(search.json().items.length).toBe(1);
+  });
+
+  it('Google Sheets: fayl ulash, xato havola, hozir yangilash, uzish', async () => {
+    const bad = await app.inject({ method: 'PUT', url: '/v1/sheets/shop', headers: bearer(owner), payload: { url: 'https://example.com/aaaaaaaaaaaaaaaa' } });
+    expect(bad.json().code).toBe('invalid_sheet');
+    const ok = await app.inject({ method: 'PUT', url: '/v1/sheets/crm', headers: bearer(owner),
+      payload: { url: 'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-zz/edit' } });
+    expect(ok.statusCode, ok.body).toBe(200);
+    const list = (await app.inject({ method: 'GET', url: '/v1/sheets', headers: bearer(owner) })).json();
+    expect(list.service_email).toContain('gserviceaccount');
+    expect(list.links[0].spreadsheet_id).toBe('1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-zz');
+    expect((await app.inject({ method: 'POST', url: '/v1/sheets/crm/sync', headers: bearer(owner), payload: {} })).json().queued).toBe(true);
+    expect((await app.inject({ method: 'DELETE', url: '/v1/sheets/crm', headers: bearer(owner) })).statusCode).toBe(200);
+    expect((await app.inject({ method: 'GET', url: '/v1/sheets', headers: bearer(owner) })).json().links).toHaveLength(0);
   });
 
   describe('obuna', () => {

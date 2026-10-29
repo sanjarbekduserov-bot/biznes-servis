@@ -25,6 +25,8 @@ const Env = z.object({
   CLICK_SERVICE_ID: z.string().optional().default(''),
   CLICK_MERCHANT_ID: z.string().optional().default(''),
   CLICK_SECRET_KEY: z.string().optional().default(''),
+  // Google Sheets nusxasi: mijoz faylini shu servis akkauntiga ulashadi (kalit faqat worker'da)
+  GOOGLE_SA_EMAIL: z.string().optional().default(''),
 });
 
 export type Config = z.infer<typeof Env>;

@@ -75,6 +75,7 @@ export const MESSAGES: Record<string, string> = {
   plan_not_found: 'Tarif topilmadi',
   invoice_not_found: "To'lov hisobi topilmadi",
   billing_disabled: "Onlayn to'lov hali ulanmagan",
+  invalid_sheet: "Google Sheets havolasi noto'g'ri",
   try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };

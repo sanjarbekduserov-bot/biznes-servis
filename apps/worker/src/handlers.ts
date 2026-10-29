@@ -10,12 +10,13 @@ export interface EventJob {
 // Har bir hodisa uchun ishlov. Hammasi idempotent bo'lishi shart (TZ 9.6, 6-qoida):
 // qayta urinishda natija o'zgarmaydi.
 export async function handle(db: pg.Pool, topic: string, job: EventJob, tg?: TelegramClient): Promise<void> {
+  // Har qanday o'zgarish — mijozning Sheets fayllari yangilanish navbatiga (TZ 3.2)
+  await db.query('SELECT sheets_touch($1)', [job.tenant_id]);
   switch (topic) {
     case 'sale.created':
     case 'sale.cancelled': {
       const day = job.payload.day as string;
       await db.query('SELECT refresh_daily_stats($1, $2::date)', [job.tenant_id, day]);
-      // 2-bosqich: Google Sheets nusxasi va Telegram "kam qoldiq" xabari shu yerga qo'shiladi.
       return;
     }
     case 'device.pending': {
@@ -31,11 +32,14 @@ export async function handle(db: pg.Pool, topic: string, job: EventJob, tg?: Tel
       }
       return;
     }
-    case 'purchase.created':
-    case 'payment.created':
-    case 'product.changed':
-      // 2-bosqich: Sheets nusxasi (bir mijoz uchun o'zgarishlar guruhlab yuboriladi, TZ 3.2).
+    case 'billing.paid': {
+      if (!tg?.enabled) return;
+      const { rows } = await db.query<{ chat_id: string }>('SELECT chat_id::text FROM telegram_chats WHERE tenant_id = $1', [job.tenant_id]);
+      for (const r of rows) {
+        await tg.send(Number(r.chat_id), `To'lov qabul qilindi ✅ Obuna ${Number(job.payload.months)} oyga uzaytirildi. Rahmat!`);
+      }
       return;
+    }
     default:
       // Noma'lum hodisa — xato emas: yangi API versiyasi eski worker bilan ishlay olsin.
       return;

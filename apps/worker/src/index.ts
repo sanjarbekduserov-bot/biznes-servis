@@ -5,6 +5,8 @@ import { relayOnce } from './relay.js';
 import { handle, type EventJob } from './handlers.js';
 import { TelegramClient } from './telegram.js';
 import { runTelegramSchedule } from './scheduler.js';
+import { SheetsClient, runSheetsSync } from './sheets.js';
+import { runBillingDaily } from './billing.js';
 
 const DATABASE_URL = process.env.DATABASE_WORKER_URL;
 const REDIS_URL = process.env.REDIS_URL ?? 'redis://localhost:6379';
@@ -20,8 +22,17 @@ const APP_URL = process.env.APP_URL ?? 'http://localhost:5173';
 // Rejalashtiruvchi: bitta takrorlanuvchi vazifa (bir nechta worker nusxasida ham bir marta ishlaydi).
 const SCHED = 'schedule';
 const schedQueue = new Queue(SCHED, { connection });
+const sheets = new SheetsClient(process.env.GOOGLE_SA_JSON ?? '');
 await schedQueue.upsertJobScheduler('telegram-every-5-min', { every: 5 * 60 * 1000 }, { name: 'telegram' });
-const scheduler = new Worker(SCHED, async () => runTelegramSchedule(db, tg, APP_URL), { connection, concurrency: 1 });
+// Sheets nusxasi: har 2 daqiqada navbatdagi fayllar (TZ 3.2)
+await schedQueue.upsertJobScheduler('sheets-every-2-min', { every: 2 * 60 * 1000 }, { name: 'sheets' });
+// Obuna: har soatda muddati o'tganlar va ogohlantirishlar (kuniga bir marta yuboriladi)
+await schedQueue.upsertJobScheduler('billing-hourly', { every: 60 * 60 * 1000 }, { name: 'billing' });
+const scheduler = new Worker(SCHED, async (job) => {
+  if (job.name === 'sheets') return runSheetsSync(db, sheets);
+  if (job.name === 'billing') return runBillingDaily(db, tg, APP_URL);
+  return runTelegramSchedule(db, tg, APP_URL);
+}, { connection, concurrency: 1 });
 scheduler.on('failed', (_job, err) => console.error('rejalashtiruvchi xatosi:', err.message));
 
 const worker = new Worker<EventJob>(QUEUE, async (job) => handle(db, job.name, job.data, tg), {
