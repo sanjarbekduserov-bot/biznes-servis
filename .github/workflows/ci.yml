@@ -37,6 +37,8 @@ jobs:
         run: ci/step.sh typecheck pnpm -r typecheck
       - name: API testlari
         run: ci/step.sh api-tests pnpm --filter @biznes/api test
+      - name: Veb testlari (import)
+        run: ci/step.sh web-tests pnpm --filter @biznes/web test
       - name: Build
         run: ci/step.sh build pnpm -r build
       - name: Brauzer testi (oflayn sotuv)

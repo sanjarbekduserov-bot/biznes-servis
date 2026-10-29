@@ -29,6 +29,7 @@ import { staffRoutes } from './routes/staff.js';
 import { crmRoutes } from './routes/crm.js';
 import { billingRoutes } from './routes/billing.js';
 import { sheetsRoutes } from './routes/sheets.js';
+import { importRoutes } from './routes/import.js';
 
 export interface Deps {
   config: Config;
@@ -153,6 +154,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(crmRoutes, { prefix: '/v1' });
   await app.register(billingRoutes, { prefix: '/v1' });
   await app.register(sheetsRoutes, { prefix: '/v1' });
+  await app.register(importRoutes, { prefix: '/v1' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
 
   return app;

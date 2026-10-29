@@ -15,7 +15,7 @@ export async function debtRoutes(app: FastifyInstance) {
     withTenant(db, ctxOf(req), async (tx) => (await tx.query(
       `WITH n AS (
          SELECT customer_id, sum(total) AS total, min(due_date) AS due_date, max(created_at) AS last_sale
-         FROM sales WHERE payment_type = 'nasiya' AND status = 'done' GROUP BY customer_id
+         FROM nasiya_debits GROUP BY customer_id
        ), p AS (
          SELECT customer_id, sum(amount) AS paid, max(created_at) AS last_payment FROM payments GROUP BY customer_id
        ), tz AS (SELECT (now() AT TIME ZONE timezone)::date AS today FROM tenants WHERE id = app_tenant())
@@ -48,8 +48,11 @@ export async function debtRoutes(app: FastifyInstance) {
     const c = (await tx.query('SELECT id, name, phone, created_at FROM customers WHERE id = $1', [req.params.id])).rows[0];
     if (!c) throw new AppError(404, 'customer_not_found');
     const [sales, payments, bal] = await Promise.all([
-      tx.query(`SELECT id, created_at, total, due_date, status FROM sales
-                WHERE customer_id = $1 AND payment_type = 'nasiya' ORDER BY created_at DESC LIMIT 100`, [req.params.id]),
+      tx.query(`SELECT id, created_at, total, due_date, status, 'sale' AS kind FROM sales
+                WHERE customer_id = $1 AND payment_type = 'nasiya'
+                UNION ALL
+                SELECT id, created_at, amount, due_date, 'done', 'opening' FROM opening_debts WHERE customer_id = $1
+                ORDER BY created_at DESC LIMIT 100`, [req.params.id]),
       tx.query(`SELECT id, created_at, amount, method, note FROM payments
                 WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 100`, [req.params.id]),
       tx.query('SELECT customer_balance($1) AS b', [req.params.id]),

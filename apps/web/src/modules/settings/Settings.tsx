@@ -4,6 +4,7 @@ import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
 
 import type { TenantInfo as Tenant } from '../../shared/tenant';
+import { ImportCard } from '../import/Import';
 interface User { id: string; name: string; phone: string; role: string; status: string; locked: boolean }
 interface Device { id: string; name: string; approved: boolean; user_name: string; created_at: string }
 
@@ -18,6 +19,7 @@ export function Settings() {
       {can('user.manage') && <PendingDevices />}
       {can('user.manage') && <Users />}
       {can('tenant.manage') && <Telegram />}
+      {can('import.run') && <ImportCard />}
       {can('tenant.manage') && <SheetsSettings />}
     </div>
   );

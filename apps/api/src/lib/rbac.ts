@@ -12,6 +12,7 @@ export const PERMISSIONS = [
   'attendance.self', 'staff.read', 'staff.manage',
   'crm.read', 'crm.write',
   'billing.manage',
+  'import.run',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

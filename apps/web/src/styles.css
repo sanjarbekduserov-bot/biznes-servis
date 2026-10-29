@@ -132,3 +132,8 @@ button, input, select { font: inherit; color: inherit; }
 .plan { text-align: left; display: grid; gap: 6px; cursor: pointer; }
 .plan[aria-pressed="true"] { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 30%, transparent); }
 .plan ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+/* Import */
+.map-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+@media (min-width: 700px) { .map-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .sheet > .card.import-sheet { width: 720px; } }
+.import-sheet { overflow-y: auto; }
