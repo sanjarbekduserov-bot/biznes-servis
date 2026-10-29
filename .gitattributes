@@ -1,0 +1,6 @@
+# Windows'da git bilan yuklanganda ham qatorlar oxiri LF bo'lsin (sh skriptlar Docker/CI'da CRLF bilan buziladi)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
