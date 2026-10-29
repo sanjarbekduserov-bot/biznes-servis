@@ -1,0 +1,67 @@
+# CLAUDE.md — Claude Code uchun loyiha holati va davom ettirish qo'llanmasi
+
+Bu fayl Claude Code'da avtomatik o'qiladi. Qoidalar: `AGENTS.md` (buzib bo'lmaydigan xavfsizlik qoidalari — albatta o'qing).
+To'liq talablar: `docs/TZ2.md`. Sinash yo'riqnomasi (o'zbekcha, egasi uchun): `docs/SINAB_KORISH.md`.
+
+## Egasi bilan ishlash
+
+- Mahsulot egasi: **Suxrobbek** (Toshkent). Inglizchani yaxshi bilmaydi — **javoblar faqat o'zbek tilida**,
+  u oxirgi marta qaysi yozuvda yozgan bo'lsa (lotin yoki kirill), shu yozuvda. Oddiy so'zlar, qadam-baqadam.
+- Dasturchi emas: buyruqlarni to'liq, nusxa olib qo'yiladigan qilib bering (Windows, PowerShell, Docker Desktop).
+- Ishni so'ramasdan bajaring; faqat qaytarib bo'lmaydigan qarorlarda so'rang.
+- Commit muallifi: `Suxrobbek <sanjarbekduserov@gmail.com>`. Commit xabarlari o'zbekcha: `feat(web): ...`, `fix(db): ...`.
+
+## Mahsulot
+
+Kichik biznes uchun ko'p mijozli (multi-tenant) ilova, OLX orqali sotiladi. Modullar: **Do'kon** (kassa, tovarlar,
+kirim, qarzlar, hisobotlar, filiallar), **Xodimlar** (davomat, oylik), **CRM** (buyurtmalar doskasi, mijozlar).
+Obuna: Payme/Click. Super-admin paneli: `/#/admin`.
+
+## Holat (2026-10-29)
+
+Tayyor va CI'da yashil (testlar + e2e + docker demo):
+1. 1–2-bosqich: do'kon, oflayn kassa (IndexedDB navbat), Telegram hisobot, RLS.
+2. 3-bosqich: Xodimlar (004), CRM (005), obuna Payme/Click (006, 008), Google Sheets nusxasi (007).
+3. 4-bosqich: eski fayldan import (009), super-admin paneli.
+4. 5-bosqich: hisobotlar (010), filiallar (011), demo (`docker-compose.demo.yml` + `db/demo/seed.sql`).
+5. Dizayn "Lojuvard" — to'liq qayta ishlangan (`apps/web/src/styles.css` tokenlari, `shared/ui/kit.tsx`:
+   Avatar, Kpi, Ring, Empty, PageBar, Tabs). Yuqori panel: Ctrl+K qidiruv va bildirishnomalar (`app/Topbar.tsx`).
+   Barcha ekranlar: KPI kartalar, jadvallar, avatarlar. API: `/v1/crm/stats`, `/v1/attendance/range`.
+
+## Keyingi ishlar (egasi kelishgan tartib)
+
+1. Egasi demo'ni o'z kompyuterida sinaydi (Docker Desktop, Windows). Muammo: ZIP ichida ichma-ich papka bo'lishi mumkin —
+   `docker-compose.demo.yml` turgan papkada ishga tushirish kerak. Xatolarni skrinshot bilan yuboradi — tuzatish.
+2. Server o'rnatish (keyin): VPS, domen, https, `.env` (sirlar faqat serverda).
+3. Kalitlar (keyin): Payme, Click, Google service account (Sheets), Telegram bot tokeni — ulash va sinash.
+
+## Buyruqlar
+
+```bash
+pnpm install
+pnpm --filter @biznes/schemas build
+PGPASSWORD=postgres bash db/tests/run.sh       # baza testlari
+pnpm -r typecheck
+pnpm --filter @biznes/api test
+pnpm --filter @biznes/web test                  # vitest
+pnpm -r build
+pnpm demo                                       # demo do'kon (kod "demo", egasi +998900000001 / 1111)
+docker compose -f docker-compose.demo.yml up --build   # hammasi bitta buyruqda → http://localhost:5173
+```
+
+## CI va dizaynni tekshirish
+
+- `.github/workflows/ci.yml`: `test` (db, typecheck, API, vitest, build, demo seed, Playwright e2e, skrinshotlar, audit)
+  va `demo-docker`. E2E qurilma — Pixel 7 (telefon); matn/rol nomlarini o'zgartirsangiz `e2e/tests/*.spec.ts` ni tekshiring.
+- Skrinshotlar (`e2e/tests/screens.spec.ts`, SCREENS=1) CI'da `ci-screens` tarmog'iga yuklanadi:
+  `git clone -b ci-screens <repo> shots` — telefon (390px) va kompyuter (1440px) ko'rinishlari. Dizayn o'zgarsa —
+  skrinshotni ko'rib tekshiring, keyin egasiga yuboring.
+- CI serveri UTC'da: skrinshotlardagi vaqtlar Toshkentdan 5 soat orqada — bu xato emas.
+
+## Eslatmalar
+
+- Migratsiyalar faqat oldinga (yangi `012_*.sql`), funksiyalar oxirida REVOKE/GRANT (AGENTS.md 5-qoida).
+- API faqat `app_user`; to'lov va admin — `app_system` (`deps.sysDb`).
+- pg: INT8/NUMERIC → Number, DATE → satr. Bitta client'da parallel so'rov yo'q — `inSeq()` ishlating.
+- Kompozit PK jadvalda `GROUP BY` — barcha ustunlar yoki `tenant_id, id`.
+- Web: hash-marshrut, `#/bo'lim?param=...` (masalan `#/crm?contact=<id>`, `#/tovarlar?low=1`, `#/xodimlar?tab=grid`).
