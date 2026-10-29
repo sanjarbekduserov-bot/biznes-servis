@@ -46,7 +46,7 @@ export async function productRoutes(app: FastifyInstance) {
          AND ($2::text IS NULL OR p.category = $2)
          AND ($3::uuid IS NULL OR p.id > $3)
          AND (NOT $5::boolean OR (p.min_stock > 0 AND p.stock <= p.min_stock))
-       GROUP BY p.tenant_id, p.id
+       GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock
        ORDER BY p.id
        LIMIT $4`,
       [q ?? null, category ?? null, cursor ?? null, limit + 1, !!low],
@@ -63,7 +63,7 @@ export async function productRoutes(app: FastifyInstance) {
   }, async (req) => {
     const row = await withTenant(db, ctxOf(req), async (tx) => (await tx.query(
       `${SELECT} WHERE NOT p.archived AND p.id = (SELECT product_id FROM barcodes WHERE code = $1)
-       GROUP BY p.tenant_id, p.id`, [req.params.code],
+       GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock`, [req.params.code],
     )).rows[0]);
     if (!row) throw new AppError(404, 'product_not_found');
     return row;
