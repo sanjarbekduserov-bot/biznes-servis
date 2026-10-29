@@ -40,7 +40,7 @@ test('oflayn sotuvlar navbatga tushadi va ulanish tiklanganda bir martadan yubor
   await page.getByLabel('Telefon').fill(phone);
   await page.getByLabel('PIN').fill('1234');
   await page.getByRole('button', { name: 'Kirish' }).click();
-  await page.getByRole('link', { name: /Kassa/ }).click();
+  await page.getByRole('link', { name: 'Kassa', exact: true }).click();
   const product = page.getByRole('button', { name: /Non/ });
   await expect(product).toBeVisible();
 
