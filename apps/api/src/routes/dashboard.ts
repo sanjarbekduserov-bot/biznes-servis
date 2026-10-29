@@ -27,4 +27,61 @@ export async function dashboardRoutes(app: FastifyInstance) {
      WHERE day BETWEEN $1::date AND LEAST($2::date, $1::date + 366) ORDER BY day`,
     [req.query.from, req.query.to],
   )).rows));
+
+  // Davr hisoboti (TZ 2.1 "hisobotlar"): jamlar, oldingi davr, kunlar, soatlar, to'lov turlari,
+  // tovarlar, kategoriyalar, kassirlar, sotilmagan tovarlar, ombor qiymati.
+  const Period = z.object({ from: IsoDate, to: IsoDate });
+  r.get('/reports', {
+    preHandler: app.needs('report.read'),
+    schema: { querystring: Period },
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query(
+    'SELECT report_period($1::date, $2::date) AS r', [req.query.from, req.query.to])).rows[0].r));
+
+  // Excel uchun CSV (UTF-8 BOM, ";" ajratgich — Excel o'zbek/rus sozlamalarida to'g'ri ochadi).
+  r.get('/reports/export', {
+    preHandler: app.needs('report.read'),
+    schema: { querystring: Period.extend({ kind: z.enum(['sales', 'products']) }) },
+  }, async (req, reply) => {
+    const { from, to, kind } = req.query;
+    const rows = await withTenant(db, ctxOf(req), async (tx) => {
+      const tz = `(SELECT timezone FROM tenants WHERE id = app_tenant())`;
+      const range = `s.created_at >= ($1::date::timestamp AT TIME ZONE ${tz})
+                     AND s.created_at < (($2::date + 1)::timestamp AT TIME ZONE ${tz})
+                     AND $2::date - $1::date BETWEEN 0 AND 366`;
+      if (kind === 'sales') {
+        return (await tx.query(
+          `SELECT to_char(s.created_at AT TIME ZONE ${tz}, 'YYYY-MM-DD') AS "Sana",
+                  to_char(s.created_at AT TIME ZONE ${tz}, 'HH24:MI') AS "Vaqt",
+                  p.code AS "Kod", p.name AS "Tovar", p.category AS "Kategoriya", i.qty AS "Miqdor", i.price AS "Narx",
+                  i.amount AS "Summa", i.amount - i.cost AS "Foyda", s.payment_type AS "To'lov",
+                  coalesce(c.name, '') AS "Mijoz", u.name AS "Kassir",
+                  CASE WHEN s.status = 'done' THEN 'Sotildi' ELSE 'Bekor' END AS "Holat"
+           FROM sales s JOIN sale_items i ON i.tenant_id = s.tenant_id AND i.sale_id = s.id
+           JOIN products p ON p.tenant_id = i.tenant_id AND p.id = i.product_id
+           LEFT JOIN customers c ON c.tenant_id = s.tenant_id AND c.id = s.customer_id
+           LEFT JOIN users u ON u.tenant_id = s.tenant_id AND u.id = s.cashier_id
+           WHERE ${range} ORDER BY s.created_at, i.line_no LIMIT 100000`, [from, to])).rows;
+      }
+      return (await tx.query(
+        `SELECT p.code AS "Kod", p.name AS "Tovar", p.category AS "Kategoriya", p.unit AS "Birlik",
+                coalesce(sum(i.qty), 0) AS "Sotildi", coalesce(sum(i.amount), 0) AS "Savdo",
+                coalesce(sum(i.amount - i.cost), 0) AS "Foyda", p.stock AS "Qoldiq", p.buy_price AS "Kirim narxi",
+                p.sell_price AS "Sotuv narxi"
+         FROM products p
+         LEFT JOIN sale_items i ON i.tenant_id = p.tenant_id AND i.product_id = p.id
+           AND EXISTS (SELECT 1 FROM sales s WHERE s.tenant_id = i.tenant_id AND s.id = i.sale_id AND s.status = 'done' AND ${range})
+         WHERE NOT p.archived
+         GROUP BY p.id ORDER BY 6 DESC, p.name LIMIT 100000`, [from, to])).rows;
+    });
+    const cols = rows.length ? Object.keys(rows[0]) : ['Ma\'lumot yo\'q'];
+    const cell = (v: unknown) => {
+      let s = v === null || v === undefined ? '' : String(v);
+      if (/^[=+\-@]/.test(s) && Number.isNaN(Number(s))) s = `'${s}`;   // formula himoyasi (TZ 6.1)
+      return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const csv = '﻿' + [cols.join(';'), ...rows.map((r) => cols.map((c) => cell(r[c])).join(';'))].join('\r\n');
+    const name = `${kind === 'sales' ? 'sotuvlar' : 'tovarlar'}_${from}_${to}.csv`;
+    return reply.header('content-type', 'text/csv; charset=utf-8')
+      .header('content-disposition', `attachment; filename="${name}"`).send(csv);
+  });
 }

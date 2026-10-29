@@ -23,6 +23,15 @@ test('demo do\'kon: asosiy bo\'limlar ma\'lumot bilan ochiladi', async ({ page }
   await page.goto('/#/qarzlar');
   await expect(page.getByRole('button', { name: "To'lov" }).first()).toBeVisible();
 
+  await page.goto('/#/hisobot');
+  await page.getByRole('button', { name: '30 kun' }).click();
+  await expect(page.getByText("Eng ko'p sotilgan tovarlar")).toBeVisible();
+  await expect(page.getByRole('img', { name: "Kunlar bo'yicha savdo grafigi" })).toBeVisible();
+  await expect(page.getByText('Aziza (kassir)')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Sotuvlar (har qator)' }).click();
+  expect((await download).suggestedFilename()).toMatch(/^sotuvlar_.*\.csv$/);
+
   await page.goto('/#/tovarlar');
   await expect(page.getByText('Pomidor').first()).toBeVisible();
 });

@@ -137,3 +137,17 @@ button, input, select { font: inherit; color: inherit; }
 @media (min-width: 700px) { .map-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1024px) { .sheet > .card.import-sheet { width: 720px; } }
 .import-sheet { overflow-y: auto; }
+/* Hisobotlar */
+.h2 { font-size: 16px; margin: 0 0 12px; }
+.report-grid { display: grid; gap: 16px; }
+@media (min-width: 1024px) { .report-grid { grid-template-columns: 1fr 1fr; } }
+.bar { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 15%, transparent); overflow: hidden; margin-top: 4px; }
+.bar > span { display: block; height: 100%; background: var(--primary); border-radius: 4px; }
+.daychart { width: 100%; height: auto; margin-top: 12px; touch-action: pan-y; }
+.daychart .bar-off { fill: color-mix(in srgb, var(--primary) 70%, transparent); }
+.daychart .bar-on { fill: var(--primary); }
+.daychart .axis { fill: var(--muted); font-size: 11px; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 12px 0 0; font-size: 14px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; text-align: right; }
+.table.compact td { padding: 6px 4px; }
+.delta-up { color: var(--success); } .delta-down { color: var(--danger); }

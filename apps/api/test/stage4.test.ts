@@ -78,4 +78,28 @@ describe('import', () => {
     const big = Array.from({ length: 2001 }, (_, i) => ({ code: `B${i}`, name: 'x', sell_price: 1 }));
     expect((await app.inject({ method: 'POST', url: '/v1/import/products', headers: bearer(owner), payload: { rows: big } })).statusCode).toBe(400);
   });
+
+  it('hisobot va CSV eksport', async () => {
+    const products = (await app.inject({ method: 'GET', url: '/v1/products', headers: bearer(owner) })).json().items;
+    const a1 = products.find((p: { code: string }) => p.code === 'A1');
+    const sale = await app.inject({ method: 'POST', url: '/v1/sales', headers: { ...bearer(owner), 'idempotency-key': `rep-${run}-0001` },
+      payload: { payment_type: 'karta', items: [{ product_id: a1.id, qty: 2 }] } });
+    expect(sale.statusCode, sale.body).toBe(201);
+    const day = new Date(Date.now() + 5 * 3600_000).toISOString().slice(0, 10);   // Toshkent kuni
+    const rep = await app.inject({ method: 'GET', url: `/v1/reports?from=${day}&to=${day}`, headers: bearer(owner) });
+    expect(rep.statusCode, rep.body).toBe(200);
+    expect(rep.json().totals).toMatchObject({ revenue: 28000, profit: 4000, sales_count: 1 });
+    expect(rep.json().top_products[0].name).toBe('Shakar');
+    const bad = await app.inject({ method: 'GET', url: `/v1/reports?from=${day}&to=2020-01-01`, headers: bearer(owner) });
+    expect(bad.json().code).toBe('invalid_period');
+
+    const csv = await app.inject({ method: 'GET', url: `/v1/reports/export?from=${day}&to=${day}&kind=sales`, headers: bearer(owner) });
+    expect(csv.headers['content-type']).toContain('text/csv');
+    expect(csv.headers['content-disposition']).toContain('sotuvlar_');
+    const lines = csv.body.replace(/^\uFEFF/, '').split('\r\n');
+    expect(lines[0]).toBe("Sana;Vaqt;Kod;Tovar;Kategoriya;Miqdor;Narx;Summa;Foyda;To'lov;Mijoz;Kassir;Holat");
+    expect(lines[1]).toContain(';A1;Shakar;');
+    const prod = await app.inject({ method: 'GET', url: `/v1/reports/export?from=${day}&to=${day}&kind=products`, headers: bearer(owner) });
+    expect(prod.body.split('\r\n')[1]).toMatch(/^A1;Shakar;/);
+  });
 });

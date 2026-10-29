@@ -75,6 +75,7 @@ export const MESSAGES: Record<string, string> = {
   plan_not_found: 'Tarif topilmadi',
   invoice_not_found: "To'lov hisobi topilmadi",
   billing_disabled: "Onlayn to'lov hali ulanmagan",
+  invalid_period: "Davr noto'g'ri (ko'pi bilan 1 yil)",
   code_required: 'Tovar kodi kerak',
   name_required: 'Tovar nomi kerak',
   price_required: 'Sotuv narxi kerak',

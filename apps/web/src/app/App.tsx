@@ -9,6 +9,7 @@ import { Dashboard } from '../modules/shop/Dashboard';
 import { Products } from '../modules/shop/Products';
 import { Purchase } from '../modules/shop/Purchase';
 import { Debts } from '../modules/shop/Debts';
+import { Reports } from '../modules/shop/Reports';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
 import { Staff } from '../modules/staff/Staff';
@@ -28,6 +29,7 @@ const ROUTES: Route[] = [
   { path: '#/tovarlar', title: 'Tovarlar', short: 'Tovar', perm: 'product.read', module: 'shop', el: <Products /> },
   { path: '#/kirim', title: 'Kirim', short: 'Kirim', perm: 'purchase.create', module: 'shop', el: <Purchase /> },
   { path: '#/qarzlar', title: 'Qarzlar', short: 'Qarz', perm: 'debt.read', module: 'shop', el: <Debts /> },
+  { path: '#/hisobot', title: 'Hisobotlar', short: 'Hisobot', perm: 'report.read', module: 'shop', el: <Reports /> },
   { path: '#/xodimlar', title: 'Xodimlar', short: 'Xodim', perm: 'staff.read', module: 'staff', el: <Staff /> },
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', el: <Settings /> },
