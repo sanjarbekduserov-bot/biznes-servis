@@ -7,6 +7,6 @@ out=$(mktemp)
 code=$?
 if [ "$code" -eq 0 ]; then cat "$out"; exit 0; fi
 cat "$out"
-msg=$(tail -n 60 "$out" | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g' | sed -e 's/\r/%0D/g')
+msg=$(tail -n 120 "$out" | sed -e 's/%/%25/g' | sed -e ':a;N;$!ba;s/\n/%0A/g' | sed -e 's/\r/%0D/g')
 echo "::error title=${name}::${msg}"
 exit $code
