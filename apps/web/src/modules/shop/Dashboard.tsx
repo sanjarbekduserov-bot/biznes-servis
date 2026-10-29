@@ -93,7 +93,7 @@ export function Dashboard() {
       </section>
 
       {/* Grafik */}
-      <section className="card two-thirds tall">
+      <section className="card two-thirds fill">
         <div className="section-head">
           <h2>Savdo {period} kunda{rep.data ? `: ${somShort(rep.data.totals.revenue)}` : ''}</h2>
           <div className="tabs" role="tablist" style={{ margin: 0 }}>
@@ -113,8 +113,9 @@ export function Dashboard() {
         )}
       </section>
 
+      <div className="third stack">
       {/* To'lov turlari */}
-      <section className="card third">
+      <section className="card">
         <h2 className="h2">Pul qayerdan keldi</h2>
         {!d ? <div className="skeleton" /> : d.revenue === 0 ? <p className="muted">Bugun hali sotuv yo'q.</p> : (
           <>
@@ -136,7 +137,7 @@ export function Dashboard() {
       </section>
 
       {/* Diqqat talab qiladi */}
-      <section className="card third">
+      <section className="card">
         <h2 className="h2">Diqqat talab qiladi</h2>
         <div className="attn">
           {can('product.read') && (
@@ -169,6 +170,8 @@ export function Dashboard() {
           )}
         </div>
       </section>
+
+      </div>
 
       {/* Eng ko'p sotilgan */}
       <section className="card third">

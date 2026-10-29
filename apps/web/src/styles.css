@@ -413,3 +413,5 @@ table.card { padding: 0; border-collapse: separate; border-spacing: 0; overflow:
 .stats b { font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: -0.02em; }
 .plan { align-content: start; }
 .plan .num { font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: -0.02em; }
+.stack { display: grid; gap: 16px; align-content: start; }
+@media (min-width: 1100px) { .dash > .fill { align-self: stretch; display: flex; flex-direction: column; } .dash > .fill .stats { margin-top: auto; } }
