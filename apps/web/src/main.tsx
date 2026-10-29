@@ -5,7 +5,13 @@ import { App } from './app/App';
 import './styles.css';
 
 const qc = new QueryClient({
-  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
+  // React Query internet yo'qligida so'rovlarni standart holatda "pauza" qiladi — bizda oflayn rejim
+  // o'zimizniki (IndexedDB navbati va kesh), shuning uchun so'rov har doim ishga tushadi va xato
+  // bo'lsa ilova o'zi navbatga yozadi (e2e testi topgan: sotuv "Saqlanmoqda…" da qolib ketardi).
+  defaultOptions: {
+    queries: { retry: 1, refetchOnWindowFocus: true, networkMode: 'always' },
+    mutations: { networkMode: 'always' },
+  },
 });
 
 createRoot(document.getElementById('root')!).render(
