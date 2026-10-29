@@ -102,7 +102,7 @@ function Today() {
         <Kpi icon={Wallet} tone="info" label="Shu oy hisoblandi" value={pay.data ? somShort(fund) : '—'} hint="oylik + bonus" />
       </div>
       {msg && <p role="status" className="banner">{msg}</p>}
-      <div className="split">
+      <div className="stack">
         <section className="card">
           <div className="card-title"><h2>Bugungi davomat</h2><small className="only-desktop-inline">07:00 – 21:00</small></div>
           {q.data?.length === 0 && <Empty icon={Users} title="Hali xodim yo'q">"Xodim qo'shish" tugmasi bilan qo'shing.</Empty>}
@@ -150,7 +150,7 @@ function Today() {
             </div>
           )}
         </section>
-        <div className="stack">
+        <div className="duo">
           <section className="card">
             <div className="card-title"><h2>Davomat, 14 kun</h2></div>
             <div className="ring-row">

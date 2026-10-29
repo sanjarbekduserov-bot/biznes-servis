@@ -32,5 +32,6 @@ export function GirihPattern() {
   );
 }
 
+// Bosh harflar: tirnoq va belgilar o'tkazib yuboriladi ('Kafe "Lazzat"' → "KL")
 export const initials = (name: string) =>
-  name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
+  name.split(/\s+/).map((w) => w.match(/\p{L}|\p{N}/u)?.[0] ?? '').filter(Boolean).slice(0, 2).join('').toUpperCase() || '?';
