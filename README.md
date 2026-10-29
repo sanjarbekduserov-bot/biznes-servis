@@ -132,7 +132,14 @@ DATABASE_URL=postgres://app_user:user_parol@localhost:5432/biznes pnpm --filter 
 | Katta jadvallarni oylar bo'yicha bo'lish (partitsiya) | Oddiy jadvallar + indekslar | 3 000 mijoz bosqichidan oldin (TZ 9.3) |
 | Terraform, Cloud Run deploy | Dockerfile + docker-compose | Ishga tushirish bosqichida |
 
-## Keyingi bosqich (4)
+## 4-bosqich (qo'shildi)
 
-Super-admin veb-ilovasi (hozir API orqali), eski Apps Script fayllaridan import, filiallar,
-TanStack Router + Tailwind'ga o'tish, katta jadvallarni partitsiyalash, ishga tushirish (domen, server, monitoring).
+| Qism | Nima | Tekshirilgan |
+| --- | --- | --- |
+| Import (`009_import.sql`) | Excel/Sheets'dan tovarlar, qoldiqlar, shtrix-kodlar va mijozlarning boshlang'ich qarzlari; avval tekshirish, xato qatorlar ro'yxati; o'zbek va rus sarlavhalari avtomatik taniladi | `db/tests/10_import.sql`, `stage4.test.ts`, `parse.test.ts`, e2e |
+| Super-admin paneli | `/#/admin` — barcha do'konlar, yangi do'kon (pilot 3 oy), modullar, tarif, muddat, bloklash | e2e: admin do'kon ochadi → egasi kiradi → import → Kassa |
+
+## Keyingi bosqich (5)
+
+Ishga tushirish: server va domen, Payme/Click va Google kalitlari bilan test, monitoring (Sentry), zaxira nusxa.
+Keyin: filiallar, TanStack Router + Tailwind'ga o'tish, katta jadvallarni partitsiyalash.
