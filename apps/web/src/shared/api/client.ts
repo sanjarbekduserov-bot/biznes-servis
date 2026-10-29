@@ -1,7 +1,7 @@
 import type { AuthResult } from '@biznes/schemas';
 import { useAuth } from '../auth';
 
-const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080';
+export const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8080';
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: unknown) {

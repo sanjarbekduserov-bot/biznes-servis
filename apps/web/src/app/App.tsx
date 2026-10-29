@@ -15,6 +15,7 @@ import { Staff } from '../modules/staff/Staff';
 import { Crm } from '../modules/crm/Crm';
 import { Billing } from '../modules/billing/Billing';
 import { daysLeft, useTenant } from '../shared/tenant';
+import { AdminApp } from '../modules/admin/Admin';
 
 // Oddiy hash-marshrutlash (TZ 4.1 dagi TanStack Router'ga keyinroq o'tiladi).
 // module — do'konda yoqilgan bo'lsa ko'rinadi (tenants.modules).
@@ -60,6 +61,8 @@ export function App() {
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', on); };
   }, []);
 
+  // Super-admin paneli: /#/admin (alohida kalit bilan, do'kon kirishisiz)
+  if (hash.startsWith('#/admin')) return <AdminApp />;
   if (booting) return <div className="content"><div className="skeleton" /></div>;
   if (!token || !user) return <Login />;
 
