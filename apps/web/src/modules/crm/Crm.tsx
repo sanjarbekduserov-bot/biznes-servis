@@ -336,7 +336,7 @@ function Contacts({ open }: { open: (id: string) => void }) {
             <tbody>
               {items.map((c) => (
                 <tr key={c.id} className="click" onClick={() => open(c.id)}>
-                  <td><div className="who2"><Avatar name={c.name} size={36} /><span><b>{c.name}</b><small>{c.company || '—'}</small></span></div></td>
+                  <td><div className="who2"><Avatar name={c.name} size={36} /><span><b>{c.name}</b>{c.company && <small>{c.company}</small>}</span></div></td>
                   <td className="num">{c.phone ?? '—'}</td>
                   <td>{c.source ? <span className="pill plain">{c.source}</span> : <span className="muted">—</span>}</td>
                   <td>{c.open_orders > 0 ? <span className="pill t-info">{c.open_orders} ta</span> : <span className="muted">—</span>}</td>
