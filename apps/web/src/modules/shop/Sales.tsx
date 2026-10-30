@@ -5,7 +5,8 @@ import type { PaymentType } from '@biznes/schemas';
 import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
 import { qty, som } from '../../shared/format';
-import { Empty, PageBar } from '../../shared/ui/kit';
+import { Empty, PageBar, Tabs } from '../../shared/ui/kit';
+import { ShiftHistory } from './Shift';
 import { isWeighed, weighedLabel } from './weight';
 
 export const PAY_LABEL: Record<PaymentType, string> = { naqd: 'Naqd', karta: 'Karta', click_payme: 'Click', nasiya: 'Nasiya' };
@@ -76,6 +77,18 @@ export function ReceiptSheet({ r, onClose }: { r: ReceiptData; onClose: () => vo
 
 // Sotuvlar ro'yxati (TZ 6.3): kun bo'yicha, kursor bilan; bosilsa — chek, qaytarish, bekor qilish.
 export function Sales() {
+  const can = useAuth((s) => s.can);
+  const [tab, setTab] = useState<'sales' | 'shifts'>(location.hash.includes('tab=shifts') ? 'shifts' : 'sales');
+  if (!can('report.read')) return <SalesList />;
+  return (
+    <>
+      <Tabs value={tab} onChange={setTab} items={[{ id: 'sales', label: 'Sotuvlar' }, { id: 'shifts', label: 'Smenalar' }]} />
+      <div style={{ marginTop: 12 }}>{tab === 'sales' ? <SalesList /> : <ShiftHistory />}</div>
+    </>
+  );
+}
+
+function SalesList() {
   const [day, setDay] = useState(todayIso());
   const [open, setOpen] = useState<string | null>(null);
   const q = useInfiniteQuery({

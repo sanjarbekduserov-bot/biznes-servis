@@ -849,3 +849,14 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .weigh-in small { color: var(--muted); font-size: 12px; }
 .sum-btn { border: 0; background: none; font: inherit; font-weight: 600; color: var(--lazurit); text-decoration: underline dotted;
   text-underline-offset: 3px; cursor: pointer; padding: 6px 0; justify-self: end; }
+
+/* Kassa smenasi */
+.shiftbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 12px;
+  border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+.shiftbar > span { flex: 1; min-width: 180px; }
+.shiftbar .btn { min-height: 38px; padding: 4px 12px; font-size: 14px; }
+.z-lines { font-size: 15px; color: var(--ink); }
+.z-diff { font-weight: 650; margin: 8px 0; }
+.z-diff.bad { color: var(--anor); }
+.z-diff.warn { color: var(--zafaron); }
+.z-diff.ok { color: var(--feruza); }

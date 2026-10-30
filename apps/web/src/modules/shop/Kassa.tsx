@@ -14,6 +14,7 @@ import { useAuth } from '../../shared/auth';
 import { useTenant } from '../../shared/tenant';
 import { ReceiptSheet, type ReceiptData } from './Sales';
 import { WeightSheet } from './WeightSheet';
+import { ShiftBar } from './Shift';
 import { SUB, fromSub, isWeighed, parseNum, toSub } from './weight';
 
 interface Line { product: Product; qty: number }
@@ -189,6 +190,7 @@ export function Kassa() {
       setCartOpen(false);
       void qc.invalidateQueries({ queryKey: ['products'] });
       void qc.invalidateQueries({ queryKey: ['dashboard'] });
+      void qc.invalidateQueries({ queryKey: ['shift'] });
     },
     onError: (e) => {
       flash(e instanceof ApiError ? e.message : 'Xato');
@@ -205,6 +207,7 @@ export function Kassa() {
   return (
     <div className="kassa">
       <section>
+        <ShiftBar />
         {pending > 0 && <div className="banner" role="status"><CloudOff size={18} aria-hidden />Yuborilishi kutilayotgan sotuvlar: {pending}</div>}
         {needBranch && <div className="banner" role="status">Filial tanlanmagan: sotuvlar «{currentName}» filialiga yoziladi. Yuqorida filialni tanlang.</div>}
         {multi && !needBranch && <p className="muted" style={{ margin: '0 0 10px' }}>Filial: <strong>{currentName}</strong></p>}

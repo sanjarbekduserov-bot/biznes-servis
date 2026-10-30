@@ -144,6 +144,20 @@ export const SupplierPaymentCreate = z.object({
   note: z.string().max(300).default(''),
 });
 
+// ---- kassa smenasi va xarajatlar (013)
+export const ShiftOpen = z.object({ opening_cash: Money, note: z.string().max(300).optional() });
+export const ShiftClose = z.object({ closing_cash: Money, note: z.string().max(300).optional() });
+export const ExpenseCategory = z.enum(['ijara', 'kommunal', 'maosh', 'transport', 'soliq', 'xojalik', 'boshqa']);
+export type ExpenseCategory = z.infer<typeof ExpenseCategory>;
+export const ExpenseCreate = z.object({
+  category: ExpenseCategory,
+  amount: Money.refine((v) => v > 0, "Summa 0 dan katta bo'lsin"),
+  method: z.enum(['naqd', 'karta', 'click_payme']).default('naqd'),
+  note: z.string().max(300).default(''),
+  day: IsoDate.optional(),
+});
+export type ExpenseCreate = z.input<typeof ExpenseCreate>;
+
 // ---- foydalanuvchilar
 export const UserCreate = z.object({
   name: z.string().trim().min(1).max(120),

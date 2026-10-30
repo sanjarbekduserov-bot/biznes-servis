@@ -45,9 +45,15 @@ export async function dashboardRoutes(app: FastifyInstance) {
   r.get('/reports', {
     preHandler: app.needs('report.read'),
     schema: { querystring: Period },
-  }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query(
-    'SELECT report_period($1::date, $2::date, CASE WHEN branch_scoped() THEN current_branch() END) AS r',
-    [req.query.from, req.query.to])).rows[0].r));
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => {
+    // Xarajatlar (013) va sof foyda = yalpi foyda − xarajatlar
+    const r = (await tx.query(
+      `SELECT report_period($1::date, $2::date, CASE WHEN branch_scoped() THEN current_branch() END)
+         || jsonb_build_object('expenses', expenses_period($1::date, $2::date, CASE WHEN branch_scoped() THEN current_branch() END)) AS r`,
+      [req.query.from, req.query.to])).rows[0].r;
+    r.totals.net_profit = r.totals.profit - r.expenses.total;
+    return r;
+  }));
 
   // Excel uchun CSV (UTF-8 BOM, ";" ajratgich — Excel o'zbek/rus sozlamalarida to'g'ri ochadi).
   r.get('/reports/export', {

@@ -62,6 +62,8 @@ Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlayd
 - [ ] Savatchada kg tovar: grammni o'zingiz yozing (`350`) yoki +/− (100 g dan); ko'k summani bosib summa bo'yicha kiritish. Donali tovarga kasr yozib bo'lmaydi
 - [ ] Chek: sotgandan keyin pastdagi xabarda "Chek" — chek ochildi, "Chop etish" printerga chiqaradi
 - [ ] Sotuvlar (kassadagi 🧾 tugma yoki menyuda "Sotuvlar"): sotuvni bosing → "Qaytarish" (bir nechta tovar) yoki "Bekor qilish"
+- [ ] Smena: kassada "Smenani ochish" (kassadagi pul), bir nechta sotuv, "Xarajat" (naqd), "Smenani yopish" — sanalgan pulni yozing, kamomad yoki ortiqcha ko'rinadi; Sotuvlar → Smenalar da tarix
+- [ ] Xarajatlar bo'limi: ijara/kommunal qo'shing — Hisobotlarda "Xarajatlar" va "Sof foyda"
 - [ ] Internetsiz ochish: bir marta kiring, keyin internetni o'chirib ilovani qayta oching — kassa ochiladi, sotuvlar navbatga tushadi
 
 **Tovarlar va kirim**

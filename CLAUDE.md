@@ -27,6 +27,9 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
 5. Dizayn "Lojuvard" — to'liq qayta ishlangan (`apps/web/src/styles.css` tokenlari, `shared/ui/kit.tsx`:
    Avatar, Kpi, Ring, Empty, PageBar, Tabs). Yuqori panel: Ctrl+K qidiruv va bildirishnomalar (`app/Topbar.tsx`).
    Barcha ekranlar: KPI kartalar, jadvallar, avatarlar. API: `/v1/crm/stats`, `/v1/attendance/range`.
+6. Kassa tuzatishlari (012): chegirma, qisman qaytarish, chek, "Sotuvlar" bo'limi, internetsiz kirish, tarozi tovari (gramm/summa).
+7. ERPNext tahlili (`docs/ERPNEXT_TAHLIL.md` — yo'l xaritasi). 1-navbat bajarildi (013): kassa smenasi (Z-hisobot), xarajatlar, sof foyda.
+   Keyingisi: o'rtacha tannarx, birlik konvertatsiyasi (quti→dona), partiya va yaroqlilik muddati.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

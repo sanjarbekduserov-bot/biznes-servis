@@ -92,6 +92,10 @@ export const MESSAGES: Record<string, string> = {
   discount_too_big: "Chegirma ruxsat etilgan foizdan katta. Do'kon egasidan so'rang",
   return_too_much: "Sotilgandan ko'p qaytarib bo'lmaydi",
   return_all: "Hamma tovar qaytarilsa — sotuvni bekor qiling",
+  shift_not_found: 'Smena topilmadi',
+  shift_already_open: 'Sizda ochiq smena bor',
+  shift_closed: 'Smena allaqachon yopilgan',
+  expense_not_found: 'Xarajat topilmadi',
   try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };
@@ -137,6 +141,10 @@ const STATUS: Record<string, number> = {
   discount_too_big: 403,
   return_too_much: 409,
   return_all: 409,
+  shift_not_found: 404,
+  shift_already_open: 409,
+  shift_closed: 409,
+  expense_not_found: 404,
   not_found: 404,
   forbidden: 403,
 };
