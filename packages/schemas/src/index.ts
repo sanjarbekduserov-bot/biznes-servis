@@ -14,13 +14,13 @@ export const Flag = z.enum(['0', '1', 'true', 'false']).optional().transform((v)
 export const PaymentType = z.enum(['naqd', 'karta', 'click_payme', 'nasiya']);
 export type PaymentType = z.infer<typeof PaymentType>;
 export const Unit = z.enum(['dona', 'kg', 'litr', 'metr', 'quti']);
-export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master']);
+export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent']);
 export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
-  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta',
+  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti',
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -29,12 +29,13 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   crm: { name: 'CRM', about: 'buyurtmalar doskasi, mijozlar' },
   restaurant: { name: 'Restoran', about: 'zal va stollar, oshxona, retsept, xizmat haqi' },
   services: { name: "Xizmat ko'rsatish", about: 'navbat/bron, ish buyurtmasi, ustalar va ularning ulushi' },
+  wholesale: { name: 'Ulgurji savdo', about: 'narx turlari, qarz limiti, buyurtma → yetkazish, savdo agentlari' },
 };
 // Soha shabloni: yangi do'kon yaratilganda soha tanlanadi — modullar avtomatik
 export const INDUSTRIES = {
   shop: { name: "Do'kon, minimarket", modules: ['shop', 'staff', 'crm'] },
   restaurant: { name: 'Restoran, kafe', modules: ['shop', 'restaurant', 'staff'] },
-  wholesale: { name: 'Ulgurji savdo', modules: ['shop', 'crm', 'staff'] },
+  wholesale: { name: 'Ulgurji savdo, distribyutor', modules: ['shop', 'wholesale', 'crm', 'staff'] },
   services: { name: "Xizmat ko'rsatish: salon, ustaxona", modules: ['shop', 'services', 'crm', 'staff'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
@@ -106,6 +107,7 @@ export const SaleCreate = z.object({
   offline_created_at: z.string().datetime({ offset: true }).optional(),
   discount: Money.optional(),                              // chegirma, so'mda
   service: Money.optional(),                               // xizmat haqi (restoran), so'mda
+  price_list_id: Uuid.optional(),                          // narx turi (ulgurji); berilmasa — mijozniki
 }).refine((s) => s.payment_type !== 'nasiya' || !!s.customer, {
   message: 'Nasiya uchun mijoz kerak', path: ['customer'],
 });
@@ -379,3 +381,17 @@ export const SvcOrderSave = z.object({
 });
 export const SvcOrderStatus = z.object({ status: z.enum(['in_progress', 'ready', 'cancelled', 'no_show']) });
 export const SvcOrderPay = z.object({ payment_type: PaymentType, discount: Money.optional(), due_date: IsoDate.optional() });
+
+// ---- ulgurji savdo (017)
+export const PriceListSave = z.object({ name: z.string().trim().min(1).max(60).optional(), archived: z.boolean().optional() });
+export const PricesSet = z.object({ items: z.array(z.object({ product_id: Uuid, price: Money.nullable() })).min(1).max(500) });
+export const CustomerTerms = z.object({ price_list_id: Uuid.nullable().optional(), credit_limit: Money.nullable().optional() });
+export const WsOrderSave = z.object({
+  customer: CustomerRef.optional(),
+  deliver_on: IsoDate.nullable().optional(),
+  address: z.string().max(300).optional(),
+  note: z.string().max(500).optional(),
+  items: z.array(z.object({ product_id: Uuid, qty: Qty })).max(200).optional(),
+});
+export const WsOrderStatus = z.object({ status: z.enum(['packing', 'cancelled']) });
+export const WsOrderDeliver = z.object({ payment_type: PaymentType, discount: Money.optional(), due_date: IsoDate.optional() });

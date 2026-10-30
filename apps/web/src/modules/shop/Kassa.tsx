@@ -93,13 +93,23 @@ export function Kassa() {
   const [weigh, setWeigh] = useState<Product | null>(null);   // tarozi tovari oynasi
   const user = useAuth((s) => s.user);
   const tenant = useTenant();
+  // Narx turi (ulgurji moduli): tanlansa narxlar shu ro'yxatdan, server ham shu narx bilan yozadi
+  const wholesale = tenant.data?.modules.includes('wholesale') ?? false;
+  const [priceList, setPriceList] = useState('');
+  const lists = useQuery({ queryKey: ['ws-lists'], enabled: wholesale, queryFn: () => api<{ id: string; name: string }[]>('/v1/ws/price-lists') });
+  const listPrices = useQuery({
+    queryKey: ['ws-prices', priceList], enabled: Boolean(priceList),
+    queryFn: async () => new Map((await api<{ product_id: string; price: number | null }[]>(`/v1/ws/price-lists/${priceList}/prices`))
+      .filter((x) => x.price !== null).map((x) => [x.product_id, x.price!])),
+  });
+  const price = (p: Product) => (priceList ? listPrices.data?.get(p.id) : undefined) ?? p.sell_price;
   const maxPct = user?.role === 'owner' || user?.role === 'manager' ? 100 : tenant.data?.settings.max_discount_pct ?? 10;
   const { pending, review } = useOffline();
   const needBranch = useNeedBranch();
   const { currentName, multi } = useBranches();
   // Savatcha o'zgarsa — yangi kalit (bu yangi sotuv); o'zgarmasa, qayta bosish o'sha kalitni yuboradi.
   const [saleKey, setSaleKey] = useState(() => crypto.randomUUID());
-  useEffect(() => { setSaleKey(crypto.randomUUID()); }, [cart, pay, customer, discount]);
+  useEffect(() => { setSaleKey(crypto.randomUUID()); }, [cart, pay, customer, discount, priceList]);
 
   const products = useQuery({ queryKey: ['products', search], queryFn: () => loadProducts(search), staleTime: 30_000 });
   const flash = (m: string, ms = 3000) => { setToast(m); setTimeout(() => setToast(''), ms); };
@@ -153,7 +163,7 @@ export function Kassa() {
   }
   useBarcodeScanner((code) => void byCode(code), !camera && !weigh);
 
-  const gross = useMemo(() => cart.reduce((s, l) => s + Math.round(l.qty * l.product.sell_price), 0), [cart]);
+  const gross = useMemo(() => cart.reduce((s, l) => s + Math.round(l.qty * price(l.product)), 0), [cart, priceList, listPrices.data]);
   const disc = Math.max(0, Math.round(toNum(discount) || 0));
   const discMax = Math.floor((gross * maxPct) / 100);
   const discErr = disc > discMax ? `Chegirma ko'pi bilan ${som(discMax)}${maxPct < 100 ? ` (${maxPct}%)` : ''}` : '';
@@ -170,6 +180,7 @@ export function Kassa() {
         // Mijoz qurilmasidagi vaqt: oflayn navbatdan kech yuborilsa ham sotuv vaqti to'g'ri qoladi
         offline_created_at: new Date().toISOString(),
         ...(disc > 0 ? { discount: disc } : {}),
+        ...(priceList ? { price_list_id: priceList } : {}),
         ...(pay === 'nasiya' ? { customer: {
           name: customer.name.trim(),
           ...(/^\+998\d{9}$/.test(customer.phone) ? { phone: customer.phone } : {}),
@@ -188,8 +199,8 @@ export function Kassa() {
       setReceipt({
         id: r.online ? r.res.id : undefined, tenant_name: tenant.data?.name ?? '', created_at: r.online ? r.res.created_at : new Date().toISOString(),
         cashier_name: user?.name, customer_name: pay === 'nasiya' ? customer.name.trim() : null, payment_type: pay,
-        items: cart.map((l) => ({ name: l.product.name, unit: l.product.unit, qty: l.qty, price: l.product.sell_price,
-          amount: Math.round(l.qty * l.product.sell_price) })),
+        items: cart.map((l) => ({ name: l.product.name, unit: l.product.unit, qty: l.qty, price: price(l.product),
+          amount: Math.round(l.qty * price(l.product)) })),
         discount: Math.min(disc, gross), total: r.online ? r.res.total : total, due_date: r.online ? r.res.due_date : null, offline: !r.online,
       });
       flash(r.online ? `Sotildi: ${som(r.res.total)}` : `Internet yo'q: sotuv saqlandi (${som(total)}), keyin yuboriladi`, 6000);
@@ -238,6 +249,13 @@ export function Kassa() {
           <button className="btn" onClick={() => setCamera(true)} aria-label="Skaner"><ScanBarcode size={20} aria-hidden /><span className="only-desktop-inline">Skaner</span></button>
           <a className="btn" href="#/sotuvlar" aria-label="Sotuvlar"><ReceiptText size={20} aria-hidden /><span className="only-desktop-inline">Sotuvlar</span></a>
         </div>
+        {wholesale && (lists.data?.length ?? 0) > 0 && (
+          <div className="cats" role="group" aria-label="Narx turi">
+            <span className="muted" style={{ alignSelf: 'center', fontSize: 13 }}>Narx:</span>
+            <button className="btn chip" aria-pressed={!priceList} onClick={() => setPriceList('')}>Chakana</button>
+            {lists.data!.map((l) => <button key={l.id} className="btn chip" aria-pressed={priceList === l.id} onClick={() => setPriceList(l.id)}>{l.name}</button>)}
+          </div>
+        )}
         {cats.length > 1 && (
           <div className="cats" role="group" aria-label="Kategoriya">
             <button className="btn chip" aria-pressed={!cat} onClick={() => setCat('')}>Hammasi</button>
@@ -253,7 +271,7 @@ export function Kassa() {
             <button key={p.id} className={`btn prod${p.stock <= p.min_stock ? ' low' : ''}${inCart.has(p.id) ? ' in-cart' : ''}`}
               onClick={() => pick(p)} disabled={!untracked(p) && p.stock <= 0}>
               <span>{p.name}</span>
-              <span className="num">{som(p.sell_price)}</span>
+              <span className="num">{som(price(p))}</span>
               <span className="stock muted num">{untracked(p) ? (p.has_recipe ? 'Retsept bo\'yicha' : ' ') : `Qoldiq: ${qty(p.stock)} ${p.unit}`}</span>
               {inCart.has(p.id) && <span className="count num" aria-hidden>{qty(inCart.get(p.id)!)}</span>}
             </button>
@@ -281,7 +299,7 @@ export function Kassa() {
         )}
         {cart.map((l) => (
           <div key={l.product.id} className="cart-line">
-            <span>{l.product.name}<br /><small className="muted num">{som(l.product.sell_price)} / {l.product.unit}</small>
+            <span>{l.product.name}<br /><small className="muted num">{som(price(l.product))} / {l.product.unit}</small>
               {/* Qadoqli tovar: bir bosishda butun quti */}
               {Boolean(l.product.pack_size) && (
                 <button className="pack-add" onClick={() => add(l.product, l.product.pack_size!)}>
@@ -290,8 +308,8 @@ export function Kassa() {
             {/* Tarozi tovari: summani bosish — gramm/summa oynasi (summadan miqdor) */}
             {isWeighed(l.product.unit)
               ? <button className="sum-btn num" aria-label={`${l.product.name}: summani kiritish`} onClick={() => setWeigh(l.product)}>
-                  {som(Math.round(l.qty * l.product.sell_price))}</button>
-              : <span className="num">{som(Math.round(l.qty * l.product.sell_price))}</span>}
+                  {som(Math.round(l.qty * price(l.product)))}</button>
+              : <span className="num">{som(Math.round(l.qty * price(l.product)))}</span>}
             <span className="qty">
               {/* Tarozi tovari: +/− 100 g (litr, metr — 0,5) yoki gramm (ml, sm) ni yozib kiritish */}
               <button aria-label="Kamaytirish" onClick={() => add(l.product, -(SUB[l.product.unit]?.step ?? 1))}>−</button>
@@ -333,7 +351,7 @@ export function Kassa() {
       {camera && <CameraScanner onCode={(c) => void byCode(c)} onClose={() => setCamera(false)} />}
       {receipt && showReceipt && <ReceiptSheet r={receipt} onClose={() => setShowReceipt(false)} />}
       {weigh && (
-        <WeightSheet product={weigh} current={cart.find((l) => l.product.id === weigh.id)?.qty ?? 0}
+        <WeightSheet product={{ ...weigh, sell_price: price(weigh) }} current={cart.find((l) => l.product.id === weigh.id)?.qty ?? 0}
           onDone={(n) => { putLine(weigh, n); setWeigh(null); }}
           onRemove={cart.some((l) => l.product.id === weigh.id)
             ? () => { setCart((c) => c.filter((l) => l.product.id !== weigh.id)); setWeigh(null); } : undefined}

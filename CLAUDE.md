@@ -35,6 +35,8 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    Demo kafe: kod `kafe` (`db/demo/seed_cafe.sql`).
 10. Xizmat ko'rsatish moduli (016): navbat/bron (usta bandligi), ish buyurtmasi (qabul → tayyor → topshirildi, ehtiyot qism),
    ustalar va ulushi, daromad hisoboti, rol master. Vaqt do'kon mintaqasida. Demo salon: kod `salon` (`db/demo/seed_salon.sql`).
+11. Ulgurji savdo moduli (017): narx turlari (create_sale narxni mijoz yoki so'rovdagi narx turidan oladi), qarz limiti,
+   buyurtma → yig'ish → yetkazish (sotuv), yuk xati, rol agent; kassada narx turi tanlash. Demo: kod `ulgurji`.
    Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)

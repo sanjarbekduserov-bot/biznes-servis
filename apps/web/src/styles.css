@@ -914,3 +914,17 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 @media (max-width: 520px) { .svc-two { grid-template-columns: 1fr; } }
 .svc-slip { display: none; }
 @media print { .svc-slip { display: grid !important; } }
+
+/* Ulgurji savdo (017) */
+.ws-cust { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 12px 14px; }
+.ws-cust > .num { display: grid; justify-items: end; font-weight: 600; }
+.ws-cust > .num small { font-weight: 400; font-size: 12px; }
+.ws-cust select, .ws-cust input { min-height: 38px; }
+@media (min-width: 900px) { .ws-cust { grid-template-columns: 1fr 140px 180px 150px auto; } }
+.ws-prices { display: grid; margin-top: 8px; max-height: 60dvh; overflow: auto; }
+.ws-row { display: grid; grid-template-columns: 1fr 100px 100px 130px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.ws-row .r { text-align: right; }
+.ws-row .input { min-height: 36px; padding: 4px 8px; text-align: right; }
+.ws-row .input.bad { border-color: var(--anor); color: var(--anor); }
+.ws-head { font-size: 12.5px; color: var(--muted); font-weight: 550; position: sticky; top: 0; background: var(--surface); }
+@media (max-width: 600px) { .ws-row { grid-template-columns: 1fr 110px; } .ws-row > :nth-child(2), .ws-row > :nth-child(3) { display: none; } }

@@ -19,6 +19,8 @@ export const PERMISSIONS = [
   'restaurant.order', 'restaurant.kitchen', 'restaurant.manage',
   // xizmat ko'rsatish (016): navbat va ish buyurtmalari; ustalar va ulush (boshqaruv)
   'service.order', 'service.manage',
+  // ulgurji savdo (017): buyurtma (agent), narx turlari va qarz limiti (boshqaruv)
+  'wholesale.order', 'wholesale.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -26,12 +28,13 @@ const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   owner: PERMISSIONS,
   // Boshqaruvchi: egasidek, lekin obuna va do'kon sozlamalarisiz (TZ 2.2)
   manager: PERMISSIONS.filter((p) => p !== 'tenant.manage' && p !== 'billing.manage'),
-  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order'],
+  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order', 'wholesale.order'],
   crm_manager: ['product.read', 'debt.read', 'crm.read', 'crm.write', 'attendance.self'],
   staff: ['attendance.self'],
   waiter: ['product.read', 'sale.create', 'restaurant.order', 'attendance.self', 'debt.read', 'payment.create'],
   cook: ['product.read', 'restaurant.kitchen', 'attendance.self'],
   master: ['product.read', 'service.order', 'sale.create', 'attendance.self'],
+  agent: ['product.read', 'wholesale.order', 'debt.read', 'payment.create', 'attendance.self'],
 };
 
 export function permissionsFor(role: Role, extra: readonly string[] = []): Permission[] {

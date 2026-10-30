@@ -53,6 +53,8 @@ Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlayd
 **Demo kafe (restoran moduli):** kod `kafe` — egasi +998900000011 / 1111, ofitsiant +998900000012 / 2222, oshpaz +998900000013 / 3333.
 Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqlaydi.
 
+**Demo ulgurji ombor (ulgurji savdo moduli):** kod `ulgurji` — egasi +998900000031 / 1111, agent +998900000032 / 2222, omborchi +998900000033 / 3333.
+
 **Demo salon (xizmat ko'rsatish moduli):** kod `salon` — egasi +998900000021 / 1111, ustalar +998900000022 / 2222 va +998900000023 / 3333.
 
 ## 4. Nimalarni sinab ko'rish kerak (ro'yxat)
@@ -112,6 +114,13 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Ish buyurtmalari: "Qabul qilish" (nima, muammo) → "Boshlash" → qism/xizmat qo'shish → "Tayyor" → "Topshirish"; "Varaqa" — qabul varaqasini chop etish
 - [ ] Ustalar: ulush % ni o'zgartiring; "Shu oy daromadi" — har usta qancha topgani
 - [ ] Tovarlar → xizmat → "Bu xizmat", davomiyligi (daqiqa)
+
+**Ulgurji savdo (kod `ulgurji`)**
+- [ ] Ulgurji → Narx turlari: "Ulgurji", "Yirik ulgurji"; narxlarni o'zgartiring yoki "To'ldirish" (chakanadan N% arzon)
+- [ ] Mijozlar: narx turi va qarz limitini o'zgartiring; limitdan oshganlari qizil
+- [ ] Buyurtmalar: "Buyurtma" — mijoz, sana, manzil, tovarlar (narx mijozning narx turidan) → "Yig'ishga" → "Yetkazildi" (naqd yoki nasiya); "Yuk xati" chop etish
+- [ ] Limitdan oshsa nasiyaga berilmaydi; Kassada "Narx: Ulgurji" tanlab sotish
+- [ ] Agent bilan kiring: faqat o'z buyurtmalari, yetkaza olmaydi (omborchi yetkazadi)
 
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
