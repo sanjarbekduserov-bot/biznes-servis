@@ -13,10 +13,12 @@ import { useNeedBranch } from '../settings/Branches';
 import { useAuth } from '../../shared/auth';
 import { useTenant } from '../../shared/tenant';
 import { ReceiptSheet, type ReceiptData } from './Sales';
+import { WeightSheet } from './WeightSheet';
+import { SUB, fromSub, isWeighed, parseNum, toSub } from './weight';
 
 interface Line { product: Product; qty: number }
 const WHOLE = new Set(['dona', 'quti']);   // donali tovar — faqat butun son
-const toNum = (v: string) => Number(v.replace(/s/g, '').replace(',', '.'));
+const toNum = (v: string) => Number(v.replace(/\s/g, '').replace(',', '.'));
 const PAYS: { id: PaymentType; label: string }[] = [
   { id: 'naqd', label: 'Naqd' }, { id: 'karta', label: 'Karta' },
   { id: 'click_payme', label: 'Click' }, { id: 'nasiya', label: 'Nasiya' },
@@ -56,6 +58,21 @@ function QtyInput({ line, onCommit }: { line: Line; onCommit: (v: string) => voi
   );
 }
 
+// Tarozi tovari miqdori savatchada: gramm (ml, sm) yoziladi — "350" → 350 g. Qoralama Enter yoki chiqishda qo'llanadi.
+function WeighInput({ line, onCommit }: { line: Line; onCommit: (qty: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const u = line.product.unit;
+  const commit = () => { if (draft !== null) onCommit(fromSub(u, parseNum(draft) || 0)); setDraft(null); };
+  return (
+    <label className="weigh-in">
+      <input className="num" inputMode="numeric" aria-label={`${line.product.name} miqdori, ${SUB[u]!.label}`}
+        value={draft ?? String(toSub(u, line.qty))} onChange={(e) => setDraft(e.target.value)} onFocus={(e) => e.target.select()}
+        onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
+      <small aria-hidden>{SUB[u]!.label === 'gramm' ? 'g' : SUB[u]!.label}</small>
+    </label>
+  );
+}
+
 // Kassa (TZ 1.0, 6.1 va 5.6): qidiruv, USB va kamera skaneri, savatcha, to'lov turi, "Sotish" pastda.
 export function Kassa() {
   const qc = useQueryClient();
@@ -70,6 +87,7 @@ export function Kassa() {
   const [discount, setDiscount] = useState('');
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);   // oxirgi sotuv cheki
   const [showReceipt, setShowReceipt] = useState(false);
+  const [weigh, setWeigh] = useState<Product | null>(null);   // tarozi tovari oynasi
   const user = useAuth((s) => s.user);
   const tenant = useTenant();
   const maxPct = user?.role === 'owner' || user?.role === 'manager' ? 100 : tenant.data?.settings.max_discount_pct ?? 10;
@@ -87,11 +105,20 @@ export function Kassa() {
     setCart((c) => {
       const i = c.findIndex((l) => l.product.id === p.id);
       const cur = i >= 0 ? c[i]!.qty : 0;
-      if (cur + n > p.stock) { flash(`«${p.name}» omborda faqat ${qty(p.stock)}`); return c; }
-      if (cur + n <= 0) return c.filter((l) => l.product.id !== p.id);
-      if (i < 0) return [...c, { product: p, qty: n }];
-      return c.map((l, j) => (j === i ? { ...l, qty: l.qty + n } : l));
+      const next = Math.round((cur + n) * 1000) / 1000;
+      if (next > p.stock) { flash(`«${p.name}» omborda faqat ${qty(p.stock)}`); return c; }
+      if (next <= 0) return c.filter((l) => l.product.id !== p.id);
+      if (i < 0) return [...c, { product: p, qty: next }];
+      return c.map((l, j) => (j === i ? { ...l, qty: next } : l));
     });
+  }
+
+  // Tovar tanlandi: tarozi tovari (kg, litr, metr) — gramm/summa oynasi; donali — darhol savatchaga
+  const pick = (p: Product) => (isWeighed(p.unit) ? setWeigh(p) : add(p));
+  // Tarozi oynasidan: aniq miqdor (savatchadagini almashtiradi)
+  function putLine(p: Product, n: number) {
+    setCart((c) => (c.some((l) => l.product.id === p.id)
+      ? c.map((l) => (l.product.id === p.id ? { ...l, qty: n } : l)) : [...c, { product: p, qty: n }]));
   }
 
   // Miqdorni qo'lda kiritish (kg uchun 0,5 kabi); donali tovarda butun son
@@ -106,17 +133,17 @@ export function Kassa() {
 
   async function byCode(code: string) {
     try {
-      add(await api<Product>(`/v1/products/by-barcode/${encodeURIComponent(code)}`));
+      pick(await api<Product>(`/v1/products/by-barcode/${encodeURIComponent(code)}`));
       setSearch('');
     } catch (e) {
       if (isTemporaryError(e)) {
         const p = (await all<Product>('products')).find((x) => x.barcodes.includes(code));
-        if (p) { add(p); return; }
+        if (p) { pick(p); return; }
       }
       flash(e instanceof ApiError && e.status === 404 ? `Bunday tovar yo'q: ${code}. Tovarlar bo'limida qo'shing.` : 'Skanerda xato');
     }
   }
-  useBarcodeScanner((code) => void byCode(code), !camera);
+  useBarcodeScanner((code) => void byCode(code), !camera && !weigh);
 
   const gross = useMemo(() => cart.reduce((s, l) => s + Math.round(l.qty * l.product.sell_price), 0), [cart]);
   const disc = Math.max(0, Math.round(toNum(discount) || 0));
@@ -214,7 +241,7 @@ export function Kassa() {
         <div className="grid">
           {shown.map((p) => (
             <button key={p.id} className={`btn prod${p.stock <= p.min_stock ? ' low' : ''}${inCart.has(p.id) ? ' in-cart' : ''}`}
-              onClick={() => add(p)} disabled={p.stock <= 0}>
+              onClick={() => pick(p)} disabled={p.stock <= 0}>
               <span>{p.name}</span>
               <span className="num">{som(p.sell_price)}</span>
               <span className="stock muted num">Qoldiq: {qty(p.stock)} {p.unit}</span>
@@ -245,11 +272,19 @@ export function Kassa() {
         {cart.map((l) => (
           <div key={l.product.id} className="cart-line">
             <span>{l.product.name}<br /><small className="muted num">{som(l.product.sell_price)} / {l.product.unit}</small></span>
-            <span className="num">{som(Math.round(l.qty * l.product.sell_price))}</span>
+            {/* Tarozi tovari: summani bosish — gramm/summa oynasi (summadan miqdor) */}
+            {isWeighed(l.product.unit)
+              ? <button className="sum-btn num" aria-label={`${l.product.name}: summani kiritish`} onClick={() => setWeigh(l.product)}>
+                  {som(Math.round(l.qty * l.product.sell_price))}</button>
+              : <span className="num">{som(Math.round(l.qty * l.product.sell_price))}</span>}
             <span className="qty">
-              <button aria-label="Kamaytirish" onClick={() => add(l.product, -1)}>−</button>
-              <QtyInput line={l} onCommit={(v) => setQty(l.product, v)} />
-              <button aria-label="Ko'paytirish" onClick={() => add(l.product, 1)}>+</button>
+              {/* Tarozi tovari: +/− 100 g (litr, metr — 0,5) yoki gramm (ml, sm) ni yozib kiritish */}
+              <button aria-label="Kamaytirish" onClick={() => add(l.product, -(SUB[l.product.unit]?.step ?? 1))}>−</button>
+              {isWeighed(l.product.unit)
+                ? <WeighInput line={l} onCommit={(n) => (n > 0 ? putLine(l.product, Math.min(n, l.product.stock))
+                    : setCart((c) => c.filter((x) => x.product.id !== l.product.id)))} />
+                : <QtyInput line={l} onCommit={(v) => setQty(l.product, v)} />}
+              <button aria-label="Ko'paytirish" onClick={() => add(l.product, SUB[l.product.unit]?.step ?? 1)}>+</button>
             </span>
           </div>
         ))}
@@ -282,6 +317,13 @@ export function Kassa() {
       </aside>
       {camera && <CameraScanner onCode={(c) => void byCode(c)} onClose={() => setCamera(false)} />}
       {receipt && showReceipt && <ReceiptSheet r={receipt} onClose={() => setShowReceipt(false)} />}
+      {weigh && (
+        <WeightSheet product={weigh} current={cart.find((l) => l.product.id === weigh.id)?.qty ?? 0}
+          onDone={(n) => { putLine(weigh, n); setWeigh(null); }}
+          onRemove={cart.some((l) => l.product.id === weigh.id)
+            ? () => { setCart((c) => c.filter((l) => l.product.id !== weigh.id)); setWeigh(null); } : undefined}
+          onClose={() => setWeigh(null)} />
+      )}
       {toast && (
         <div className="toast" role="status">{toast}
           {receipt && /^(Sotildi|Internet yo'q)/.test(toast) && (

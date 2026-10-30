@@ -6,6 +6,7 @@ import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
 import { qty, som } from '../../shared/format';
 import { Empty, PageBar } from '../../shared/ui/kit';
+import { isWeighed, weighedLabel } from './weight';
 
 export const PAY_LABEL: Record<PaymentType, string> = { naqd: 'Naqd', karta: 'Karta', click_payme: 'Click', nasiya: 'Nasiya' };
 const WHOLE = new Set(['dona', 'quti']);
@@ -35,7 +36,7 @@ export function Receipt({ r }: { r: ReceiptData }) {
         <tbody>
           {r.items.map((i, n) => (
             <tr key={n}>
-              <td>{i.name}<br /><small className="num">{qty(i.qty)} {i.unit} × {som(i.price)}
+              <td>{i.name}<br /><small className="num">{isWeighed(i.unit) ? weighedLabel(i.unit, i.qty) : `${qty(i.qty)} ${i.unit}`} × {som(i.price)}
                 {i.returned_qty ? ` · qaytarildi ${qty(i.returned_qty)}` : ''}</small></td>
               <td className="r num">{som(i.amount)}</td>
             </tr>

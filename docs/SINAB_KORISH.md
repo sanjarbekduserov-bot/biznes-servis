@@ -58,7 +58,8 @@ Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlayd
 - [ ] Nasiya: to'lov turi "Nasiya", mijoz ismi — Qarzlarda paydo bo'ldi
 - [ ] Internetni o'chirib (brauzerda F12 → Network → Offline) 2 ta sotuv, yoqing — sotuvlar yuborildi
 - [ ] Chegirma: savatchada "Chegirma (so'm)" — Jami kamaydi. Kassir 10% dan ko'p bera olmaydi (Sozlamalarda o'zgaradi)
-- [ ] Kg tovar: savatchada miqdorni bosib `0,5` yozing — yarim kilo hisoblandi. Donali tovarga kasr yozib bo'lmaydi
+- [ ] Kg tovar (masalan Shakar): bosing — oyna ochiladi. `100 g`, `500 g` tugmalari yoki grammni yozing → summa chiqadi; summani yozing (masalan `5000`) → gramm chiqadi
+- [ ] Savatchada kg tovar: grammni o'zingiz yozing (`350`) yoki +/− (100 g dan); ko'k summani bosib summa bo'yicha kiritish. Donali tovarga kasr yozib bo'lmaydi
 - [ ] Chek: sotgandan keyin pastdagi xabarda "Chek" — chek ochildi, "Chop etish" printerga chiqaradi
 - [ ] Sotuvlar (kassadagi 🧾 tugma yoki menyuda "Sotuvlar"): sotuvni bosing → "Qaytarish" (bir nechta tovar) yoki "Bekor qilish"
 - [ ] Internetsiz ochish: bir marta kiring, keyin internetni o'chirib ilovani qayta oching — kassa ochiladi, sotuvlar navbatga tushadi
