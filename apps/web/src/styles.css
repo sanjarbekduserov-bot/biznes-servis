@@ -932,3 +932,7 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 /* Dorixona (018) */
 .rx-badge { margin-left: 6px; font-size: 11px; padding: 1px 6px; vertical-align: middle; }
 .rx-fields { border-color: var(--zafaron); }
+
+/* Ishlab chiqarish (019) */
+.prod-need { gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.prod-need.short { color: var(--anor); }

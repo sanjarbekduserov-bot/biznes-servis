@@ -20,7 +20,7 @@ export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -31,6 +31,7 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   services: { name: "Xizmat ko'rsatish", about: 'navbat/bron, ish buyurtmasi, ustalar va ularning ulushi' },
   wholesale: { name: 'Ulgurji savdo', about: 'narx turlari, qarz limiti, buyurtma → yetkazish, savdo agentlari' },
   pharmacy: { name: 'Dorixona', about: "dori ma'lumoti, analoglar, retseptli dori va jurnal, muddati o'tganlar" },
+  production: { name: 'Ishlab chiqarish', about: 'texnologik karta, ishlab chiqarish buyurtmasi, xom ashyo sarfi, tannarx' },
 };
 // Soha shabloni: yangi do'kon yaratilganda soha tanlanadi — modullar avtomatik
 export const INDUSTRIES = {
@@ -39,6 +40,7 @@ export const INDUSTRIES = {
   wholesale: { name: 'Ulgurji savdo, distribyutor', modules: ['shop', 'wholesale', 'crm', 'staff'] },
   services: { name: "Xizmat ko'rsatish: salon, ustaxona", modules: ['shop', 'services', 'crm', 'staff'] },
   pharmacy: { name: 'Dorixona', modules: ['shop', 'pharmacy', 'staff'] },
+  production: { name: 'Ishlab chiqarish: nonvoyxona, sex', modules: ['shop', 'production', 'staff'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
 export type Role = z.infer<typeof Role>;
@@ -409,3 +411,11 @@ export const DrugInfo = z.object({
   inn: z.string().trim().max(120).optional(), manufacturer: z.string().trim().max(120).optional(),
   dosage_form: z.string().trim().max(80).optional(), rx: z.boolean().optional(),
 });
+
+// ---- ishlab chiqarish (019)
+export const ProdBomSet = z.object({ items: z.array(z.object({ ingredient_id: Uuid, qty: z.number().positive().max(100000) })).max(60) });
+export const ProdOrderSave = z.object({
+  product_id: Uuid.optional(), qty: Qty.optional(), due_on: IsoDate.nullable().optional(), note: z.string().max(500).optional(),
+});
+export const ProdOrderStatus = z.object({ status: z.enum(['in_progress', 'cancelled']) });
+export const ProdOrderComplete = z.object({ produced_qty: Qty, extra_cost: Money.optional() });

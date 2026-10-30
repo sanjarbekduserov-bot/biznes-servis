@@ -111,6 +111,7 @@ export const MESSAGES: Record<string, string> = {
   price_list_exists: 'Bu nomli narx turi bor',
   prescription_required: "Bu dori faqat retsept bilan beriladi: retsept raqami va shifokorni yozing",
   prescription_invalid: "Retsept ma'lumoti noto'g'ri (raqam, shifokor, sana)",
+  bom_required: "Bu mahsulotning texnologik kartasi yo'q: avval xom ashyoni yozing",
   try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };

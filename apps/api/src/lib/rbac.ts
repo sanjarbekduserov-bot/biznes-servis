@@ -21,6 +21,8 @@ export const PERMISSIONS = [
   'service.order', 'service.manage',
   // ulgurji savdo (017): buyurtma (agent), narx turlari va qarz limiti (boshqaruv)
   'wholesale.order', 'wholesale.manage',
+  // ishlab chiqarish (019): texnologik karta va buyurtmalar
+  'production.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

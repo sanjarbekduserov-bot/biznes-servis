@@ -61,7 +61,7 @@ ERPNext buxgalter uchun; bizning mijoz — telefonda ishlaydigan do'kon egasi.
 ## 3. Har sohaga mos tizim: modullar
 
 ERPNext "Domain" lari kabi: do'kon o'ziga keraklisini yoqadi (`tenants.modules`), boshqasi menyuda ko'rinmaydi.
-Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran), `services` (Xizmat ko'rsatish), `wholesale` (Ulgurji savdo), `pharmacy` (Dorixona). Reestr: `packages/schemas` (MODULES, INDUSTRIES).
+Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran), `services` (Xizmat ko'rsatish), `wholesale` (Ulgurji savdo), `pharmacy` (Dorixona), `production` (Ishlab chiqarish). Reestr: `packages/schemas` (MODULES, INDUSTRIES).
 
 **Asos (birinchi qilinadi):**
 - Modullar reestri — bitta ro'yxat (API, veb, super-admin bir joydan oladi).
@@ -75,7 +75,7 @@ Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran)
 | Dorixona | `pharmacy` ✅ | Healthcare (qism) | partiya, muddat (bor), retseptli dori, analoglar |
 | Restoran, kafe | `restaurant` ✅ | Hospitality | stollar, oshxona buyurtmasi, taom retsepti (masalliq hisobdan chiqadi) |
 | Xizmat: salon, ustaxona | `services` ✅ | Support, Appointment | xizmatlar ro'yxati, navbat/bron, usta, ish buyurtmasi |
-| Ishlab chiqarish (non, mebel) | `production` | Manufacturing (BOM) | retsept/BOM, ishlab chiqarish buyurtmasi, xom ashyo sarfi |
+| Ishlab chiqarish (non, mebel) | `production` ✅ | Manufacturing (BOM) | retsept/BOM, ishlab chiqarish buyurtmasi, xom ashyo sarfi |
 | O'quv markazi | `education` | Education | guruhlar, o'quvchilar, oylik to'lov, davomat |
 | Loyihalar, qurilish | `projects` | Projects | loyiha, vazifalar, loyiha xarajatlari va foydasi |
 
@@ -83,6 +83,7 @@ Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibn
 
 ## 4. Bajarilgan
 
+- 2026-10-31: Ishlab chiqarish moduli (019): texnologik karta, buyurtma, xom ashyo yetarliligi, tannarx.
 - 2026-10-30: 1-navbat — kassa smenasi va xarajatlar (013).
 - 2026-10-30: 2-navbat — o'rtacha tannarx, qadoq (quti → dona), yaroqlilik muddati (014).
 - 2026-10-31: Dorixona moduli (018): analoglar, retseptli dori va jurnal, muddati o'tganlarni hisobdan chiqarish.

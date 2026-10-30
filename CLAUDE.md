@@ -40,7 +40,9 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
 12. Dorixona moduli (018): dori ma'lumoti (inn, ishlab chiqaruvchi, shakli, rx), analoglar, retseptli dori faqat retsept bilan
    (sale_items triggeri, app.rx_prescription; POST /v1/sales prescription bilan → pharm_create_sale), retseptlar jurnali,
    muddati o'tganlarni hisobdan chiqarish. IndexedDB ochilishi osilsa — 3 s da xotira zaxirasi. Demo: kod `dorixona`.
-   Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+13. Ishlab chiqarish moduli (019): texnologik karta (prod_bom_items, 1 dona uchun), buyurtma reja → jarayonda → bajarildi
+   (prod_order_complete: xom ashyo chiqadi, mahsulot kiradi, tannarx = (xom ashyo + qo'shimcha) / chiqqan, o'rtacha buy_price).
+   Demo: kod `nonvoyxona`. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

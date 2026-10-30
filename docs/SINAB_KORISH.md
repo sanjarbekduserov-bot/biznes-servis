@@ -55,6 +55,8 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 
 **Demo dorixona (dorixona moduli):** kod `dorixona` — egasi +998900000041 / 1111, farmatsevt +998900000042 / 2222.
 
+**Demo nonvoyxona (ishlab chiqarish moduli):** kod `nonvoyxona` — egasi +998900000051 / 1111, sotuvchi +998900000052 / 2222.
+
 **Demo ulgurji ombor (ulgurji savdo moduli):** kod `ulgurji` — egasi +998900000031 / 1111, agent +998900000032 / 2222, omborchi +998900000033 / 3333.
 
 **Demo salon (xizmat ko'rsatish moduli):** kod `salon` — egasi +998900000021 / 1111, ustalar +998900000022 / 2222 va +998900000023 / 3333.
@@ -129,6 +131,12 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Muddati: o'tganlari qizil — "Hisobdan chiqarish"; yaqinlari (90 kun)
 - [ ] Kassa: "Rx" belgili dori (Amoksitsillin) — retsept raqami va shifokorsiz sotib bo'lmaydi; Retseptlar jurnalida ko'rinadi
 - [ ] Tovarlar → dori → "Dori ma'lumoti": modda, ishlab chiqaruvchi, shakli, "Faqat retsept bilan"
+
+**Ishlab chiqarish (kod `nonvoyxona`)**
+- [ ] Ishlab chiqarish → Texnologik kartalar: non, bulochka, tort — 1 dona xom ashyosi, tannarx va foyda
+- [ ] Buyurtmalar: "To'y buyurtmasi" (10 tort) — qizil "yetmaydi: Tuxum"; bajarib bo'lmaydi
+- [ ] Bulochka (jarayonda) → "Bajarildi": chiqqan sonini va qo'shimcha xarajatni yozing — 1 dona tannarxi chiqadi, un ombordan kamayadi, bulochka qo'shiladi
+- [ ] Yangi buyurtma: mahsulot va sonini tanlang — kerakli xom ashyo va ombordagi qoldiq ko'rinadi
 
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
