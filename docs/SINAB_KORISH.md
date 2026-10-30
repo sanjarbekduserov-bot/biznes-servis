@@ -53,6 +53,8 @@ Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlayd
 **Demo kafe (restoran moduli):** kod `kafe` — egasi +998900000011 / 1111, ofitsiant +998900000012 / 2222, oshpaz +998900000013 / 3333.
 Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqlaydi.
 
+**Demo salon (xizmat ko'rsatish moduli):** kod `salon` — egasi +998900000021 / 1111, ustalar +998900000022 / 2222 va +998900000023 / 3333.
+
 ## 4. Nimalarni sinab ko'rish kerak (ro'yxat)
 
 **Kassa (egasi yoki kassir)**
@@ -103,6 +105,13 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] To'lov: xizmat haqi 10% avtomatik, chegirma, chek; stol bo'shaydi; Tovarlarda masalliqlar kamaygan
 - [ ] Egasi: Tovarlar → taom → "Retsept" (masalliqlar, tannarx); Sozlamalar → Restoran: stollar, xizmat haqi
 - [ ] Super-admin: yangi do'kon → "Soha: Restoran, kafe" — restoran modullari o'zi yoqiladi
+
+**Xizmat ko'rsatish (kod `salon`)**
+- [ ] Xizmatlar → Navbat: ustalar ustunlarida bugungi navbatlar; "Navbat" — mijoz, usta, vaqt, xizmat. Usta band vaqtga yozib bo'lmaydi
+- [ ] Navbatni bosing → "Keldi" → "To'lov" — chek; "Kelmadi" — vaqt bo'shaydi
+- [ ] Ish buyurtmalari: "Qabul qilish" (nima, muammo) → "Boshlash" → qism/xizmat qo'shish → "Tayyor" → "Topshirish"; "Varaqa" — qabul varaqasini chop etish
+- [ ] Ustalar: ulush % ni o'zgartiring; "Shu oy daromadi" — har usta qancha topgani
+- [ ] Tovarlar → xizmat → "Bu xizmat", davomiyligi (daqiqa)
 
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish

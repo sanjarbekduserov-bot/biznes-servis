@@ -104,6 +104,8 @@ export const MESSAGES: Record<string, string> = {
   table_busy: "Stolda ochiq buyurtma bor",
   order_closed: 'Buyurtma yopilgan',
   invalid_status: "Bu holatga o'tkazib bo'lmaydi",
+  master_busy: "Usta bu vaqtda band. Boshqa vaqt yoki usta tanlang",
+  master_not_found: 'Usta topilmadi (Sozlamalar → Ustalar)',
   try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };
@@ -154,6 +156,8 @@ const STATUS: Record<string, number> = {
   shift_closed: 409,
   expense_not_found: 404,
   table_exists: 409,
+  master_busy: 409,
+  master_not_found: 404,
   table_not_found: 404,
   table_busy: 409,
   order_closed: 409,

@@ -11,6 +11,7 @@ import { useBranches } from '../../shared/branch';
 import { TransferForm, useNeedBranch } from '../settings/Branches';
 import { useTenant } from '../../shared/tenant';
 import { RecipeEditor } from '../restaurant/Recipe';
+import { ServiceInfo } from '../services/ServiceInfo';
 
 const UNITS = ['dona', 'kg', 'litr', 'metr', 'quti'] as const;
 type Form = { code: string; name: string; category: string; unit: (typeof UNITS)[number]; buy_price: string;
@@ -183,7 +184,9 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
   // Sotuv narxi kirim narxidan past — zarar; ikkinchi bosishda saqlanadi (aksiya bo'lishi mumkin)
   const loss = num(f.sell_price) > 0 && num(f.sell_price) < num(f.buy_price);
   const [lossOk, setLossOk] = useState(false);
-  const restaurant = useTenant().data?.modules.includes('restaurant') ?? false;
+  const mods = useTenant().data?.modules ?? [];
+  const restaurant = mods.includes('restaurant');
+  const services = mods.includes('services');
 
   const save = useMutation({
     mutationFn: async () => {
@@ -230,6 +233,7 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
         <div className="field"><label htmlFor="ps">Sotuv narxi (so'm)</label><input id="ps" className="input" inputMode="numeric" value={f.sell_price} onChange={set('sell_price')} />
           {loss && <small className="error">Kirim narxidan past: har birida {som(num(f.buy_price) - num(f.sell_price))} zarar</small>}</div>
         {product && restaurant && <RecipeEditor product={product} />}
+        {product && services && <ServiceInfo product={product} />}
         <fieldset className="pack-fields">
           <legend className="muted">Qadoq (ixtiyoriy): kirim qutilab, sotuv donalab</legend>
           <div className="field"><label htmlFor="pq">Nomi</label><input id="pq" className="input" placeholder="quti, blok" value={f.pack_unit} onChange={set('pack_unit')} /></div>

@@ -68,7 +68,9 @@ SELECT create_purchase(jsonb_build_object('payment_type','naqd','supplier','Non 
   'items', jsonb_build_array(jsonb_build_object('product_id',:'p1','qty',20,'buy_price',3200)))) AS pu \gset
 SELECT t.eq((:'pu'::jsonb->>'total')::bigint, 64000::bigint, 'kirim summasi');
 SELECT t.eq((SELECT stock FROM products WHERE id = :'p1'), 26.000::numeric, 'kirimdan keyin qoldiq');
-SELECT t.eq((SELECT buy_price FROM products WHERE id = :'p1'), 3200::bigint, 'yangi kirim narxi');
+SELECT t.eq((SELECT last_buy_price FROM products WHERE id = :'p1'), 3200::bigint, 'oxirgi kirim narxi');
+-- 014: tannarx o'rtachalanadi: (6 × 3000 + 20 × 3200) / 26
+SELECT t.eq((SELECT buy_price FROM products WHERE id = :'p1'), 3154::bigint, 'o''rtacha tannarx');
 
 -- Bosh sahifa: bekor qilingan savdo hisobga kirmaydi
 SELECT dashboard_day(local_day(now(), 'Asia/Tashkent')) AS d \gset

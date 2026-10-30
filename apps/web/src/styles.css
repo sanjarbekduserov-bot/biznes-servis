@@ -901,3 +901,16 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .recipe .recipe-line { display: grid; grid-template-columns: 1fr 80px auto auto; gap: 6px; align-items: center; grid-column: 1 / -1; margin-bottom: 6px; }
 .recipe > .input, .recipe > .cats, .recipe > .row, .recipe > small, .recipe > label { grid-column: 1 / -1; }
 .recipe .row { margin: 6px 0 10px; }
+
+/* Xizmat ko'rsatish (016): ustunlar (usta yoki holat), kartalar */
+.svc-cols { display: grid; gap: 12px; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); overflow-x: auto; padding-bottom: 6px; align-items: start; }
+.svc-col h3 { font-size: 15px; margin: 0 0 8px; }
+.svc-card { display: grid; gap: 4px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 12px 14px; margin-bottom: 8px; }
+.svc-card .row { gap: 8px; }
+.svc-card.s-cancelled, .svc-card.s-no_show { opacity: .55; }
+.svc-card.s-in_progress { border-color: var(--lazurit); }
+.svc-card.s-ready { border-color: var(--feruza); }
+.svc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+@media (max-width: 520px) { .svc-two { grid-template-columns: 1fr; } }
+.svc-slip { display: none; }
+@media print { .svc-slip { display: grid !important; } }

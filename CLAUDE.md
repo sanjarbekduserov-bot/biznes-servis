@@ -32,7 +32,10 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
 8. 2-navbat bajarildi (014): o'rtacha tannarx, qadoq (quti→dona, qadoq shtrix-kodi), yaroqlilik muddati (FIFO, Telegram).
 9. Modullar reestri va soha shabloni (`packages/schemas`: MODULES, INDUSTRIES, ROLE_LABELS). Restoran moduli (015): zal, stollar,
    buyurtma → oshxona → to'lov, retsept (masalliq hisobdan chiqadi, `stock_apply`), xizmat haqi, rollar waiter/cook.
-   Demo kafe: kod `kafe` (`db/demo/seed_cafe.sql`). Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   Demo kafe: kod `kafe` (`db/demo/seed_cafe.sql`).
+10. Xizmat ko'rsatish moduli (016): navbat/bron (usta bandligi), ish buyurtmasi (qabul → tayyor → topshirildi, ehtiyot qism),
+   ustalar va ulushi, daromad hisoboti, rol master. Vaqt do'kon mintaqasida. Demo salon: kod `salon` (`db/demo/seed_salon.sql`).
+   Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

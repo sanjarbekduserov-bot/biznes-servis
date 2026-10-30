@@ -56,7 +56,8 @@ SET ROLE app_user;
 SELECT t.eq((SELECT status FROM billing_invoices WHERE number = :'num'::bigint), 'paid', 'hisob to''landi');
 SELECT t.eq((SELECT plan FROM tenants), 'biznes', 'tarif');
 SELECT t.eq((SELECT subscription_until FROM tenants), (local_day(now(), 'Asia/Tashkent') + interval '1 month')::date, 'obuna 1 oyga');
-SELECT t.eq((SELECT modules FROM tenants), ARRAY['shop','staff','crm'], 'uchala modul');
+-- 015: boshqa yoqilgan modullar saqlanadi, tartib — alifbo bo'yicha
+SELECT t.eq((SELECT ARRAY(SELECT unnest(modules) ORDER BY 1) FROM tenants), ARRAY['crm','shop','staff'], 'uchala modul');
 SET ROLE app_system;
 SELECT t.eq((payme_rpc('CancelTransaction', '{"id":"pm-1","reason":5}')->'error'->>'code')::int, -31007, 'bajarilganini bekor qilib bo''lmaydi');
 SET ROLE app_user;
@@ -118,7 +119,7 @@ SELECT t.eq((click_complete(jsonb_build_object('click_trans_id', 777, 'merchant_
 SET ROLE app_user;
 SELECT t.eq((SELECT subscription_until FROM tenants), (local_day(now(), 'Asia/Tashkent') + interval '2 month')::date, 'obuna yana 1 oyga uzaydi');
 SELECT t.eq((SELECT plan FROM tenants), 'start', 'Start tarifi');
-SELECT t.eq((SELECT modules FROM tenants), ARRAY['shop','staff','crm'], 'Start modullarni olib tashlamaydi');
+SELECT t.eq((SELECT ARRAY(SELECT unnest(modules) ORDER BY 1) FROM tenants), ARRAY['crm','shop','staff'], 'Start modullarni olib tashlamaydi');
 SELECT billing_create_invoice('{"plan":"start","months":1}')->>'number' AS n3 \gset
 SET ROLE app_system;
 SELECT click_prepare(jsonb_build_object('click_trans_id', 778, 'merchant_trans_id', :'n3', 'amount', '150000')) AS cp3 \gset

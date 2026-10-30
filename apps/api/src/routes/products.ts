@@ -10,11 +10,11 @@ import { AppError } from '../lib/errors.js';
 // aks holda barcha filiallar jami (branch_scoped(), bazada aniqlanadi).
 const SELECT = `
   SELECT p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
-         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock,
+         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min,
          EXISTS (SELECT 1 FROM recipe_items ri WHERE ri.tenant_id = p.tenant_id AND ri.product_id = p.id) AS has_recipe,
          coalesce(array_agg(b.code) FILTER (WHERE b.code IS NOT NULL), '{}') AS barcodes
   FROM (SELECT p0.tenant_id, p0.id, p0.code, p0.name, p0.category, p0.unit, p0.buy_price, p0.sell_price, p0.min_stock, p0.archived,
-               p0.last_buy_price, p0.pack_unit, p0.pack_size, p0.pack_barcode, p0.track_stock,
+               p0.last_buy_price, p0.pack_unit, p0.pack_size, p0.pack_barcode, p0.track_stock, p0.duration_min,
                CASE WHEN branch_scoped()
                     THEN coalesce((SELECT bs.stock FROM branch_stock bs WHERE bs.tenant_id = p0.tenant_id
                                      AND bs.branch_id = current_branch() AND bs.product_id = p0.id), 0)
@@ -50,7 +50,7 @@ export async function productRoutes(app: FastifyInstance) {
          AND ($3::uuid IS NULL OR p.id > $3)
          AND (NOT $5::boolean OR (p.min_stock > 0 AND p.stock <= p.min_stock))
        GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
-         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock
+         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min
        ORDER BY p.id
        LIMIT $4`,
       [q ?? null, category ?? null, cursor ?? null, limit + 1, !!low],
@@ -69,7 +69,7 @@ export async function productRoutes(app: FastifyInstance) {
       `${SELECT} WHERE NOT p.archived AND p.id = coalesce((SELECT product_id FROM barcodes WHERE code = $1),
                                                       (SELECT id FROM products WHERE pack_barcode = $1))
        GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
-         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock`, [req.params.code],
+         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min`, [req.params.code],
     )).rows[0]);
     if (!row) throw new AppError(404, 'product_not_found');
     return { ...row, scanned_pack: row.pack_barcode === req.params.code };
