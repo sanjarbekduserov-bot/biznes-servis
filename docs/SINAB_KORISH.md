@@ -57,6 +57,11 @@ Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlayd
 - [ ] Shtrix-kod: qidiruvga `4780000010011` yozing — Non chiqadi, bosib qo'shing (USB skaner esa darhol savatchaga qo'shadi)
 - [ ] Nasiya: to'lov turi "Nasiya", mijoz ismi — Qarzlarda paydo bo'ldi
 - [ ] Internetni o'chirib (brauzerda F12 → Network → Offline) 2 ta sotuv, yoqing — sotuvlar yuborildi
+- [ ] Chegirma: savatchada "Chegirma (so'm)" — Jami kamaydi. Kassir 10% dan ko'p bera olmaydi (Sozlamalarda o'zgaradi)
+- [ ] Kg tovar: savatchada miqdorni bosib `0,5` yozing — yarim kilo hisoblandi. Donali tovarga kasr yozib bo'lmaydi
+- [ ] Chek: sotgandan keyin pastdagi xabarda "Chek" — chek ochildi, "Chop etish" printerga chiqaradi
+- [ ] Sotuvlar (kassadagi 🧾 tugma yoki menyuda "Sotuvlar"): sotuvni bosing → "Qaytarish" (bir nechta tovar) yoki "Bekor qilish"
+- [ ] Internetsiz ochish: bir marta kiring, keyin internetni o'chirib ilovani qayta oching — kassa ochiladi, sotuvlar navbatga tushadi
 
 **Tovarlar va kirim**
 - [ ] "Kam qolgan" filtri (Pomidor, Tish pastasi)

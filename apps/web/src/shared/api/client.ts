@@ -14,14 +14,17 @@ let refreshing: Promise<boolean> | null = null;
 
 // Bir vaqtda bir nechta 401 kelsa ham refresh faqat bir marta chaqiriladi
 // (aks holda server "token_reused" deb sessiyani yopadi).
+// Server javob bermasa (internet yo'q) va hali kirilmagan bo'lsa — oxirgi profil bilan oflayn rejim.
 export function refresh(): Promise<boolean> {
   refreshing ??= (async () => {
     try {
-      const res = await fetch(`${BASE}/v1/auth/refresh`, { method: 'POST', credentials: 'include' });
+      const res = await fetch(`${BASE}/v1/auth/refresh`, { method: 'POST', credentials: 'include', signal: AbortSignal.timeout(TIMEOUT_MS) });
+      if (res.status >= 500) throw new Error('server');      // vaqtinchalik — sessiyani yopmaymiz
       if (!res.ok) { useAuth.getState().clear(); return false; }
       useAuth.getState().set((await res.json()) as AuthResult);
       return true;
     } catch {
+      if (!useAuth.getState().user) await useAuth.getState().restoreOffline();
       return false;
     } finally {
       setTimeout(() => { refreshing = null; }, 0);

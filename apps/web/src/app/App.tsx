@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  Settings2, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -15,6 +15,7 @@ import { Products } from '../modules/shop/Products';
 import { Purchase } from '../modules/shop/Purchase';
 import { Debts } from '../modules/shop/Debts';
 import { Reports } from '../modules/shop/Reports';
+import { Sales } from '../modules/shop/Sales';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
 import { Staff } from '../modules/staff/Staff';
@@ -38,6 +39,7 @@ const ROUTES: Route[] = [
   { path: '#/kirim', title: 'Kirim', short: 'Kirim', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: Truck, el: <Purchase /> },
   { path: '#/qarzlar', title: 'Qarzlar', short: 'Qarz', perm: 'debt.read', module: 'shop', group: "Do'kon", icon: NotebookPen, el: <Debts /> },
   { path: '#/hisobot', title: 'Hisobotlar', short: 'Hisobot', perm: 'report.read', module: 'shop', group: "Do'kon", icon: ChartColumn, el: <Reports /> },
+  { path: '#/sotuvlar', title: 'Sotuvlar', short: 'Sotuv', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ReceiptText, el: <Sales /> },
   { path: '#/xodimlar', title: 'Xodimlar', short: 'Xodim', perm: 'staff.read', module: 'staff', group: 'Jamoa', icon: Users, el: <Staff /> },
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
@@ -57,7 +59,7 @@ function useHash() {
 }
 
 export function App() {
-  const { token, user, can, clear } = useAuth();
+  const { token, user, offline, can, clear } = useAuth();
   const [booting, setBooting] = useState(true);
   const [online, setOnline] = useState(navigator.onLine);
   const pending = useOffline((s) => s.pending);
@@ -66,10 +68,17 @@ export function App() {
 
   const tenant = useTenant(Boolean(token));
   useEffect(() => { void refresh().finally(() => setBooting(false)); }, []);
-  useEffect(() => { if (token) startSync(); }, [token]);
+  useEffect(() => { if (user) startSync(); }, [user]);
+  // Oflayn rejimda har 30 soniyada sessiyani tiklashga urinish (server qaytgan bo'lishi mumkin)
+  useEffect(() => {
+    if (!offline) return;
+    const id = setInterval(() => { if (navigator.onLine) void refresh(); }, 30_000);
+    return () => clearInterval(id);
+  }, [offline]);
   useEffect(() => { if (token && tenant.data?.modules.includes('staff')) startAttendanceSync(); }, [token, tenant.data]);
   useEffect(() => {
-    const on = () => setOnline(navigator.onLine);
+    // Internet qaytdi: oflayn profil bilan ishlayotgan bo'lsa — haqiqiy sessiyani tiklash
+    const on = () => { setOnline(navigator.onLine); if (navigator.onLine && useAuth.getState().offline) void refresh(); };
     window.addEventListener('online', on); window.addEventListener('offline', on);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', on); };
   }, []);
@@ -77,7 +86,7 @@ export function App() {
   // Super-admin paneli: /#/admin (alohida kalit bilan, do'kon kirishisiz)
   if (hash.startsWith('#/admin')) return <AdminApp />;
   if (booting) return <div className="content"><div className="skeleton" /></div>;
-  if (!token || !user) return <Login />;
+  if (!user) return <Login />;
 
   // Modullar yuklanmaguncha faqat ruxsat bo'yicha (oflaynda ham menyu ishlasin)
   const modules = tenant.data?.modules;
@@ -103,7 +112,7 @@ export function App() {
         <Notifications />
       </header>
       <main className="content">
-        {!online && <div className="banner" role="status"><WifiOff size={18} aria-hidden />Internet yo'q. Sotuvlar saqlanadi va ulanish tiklanganda yuboriladi{pending ? ` (${pending} ta kutmoqda)` : ''}.</div>}
+        {(!online || offline) && <div className="banner" role="status"><WifiOff size={18} aria-hidden />{online ? "Server bilan aloqa yo'q (oflayn rejim)." : "Internet yo'q."} Sotuvlar saqlanadi va ulanish tiklanganda yuboriladi{pending ? ` (${pending} ta kutmoqda)` : ''}.</div>}
         {tenant.data?.status === 'readonly' && (
           <div className="banner banner-bad" role="alert">Obuna muddati tugagan: faqat ko'rish mumkin. {can('billing.manage') ? <a href="#/obuna">To'lash</a> : "Do'kon egasiga ayting."}</div>
         )}

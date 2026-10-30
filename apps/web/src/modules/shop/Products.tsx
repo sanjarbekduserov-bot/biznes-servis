@@ -148,8 +148,11 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
   } : empty);
   const [error, setError] = useState('');
   const [camera, setCamera] = useState(false);
-  const set = (k: keyof Form) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  const set = (k: keyof Form) => (e: { target: { value: string } }) => { setF({ ...f, [k]: e.target.value }); setLossOk(false); };
   const num = (s: string) => Number(s.replace(/\s/g, '').replace(',', '.'));
+  // Sotuv narxi kirim narxidan past — zarar; ikkinchi bosishda saqlanadi (aksiya bo'lishi mumkin)
+  const loss = num(f.sell_price) > 0 && num(f.sell_price) < num(f.buy_price);
+  const [lossOk, setLossOk] = useState(false);
 
   const save = useMutation({
     mutationFn: async () => {
@@ -172,7 +175,15 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
     onError: (e) => setError(e instanceof Error ? e.message : 'Xato'),
   });
 
-  const submit = (e: FormEvent) => { e.preventDefault(); setError(''); save.mutate(); };
+  const submit = (e: FormEvent) => {
+    e.preventDefault(); setError('');
+    if (loss && !lossOk) {
+      setLossOk(true);
+      setError("Sotuv narxi kirim narxidan past — har sotuvda zarar. Rostdan shunday bo'lsa, «Saqlash»ni yana bosing.");
+      return;
+    }
+    save.mutate();
+  };
 
   return (
     <div className="sheet" onClick={onClose}>
@@ -184,7 +195,8 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
         <div className="field"><label htmlFor="pu">O'lchov</label>
           <select id="pu" className="input" value={f.unit} onChange={set('unit')}>{UNITS.map((u) => <option key={u}>{u}</option>)}</select></div>
         <div className="field"><label htmlFor="pb">Kirim narxi (so'm)</label><input id="pb" className="input" inputMode="numeric" value={f.buy_price} onChange={set('buy_price')} /></div>
-        <div className="field"><label htmlFor="ps">Sotuv narxi (so'm)</label><input id="ps" className="input" inputMode="numeric" value={f.sell_price} onChange={set('sell_price')} /></div>
+        <div className="field"><label htmlFor="ps">Sotuv narxi (so'm)</label><input id="ps" className="input" inputMode="numeric" value={f.sell_price} onChange={set('sell_price')} />
+          {loss && <small className="error">Kirim narxidan past: har birida {som(num(f.buy_price) - num(f.sell_price))} zarar</small>}</div>
         <div className="field"><label htmlFor="pm">Minimal qoldiq</label><input id="pm" className="input" inputMode="decimal" value={f.min_stock} onChange={set('min_stock')} /></div>
         {!product && <div className="field"><label htmlFor="pi">Boshlang'ich qoldiq</label><input id="pi" className="input" inputMode="decimal" value={f.initial_stock} onChange={set('initial_stock')} /></div>}
         <div className="field"><label htmlFor="pbc">Shtrix-kod {product?.barcodes.length ? `(bor: ${product.barcodes.join(', ')})` : ''}</label>

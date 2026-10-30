@@ -59,7 +59,7 @@ function ShopSettings({ canEdit }: { canEdit: boolean }) {
       const f = new FormData(e.currentTarget);
       const num = (k: string) => Number(f.get(k));
       save.mutate({ name: String(f.get('name')), nasiya_days: num('nasiya_days'), payable_days: num('payable_days'),
-        report_hour: num('report_hour'), reminder_hour: num('reminder_hour'),
+        report_hour: num('report_hour'), reminder_hour: num('reminder_hour'), max_discount_pct: num('max_discount_pct'),
         ...(f.get('work_days') ? { work_days: num('work_days') } : {}) });
     }}>
       <h2 style={{ marginTop: 0, fontSize: 17 }}>Do'kon</h2>
@@ -68,6 +68,8 @@ function ShopSettings({ canEdit }: { canEdit: boolean }) {
         <div className="field"><label htmlFor="sn">Nomi</label><input id="sn" name="name" className="input" defaultValue={t.data.name} /></div>
         <div className="field"><label htmlFor="sd">Nasiya muddati (kun)</label><input id="sd" name="nasiya_days" type="number" min={0} max={365} className="input" defaultValue={s.nasiya_days} /></div>
         <div className="field"><label htmlFor="sp">Yetkazib beruvchiga to'lov muddati (kun)</label><input id="sp" name="payable_days" type="number" min={0} max={365} className="input" defaultValue={s.payable_days} /></div>
+        <div className="field"><label htmlFor="sx">Kassir chegirmasi, ko'pi bilan (%)</label><input id="sx" name="max_discount_pct" type="number" min={0} max={100} className="input" defaultValue={s.max_discount_pct ?? 10} />
+          <small className="muted">Egasi va boshqaruvchi uchun cheklov yo'q</small></div>
         <div className="field"><label htmlFor="sr">Kechki hisobot soati</label><input id="sr" name="report_hour" type="number" min={0} max={23} className="input" defaultValue={s.report_hour} /></div>
         <div className="field"><label htmlFor="sm">Qarz eslatmasi soati</label><input id="sm" name="reminder_hour" type="number" min={0} max={23} className="input" defaultValue={s.reminder_hour} /></div>
         {t.data.modules.includes('staff') && (

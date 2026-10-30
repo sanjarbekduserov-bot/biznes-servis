@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CloudOff, PackageSearch, ScanBarcode, Search, ShoppingBasket, X } from 'lucide-react';
+import { CloudOff, PackageSearch, ReceiptText, ScanBarcode, Search, ShoppingBasket, X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PaymentType, Product, SaleCreate, SaleResult } from '@biznes/schemas';
 import { ApiError, api, post } from '../../shared/api/client';
@@ -10,8 +10,13 @@ import { all, put, clear } from '../../shared/offline/idb';
 import { enqueueSale, isTemporaryError, useOffline, dismissReview } from '../../shared/offline/sales';
 import { useBranches } from '../../shared/branch';
 import { useNeedBranch } from '../settings/Branches';
+import { useAuth } from '../../shared/auth';
+import { useTenant } from '../../shared/tenant';
+import { ReceiptSheet, type ReceiptData } from './Sales';
 
 interface Line { product: Product; qty: number }
+const WHOLE = new Set(['dona', 'quti']);   // donali tovar — faqat butun son
+const toNum = (v: string) => Number(v.replace(/s/g, '').replace(',', '.'));
 const PAYS: { id: PaymentType; label: string }[] = [
   { id: 'naqd', label: 'Naqd' }, { id: 'karta', label: 'Karta' },
   { id: 'click_payme', label: 'Click' }, { id: 'nasiya', label: 'Nasiya' },
@@ -39,6 +44,18 @@ async function loadProducts(search: string): Promise<Product[]> {
   }
 }
 
+// Miqdor maydoni: yozish paytida qoralama ("0," kabi oraliq qiymat tovarni o'chirmasin),
+// maydondan chiqqanda yoki Enter bosilganda qo'llanadi; +/− bosilsa yangilanadi.
+function QtyInput({ line, onCommit }: { line: Line; onCommit: (v: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => { if (draft !== null) onCommit(draft); setDraft(null); };
+  return (
+    <input className="num" inputMode={WHOLE.has(line.product.unit) ? 'numeric' : 'decimal'} aria-label={`${line.product.name} miqdori`}
+      value={draft ?? qty(line.qty)} onChange={(e) => setDraft(e.target.value)} onFocus={(e) => e.target.select()}
+      onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
+  );
+}
+
 // Kassa (TZ 1.0, 6.1 va 5.6): qidiruv, USB va kamera skaneri, savatcha, to'lov turi, "Sotish" pastda.
 export function Kassa() {
   const qc = useQueryClient();
@@ -50,15 +67,21 @@ export function Kassa() {
   const [camera, setCamera] = useState(false);
   const [cat, setCat] = useState('');
   const [cartOpen, setCartOpen] = useState(false);
+  const [discount, setDiscount] = useState('');
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);   // oxirgi sotuv cheki
+  const [showReceipt, setShowReceipt] = useState(false);
+  const user = useAuth((s) => s.user);
+  const tenant = useTenant();
+  const maxPct = user?.role === 'owner' || user?.role === 'manager' ? 100 : tenant.data?.settings.max_discount_pct ?? 10;
   const { pending, review } = useOffline();
   const needBranch = useNeedBranch();
   const { currentName, multi } = useBranches();
   // Savatcha o'zgarsa — yangi kalit (bu yangi sotuv); o'zgarmasa, qayta bosish o'sha kalitni yuboradi.
   const [saleKey, setSaleKey] = useState(() => crypto.randomUUID());
-  useEffect(() => { setSaleKey(crypto.randomUUID()); }, [cart, pay, customer]);
+  useEffect(() => { setSaleKey(crypto.randomUUID()); }, [cart, pay, customer, discount]);
 
   const products = useQuery({ queryKey: ['products', search], queryFn: () => loadProducts(search), staleTime: 30_000 });
-  const flash = (m: string) => { setToast(m); setTimeout(() => setToast(''), 3000); };
+  const flash = (m: string, ms = 3000) => { setToast(m); setTimeout(() => setToast(''), ms); };
 
   function add(p: Product, n = 1) {
     setCart((c) => {
@@ -69,6 +92,16 @@ export function Kassa() {
       if (i < 0) return [...c, { product: p, qty: n }];
       return c.map((l, j) => (j === i ? { ...l, qty: l.qty + n } : l));
     });
+  }
+
+  // Miqdorni qo'lda kiritish (kg uchun 0,5 kabi); donali tovarda butun son
+  function setQty(p: Product, raw: string) {
+    let n = toNum(raw);
+    if (!Number.isFinite(n) || n < 0) return;
+    if (WHOLE.has(p.unit)) n = Math.round(n);
+    n = Math.round(n * 1000) / 1000;
+    if (n > p.stock) { flash(`«${p.name}» omborda faqat ${qty(p.stock)}`); n = p.stock; }
+    setCart((c) => (n === 0 ? c.filter((l) => l.product.id !== p.id) : c.map((l) => (l.product.id === p.id ? { ...l, qty: n } : l))));
   }
 
   async function byCode(code: string) {
@@ -85,10 +118,14 @@ export function Kassa() {
   }
   useBarcodeScanner((code) => void byCode(code), !camera);
 
-  const total = useMemo(() => cart.reduce((s, l) => s + Math.round(l.qty * l.product.sell_price), 0), [cart]);
-  const nasiyaOk = pay !== 'nasiya' || customer.name.trim().length > 0;
+  const gross = useMemo(() => cart.reduce((s, l) => s + Math.round(l.qty * l.product.sell_price), 0), [cart]);
+  const disc = Math.max(0, Math.round(toNum(discount) || 0));
+  const discMax = Math.floor((gross * maxPct) / 100);
+  const discErr = disc > discMax ? `Chegirma ko'pi bilan ${som(discMax)}${maxPct < 100 ? ` (${maxPct}%)` : ''}` : '';
+  const total = gross - Math.min(disc, gross);
+  const nasiyaOk = (pay !== 'nasiya' || customer.name.trim().length > 0) && !discErr;
 
-  const reset = () => { setCart([]); setPay('naqd'); setCustomer({ name: '', phone: '+998' }); };
+  const reset = () => { setCart([]); setPay('naqd'); setCustomer({ name: '', phone: '+998' }); setDiscount(''); };
 
   const sell = useMutation({
     mutationFn: async () => {
@@ -97,6 +134,7 @@ export function Kassa() {
         items: cart.map((l) => ({ product_id: l.product.id, qty: l.qty })),
         // Mijoz qurilmasidagi vaqt: oflayn navbatdan kech yuborilsa ham sotuv vaqti to'g'ri qoladi
         offline_created_at: new Date().toISOString(),
+        ...(disc > 0 ? { discount: disc } : {}),
         ...(pay === 'nasiya' ? { customer: {
           name: customer.name.trim(),
           ...(/^\+998\d{9}$/.test(customer.phone) ? { phone: customer.phone } : {}),
@@ -111,7 +149,15 @@ export function Kassa() {
       }
     },
     onSuccess: (r) => {
-      flash(r.online ? `Sotildi: ${som(r.res.total)}` : `Internet yo'q: sotuv saqlandi (${som(total)}), keyin yuboriladi`);
+      // Chek savatchadagi ma'lumotdan: oflaynda ham chiqadi
+      setReceipt({
+        id: r.online ? r.res.id : undefined, tenant_name: tenant.data?.name ?? '', created_at: r.online ? r.res.created_at : new Date().toISOString(),
+        cashier_name: user?.name, customer_name: pay === 'nasiya' ? customer.name.trim() : null, payment_type: pay,
+        items: cart.map((l) => ({ name: l.product.name, unit: l.product.unit, qty: l.qty, price: l.product.sell_price,
+          amount: Math.round(l.qty * l.product.sell_price) })),
+        discount: Math.min(disc, gross), total: r.online ? r.res.total : total, due_date: r.online ? r.res.due_date : null, offline: !r.online,
+      });
+      flash(r.online ? `Sotildi: ${som(r.res.total)}` : `Internet yo'q: sotuv saqlandi (${som(total)}), keyin yuboriladi`, 6000);
       reset();
       setCartOpen(false);
       void qc.invalidateQueries({ queryKey: ['products'] });
@@ -153,6 +199,7 @@ export function Kassa() {
               onChange={(e) => setSearch(e.target.value)} aria-label="Tovar qidirish" />
           </div>
           <button className="btn" onClick={() => setCamera(true)} aria-label="Skaner"><ScanBarcode size={20} aria-hidden /><span className="only-desktop-inline">Skaner</span></button>
+          <a className="btn" href="#/sotuvlar" aria-label="Sotuvlar"><ReceiptText size={20} aria-hidden /><span className="only-desktop-inline">Sotuvlar</span></a>
         </div>
         {cats.length > 1 && (
           <div className="cats" role="group" aria-label="Kategoriya">
@@ -201,7 +248,7 @@ export function Kassa() {
             <span className="num">{som(Math.round(l.qty * l.product.sell_price))}</span>
             <span className="qty">
               <button aria-label="Kamaytirish" onClick={() => add(l.product, -1)}>−</button>
-              <span className="num">{qty(l.qty)}</span>
+              <QtyInput line={l} onCommit={(v) => setQty(l.product, v)} />
               <button aria-label="Ko'paytirish" onClick={() => add(l.product, 1)}>+</button>
             </span>
           </div>
@@ -219,6 +266,14 @@ export function Kassa() {
               <input id="cp" className="input" inputMode="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} /></div>
           </>
         )}
+        {cart.length > 0 && (
+          <div className="field"><label htmlFor="cd">Chegirma (so'm)</label>
+            <input id="cd" className="input" inputMode="numeric" placeholder="0" value={discount} onChange={(e) => setDiscount(e.target.value)} />
+            {discErr && <small className="error">{discErr}</small>}</div>
+        )}
+        {disc > 0 && !discErr && (
+          <dl className="cart-sum"><dt>Summa</dt><dd className="num">{som(gross)}</dd><dt>Chegirma</dt><dd className="num">−{som(disc)}</dd></dl>
+        )}
         <div className="total"><span>Jami</span><span className="num">{som(total)}</span></div>
         <button className="btn btn-success sell"
           disabled={cart.length === 0 || !nasiyaOk || sell.isPending} onClick={() => sell.mutate()}>
@@ -226,7 +281,15 @@ export function Kassa() {
         </button>
       </aside>
       {camera && <CameraScanner onCode={(c) => void byCode(c)} onClose={() => setCamera(false)} />}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {receipt && showReceipt && <ReceiptSheet r={receipt} onClose={() => setShowReceipt(false)} />}
+      {toast && (
+        <div className="toast" role="status">{toast}
+          {receipt && /^(Sotildi|Internet yo'q)/.test(toast) && (
+            <button className="btn btn-ghost toast-act" onClick={() => { setShowReceipt(true); setToast(''); }}>
+              <ReceiptText size={16} aria-hidden />Chek</button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
