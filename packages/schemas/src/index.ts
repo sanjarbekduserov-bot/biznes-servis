@@ -69,19 +69,27 @@ export const SaleCreate = z.object({
   customer: CustomerRef.optional(),
   due_date: IsoDate.optional(),
   offline_created_at: z.string().datetime({ offset: true }).optional(),
+  discount: Money.optional(),                              // chegirma, so'mda
 }).refine((s) => s.payment_type !== 'nasiya' || !!s.customer, {
   message: 'Nasiya uchun mijoz kerak', path: ['customer'],
 });
 export type SaleCreate = z.infer<typeof SaleCreate>;
 
 export const SaleResult = z.object({
-  id: Uuid, total: z.number(), profit: z.number(), payment_type: PaymentType,
+  id: Uuid, total: z.number(), profit: z.number(), payment_type: PaymentType, discount: z.number().optional(),
   customer_id: Uuid.nullable(), due_date: z.string().nullable(), created_at: z.string(),
   replayed: z.boolean().optional(),
 });
 export type SaleResult = z.infer<typeof SaleResult>;
 
 export const SaleCancel = z.object({ reason: z.string().trim().min(2).max(300) });
+
+// Qisman qaytarish: sotuvdagi ayrim tovarlar
+export const SaleReturn = z.object({
+  reason: z.string().trim().min(2).max(300),
+  items: z.array(z.object({ product_id: Uuid, qty: Qty })).min(1).max(200),
+});
+export type SaleReturn = z.infer<typeof SaleReturn>;
 
 // ---- kirim
 export const PurchaseCreate = z.object({
@@ -159,6 +167,7 @@ export const SettingsUpdate = z.object({
   report_hour: z.number().int().min(0).max(23).optional(),
   reminder_hour: z.number().int().min(0).max(23).optional(),
   work_days: z.number().int().min(1).max(31).optional(),     // oylik hisob: oydagi ish kunlari
+  max_discount_pct: z.number().int().min(0).max(100).optional(), // kassir chegirmasi chegarasi, %
 });
 
 // ---- 3-bosqich: Xodimlar moduli

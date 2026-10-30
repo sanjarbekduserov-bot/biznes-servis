@@ -86,6 +86,12 @@ export const MESSAGES: Record<string, string> = {
   price_required: 'Sotuv narxi kerak',
   already_imported: "Bu mijozning boshlang'ich qarzi avval yuklangan",
   invalid_sheet: "Google Sheets havolasi noto'g'ri",
+  qty_whole: "Donali tovar faqat butun son bilan sotiladi",
+  due_date_past: "Muddat bugundan oldin bo'lishi mumkin emas",
+  invalid_discount: "Chegirma sotuv summasidan oshmasin",
+  discount_too_big: "Chegirma ruxsat etilgan foizdan katta. Do'kon egasidan so'rang",
+  return_too_much: "Sotilgandan ko'p qaytarib bo'lmaydi",
+  return_all: "Hamma tovar qaytarilsa — sotuvni bekor qiling",
   try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };
@@ -128,6 +134,9 @@ const STATUS: Record<string, number> = {
   branch_exists: 409,
   branch_has_stock: 409,
   main_branch: 409,
+  discount_too_big: 403,
+  return_too_much: 409,
+  return_all: 409,
   not_found: 404,
   forbidden: 403,
 };

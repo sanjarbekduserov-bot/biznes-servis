@@ -14,7 +14,8 @@ export async function handle(db: pg.Pool, topic: string, job: EventJob, tg?: Tel
   await db.query('SELECT sheets_touch($1)', [job.tenant_id]);
   switch (topic) {
     case 'sale.created':
-    case 'sale.cancelled': {
+    case 'sale.cancelled':
+    case 'sale.returned': {
       const day = job.payload.day as string;
       await db.query('SELECT refresh_daily_stats($1, $2::date)', [job.tenant_id, day]);
       return;
