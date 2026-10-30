@@ -42,7 +42,10 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    muddati o'tganlarni hisobdan chiqarish. IndexedDB ochilishi osilsa — 3 s da xotira zaxirasi. Demo: kod `dorixona`.
 13. Ishlab chiqarish moduli (019): texnologik karta (prod_bom_items, 1 dona uchun), buyurtma reja → jarayonda → bajarildi
    (prod_order_complete: xom ashyo chiqadi, mahsulot kiradi, tannarx = (xom ashyo + qo'shimcha) / chiqqan, o'rtacha buy_price).
-   Demo: kod `nonvoyxona`. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   Demo: kod `nonvoyxona`.
+14. O'quv markazi moduli (020): guruhlar (o'qituvchi, kunlar, oylik narx), o'quvchilar (chegirma %), davomat jurnali
+   (31 kun orqaga), hisob: guruhda bo'lgan har oy uchun to'liq narx (edu_charged), qarz = hisoblangan − to'langan (edu_balance),
+   to'lov idempotent. Rol teacher — faqat o'z guruhlari (API groupGuard). Demo: kod `oquv`. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

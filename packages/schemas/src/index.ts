@@ -14,13 +14,13 @@ export const Flag = z.enum(['0', '1', 'true', 'false']).optional().transform((v)
 export const PaymentType = z.enum(['naqd', 'karta', 'click_payme', 'nasiya']);
 export type PaymentType = z.infer<typeof PaymentType>;
 export const Unit = z.enum(['dona', 'kg', 'litr', 'metr', 'quti']);
-export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent']);
+export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher']);
 export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
-  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti',
+  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi",
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -32,6 +32,7 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   wholesale: { name: 'Ulgurji savdo', about: 'narx turlari, qarz limiti, buyurtma → yetkazish, savdo agentlari' },
   pharmacy: { name: 'Dorixona', about: "dori ma'lumoti, analoglar, retseptli dori va jurnal, muddati o'tganlar" },
   production: { name: 'Ishlab chiqarish', about: 'texnologik karta, ishlab chiqarish buyurtmasi, xom ashyo sarfi, tannarx' },
+  education: { name: "O'quv markazi", about: "guruhlar, o'quvchilar, davomat jurnali, oylik to'lov va qarzdorlar" },
 };
 // Soha shabloni: yangi do'kon yaratilganda soha tanlanadi — modullar avtomatik
 export const INDUSTRIES = {
@@ -41,6 +42,7 @@ export const INDUSTRIES = {
   services: { name: "Xizmat ko'rsatish: salon, ustaxona", modules: ['shop', 'services', 'crm', 'staff'] },
   pharmacy: { name: 'Dorixona', modules: ['shop', 'pharmacy', 'staff'] },
   production: { name: 'Ishlab chiqarish: nonvoyxona, sex', modules: ['shop', 'production', 'staff'] },
+  education: { name: "O'quv markazi, kurslar", modules: ['shop', 'education', 'staff'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
 export type Role = z.infer<typeof Role>;
@@ -419,3 +421,25 @@ export const ProdOrderSave = z.object({
 });
 export const ProdOrderStatus = z.object({ status: z.enum(['in_progress', 'cancelled']) });
 export const ProdOrderComplete = z.object({ produced_qty: Qty, extra_cost: Money.optional() });
+
+// ---- o'quv markazi (020)
+const EduText = (n: number) => z.string().trim().max(n);
+export const EduGroupSave = z.object({
+  name: z.string().trim().min(1).max(120).optional(), subject: EduText(120).optional(), teacher_id: Uuid.nullable().optional(),
+  fee: Money.optional(), days: z.array(z.number().int().min(1).max(7)).max(7).optional(),
+  start_time: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(), room: EduText(60).optional(), archived: z.boolean().optional(),
+});
+export const EduStudentSave = z.object({
+  name: z.string().trim().min(1).max(120).optional(), phone: EduText(20).optional(), parent_name: EduText(120).optional(),
+  parent_phone: EduText(20).optional(), note: EduText(500).optional(), archived: z.boolean().optional(),
+  group_id: Uuid.optional(), discount_pct: z.number().int().min(0).max(100).optional(),
+});
+export const EduEnroll = z.object({ student_id: Uuid, joined_on: IsoDate.optional(), discount_pct: z.number().int().min(0).max(100).optional() });
+export const EduUnenroll = z.object({ student_id: Uuid, left_on: IsoDate.optional() });
+export const EduAttendance = z.object({
+  day: IsoDate, items: z.array(z.object({ student_id: Uuid, status: z.enum(['present', 'absent', 'late']) })).min(1).max(100),
+});
+export const EduPayment = z.object({
+  student_id: Uuid, group_id: Uuid.optional(), month: IsoDate.optional(), amount: Money.refine((v) => v > 0),
+  payment_type: z.enum(['naqd', 'karta', 'click_payme']), note: EduText(300).optional(),
+});

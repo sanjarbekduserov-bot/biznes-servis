@@ -936,3 +936,33 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 /* Ishlab chiqarish (019) */
 .prod-need { gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .prod-need.short { color: var(--anor); }
+
+/* O'quv markazi (020) */
+.edu-groups { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.edu-group { display: grid; gap: 6px; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 14px; }
+.edu-group .row { gap: 8px; }
+.edu-group.today { border-color: var(--feruza); }
+.edu-days { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.edu-days i { font-style: normal; font-size: 12px; padding: 2px 6px; border-radius: 6px; background: var(--line); color: var(--muted); }
+.edu-days i.on { background: var(--lazurit-soft); color: var(--lazurit-ink); font-weight: 600; }
+.edu-days small { margin-left: 6px; }
+.edu-journal { display: grid; gap: 2px; }
+.edu-jrow { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.edu-jrow .who { display: grid; min-width: 0; }
+.edu-jrow .who small { font-size: 12px; }
+.edu-jrow .seg { display: flex; gap: 4px; }
+.edu-jrow .seg .chip { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.edu-jrow .seg .m-absent[aria-pressed="true"] { border-color: var(--anor); background: var(--anor-soft); color: var(--anor); }
+.edu-jrow .seg .m-late[aria-pressed="true"] { border-color: var(--zafaron); background: var(--zafaron-soft); color: var(--zafaron); }
+@media (max-width: 560px) {
+  .edu-jrow { grid-template-columns: 34px 1fr auto; }
+  .edu-jrow .seg { grid-column: 1 / -1; }
+  .edu-jrow .seg .chip { flex: 1; }
+}
+.edu-add { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+.edu-srow { grid-template-columns: 1fr auto auto; cursor: default; }
+.edu-srow .linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.sale-row.cancelled { opacity: .55; }
+.edu-h { margin: 10px 0 2px; font-size: 15px; }
+.edu-enr { gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+.edu-enr.left { opacity: .55; }

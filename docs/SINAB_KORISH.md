@@ -57,6 +57,8 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 
 **Demo nonvoyxona (ishlab chiqarish moduli):** kod `nonvoyxona` — egasi +998900000051 / 1111, sotuvchi +998900000052 / 2222.
 
+**Demo o'quv markazi:** kod `oquv` — egasi +998900000061 / 1111, o'qituvchilar +998900000062 / 2222 va +998900000063 / 3333, administrator +998900000064 / 2222.
+
 **Demo ulgurji ombor (ulgurji savdo moduli):** kod `ulgurji` — egasi +998900000031 / 1111, agent +998900000032 / 2222, omborchi +998900000033 / 3333.
 
 **Demo salon (xizmat ko'rsatish moduli):** kod `salon` — egasi +998900000021 / 1111, ustalar +998900000022 / 2222 va +998900000023 / 3333.
@@ -137,6 +139,14 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Buyurtmalar: "To'y buyurtmasi" (10 tort) — qizil "yetmaydi: Tuxum"; bajarib bo'lmaydi
 - [ ] Bulochka (jarayonda) → "Bajarildi": chiqqan sonini va qo'shimcha xarajatni yozing — 1 dona tannarxi chiqadi, un ombordan kamayadi, bulochka qo'shiladi
 - [ ] Yangi buyurtma: mahsulot va sonini tanlang — kerakli xom ashyo va ombordagi qoldiq ko'rinadi
+
+**O'quv markazi (kod `oquv`)**
+- [ ] O'quvchilar: yuqorida "Shu oy to'landi", "Qarz", qarzdorlar soni; "Qarzdorlar" — eng ko'p qarzi bor birinchi
+- [ ] O'quvchi qatorida "To'lov" — summa qarzdan avtomatik, oy va to'lov turi; qolgan qarz chiqadi
+- [ ] O'quvchini bosing: guruhlari, keldi/kelmadi soni, to'lovlar tarixi; to'lovni bekor qilish (faqat egasi)
+- [ ] Guruhlar → guruhni bosing → jurnal: har o'quvchiga Keldi / Kechikdi / Kelmadi → "Saqlash"; sana o'zgartirib o'tgan darsni ham yozsa bo'ladi
+- [ ] Guruhga o'quvchi qo'shish (chegirma % bilan), guruhdan chiqarish — keyingi oydan to'lov hisoblanmaydi
+- [ ] O'qituvchi (+998900000062 / 2222) bilan kiring: faqat o'z guruhlari, qarzlarni ko'rmaydi
 
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
