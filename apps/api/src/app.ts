@@ -32,6 +32,7 @@ import { sheetsRoutes } from './routes/sheets.js';
 import { importRoutes } from './routes/import.js';
 import { branchRoutes } from './routes/branches.js';
 import { shiftRoutes } from './routes/shifts.js';
+import { restaurantRoutes } from './routes/restaurant.js';
 
 export interface Deps {
   config: Config;
@@ -161,6 +162,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(importRoutes, { prefix: '/v1' });
   await app.register(branchRoutes, { prefix: '/v1' });
   await app.register(shiftRoutes, { prefix: '/v1' });
+  await app.register(restaurantRoutes, { prefix: '/v1' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
 
   return app;

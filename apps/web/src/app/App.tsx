@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -16,6 +16,9 @@ import { Purchase } from '../modules/shop/Purchase';
 import { Debts } from '../modules/shop/Debts';
 import { Reports } from '../modules/shop/Reports';
 import { Sales } from '../modules/shop/Sales';
+import { ROLE_LABELS } from '@biznes/schemas';
+import { Hall } from '../modules/restaurant/Hall';
+import { Kitchen } from '../modules/restaurant/Kitchen';
 import { Expenses } from '../modules/shop/Expenses';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
@@ -32,6 +35,9 @@ import { GlobalSearch, Notifications } from './Topbar';
 // group — kompyuterdagi chap menyuda guruh nomi.
 interface Route { path: string; title: string; short: string; perm: string; module?: string; group: string; icon: LucideIcon; el: ReactElement }
 const ROUTES: Route[] = [
+  // Restoran moduli (015): ofitsiant zaldan, oshpaz oshxonadan boshlaydi
+  { path: '#/zal', title: 'Zal', short: 'Zal', perm: 'restaurant.order', module: 'restaurant', group: 'Restoran', icon: UtensilsCrossed, el: <Hall /> },
+  { path: '#/oshxona', title: 'Oshxona', short: 'Oshxona', perm: 'restaurant.kitchen', module: 'restaurant', group: 'Restoran', icon: ChefHat, el: <Kitchen /> },
   { path: '#/', title: 'Bosh sahifa', short: 'Bosh', perm: 'report.read', module: 'shop', group: "Do'kon", icon: LayoutDashboard, el: <Dashboard /> },
   { path: '#/kassa', title: 'Kassa', short: 'Kassa', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ShoppingBasket, el: <Kassa /> },
   { path: '#/davomat', title: 'Davomat', short: 'Davomat', perm: 'attendance.self', module: 'staff', group: 'Jamoa', icon: Fingerprint, el: <MyAttendance /> },
@@ -46,8 +52,8 @@ const ROUTES: Route[] = [
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
-const GROUP_ORDER = ["Do'kon", 'Mijozlar', 'Jamoa', 'Boshqaruv'];
-const ROLE_NAMES: Record<string, string> = { owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim' };
+const GROUP_ORDER = ['Restoran', "Do'kon", 'Mijozlar', 'Jamoa', 'Boshqaruv'];
+const ROLE_NAMES: Record<string, string> = ROLE_LABELS;
 const MOBILE_SLOTS = 4;   // telefonda pastki menyuda 4 ta bo'lim + "Menyu"
 
 function useHash() {

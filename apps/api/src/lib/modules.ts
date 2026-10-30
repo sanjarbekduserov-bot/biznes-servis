@@ -1,6 +1,7 @@
 // Mijozning yoqilgan modullari (tenants.modules) — 30 soniya keshlanadi.
 // Admin modulni o'zgartirsa kesh darhol tozalanadi (shu jarayonda); boshqa nusxalarda 30 s ichida yangilanadi.
-export type Module = 'shop' | 'staff' | 'crm';
+import type { ModuleId } from '@biznes/schemas';
+export type Module = ModuleId;
 
 const TTL_MS = 30_000;
 const cache = new Map<string, { at: number; modules: string[] }>();

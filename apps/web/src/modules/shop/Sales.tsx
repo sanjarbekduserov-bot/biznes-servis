@@ -18,7 +18,7 @@ const dateTime = (iso: string) => `${new Date(iso).toLocaleDateString('uz-UZ')} 
 export interface ReceiptItem { product_id?: string; name: string; unit: string; qty: number; returned_qty?: number; price: number; amount: number }
 export interface ReceiptData {
   id?: string; tenant_name: string; created_at: string; cashier_name?: string; customer_name?: string | null;
-  payment_type: PaymentType; items: ReceiptItem[]; discount: number; total: number; returned?: number;
+  payment_type: PaymentType; items: ReceiptItem[]; discount: number; total: number; returned?: number; service?: number;
   due_date?: string | null; status?: 'done' | 'cancelled'; cancel_reason?: string | null; offline?: boolean;
 }
 interface SaleRow { id: string; created_at: string; payment_type: PaymentType; total: number; discount: number; returned: number;
@@ -45,7 +45,9 @@ export function Receipt({ r }: { r: ReceiptData }) {
         </tbody>
       </table>
       <dl>
-        {r.discount > 0 && <><dt>Summa</dt><dd className="num">{som(gross)}</dd><dt>Chegirma</dt><dd className="num">−{som(r.discount)}</dd></>}
+        {(r.discount > 0 || (r.service ?? 0) > 0) && <><dt>Summa</dt><dd className="num">{som(gross)}</dd></>}
+        {r.discount > 0 && <><dt>Chegirma</dt><dd className="num">−{som(r.discount)}</dd></>}
+        {r.service ? <><dt>Xizmat haqi</dt><dd className="num">{som(r.service)}</dd></> : null}
         {r.returned ? <><dt>Qaytarilgan</dt><dd className="num">{som(r.returned)}</dd></> : null}
         <dt><b>Jami</b></dt><dd className="num"><b>{som(r.total)}</b></dd>
         <dt>To'lov</dt><dd>{PAY_LABEL[r.payment_type]}</dd>

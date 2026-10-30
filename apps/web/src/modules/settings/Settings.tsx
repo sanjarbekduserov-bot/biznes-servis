@@ -1,25 +1,29 @@
 import { useState, type ReactElement } from 'react';
-import { Building2, FileUp, Send, Sheet, Store, Users as UsersIcon, type LucideIcon } from 'lucide-react';
+import { Building2, FileUp, Send, Sheet, Store, Users as UsersIcon, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { Avatar } from '../../shared/ui/kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
 import { phoneFmt } from '../../shared/format';
+import { ROLE_LABELS } from '@biznes/schemas';
+import { RestaurantSettings } from '../restaurant/RestSettings';
 
-import type { TenantInfo as Tenant } from '../../shared/tenant';
+import { useTenant, type TenantInfo as Tenant } from '../../shared/tenant';
 import { ImportCard } from '../import/Import';
 import { BranchesCard, UserBranchSelect } from './Branches';
 interface User { id: string; name: string; phone: string; role: string; status: string; locked: boolean; branch_id: string | null }
 interface Device { id: string; name: string; approved: boolean; user_name: string; created_at: string }
 
-const ROLES: Record<string, string> = { owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim' };
+const ROLES: Record<string, string> = ROLE_LABELS;
 
 // Sozlamalar: do'kon, foydalanuvchilar, qurilmalar, Telegram (TZ 2.0, 2.2 va 6.2; TZ 1.0, 6.6).
 export function Settings() {
   const can = useAuth((s) => s.can);
+  const modules = useTenant().data?.modules ?? [];
   const sections: { id: string; title: string; icon: LucideIcon; show: boolean; el: ReactElement }[] = [
     { id: 'dokon', title: "Do'kon", icon: Store, show: true, el: <ShopSettings canEdit={can('tenant.manage')} /> },
     { id: 'foydalanuvchilar', title: 'Foydalanuvchilar', icon: UsersIcon, show: can('user.manage'), el: <><PendingDevices /><Users /></> },
+    { id: 'restoran', title: 'Restoran', icon: UtensilsCrossed, show: can('restaurant.manage') && modules.includes('restaurant'), el: <RestaurantSettings /> },
     { id: 'filiallar', title: 'Filiallar', icon: Building2, show: can('tenant.manage'), el: <BranchesCard /> },
     { id: 'telegram', title: 'Telegram', icon: Send, show: can('tenant.manage'), el: <Telegram /> },
     { id: 'import', title: 'Eski fayldan yuklash', icon: FileUp, show: can('import.run'), el: <ImportCard /> },

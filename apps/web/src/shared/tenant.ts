@@ -5,7 +5,7 @@ import { api } from './api/client';
 export interface TenantInfo {
   name: string; slug: string; plan: string; status: 'active' | 'readonly' | 'blocked';
   timezone: string; modules: string[]; subscription_until: string | null;
-  settings: { nasiya_days: number; payable_days: number; report_hour: number; reminder_hour: number; work_days?: number; max_discount_pct?: number };
+  settings: { nasiya_days: number; payable_days: number; report_hour: number; reminder_hour: number; work_days?: number; max_discount_pct?: number; service_pct?: number };
 }
 
 export function useTenant(enabled = true) {

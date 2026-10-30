@@ -50,6 +50,9 @@ Egasi bilan kirib, **Sozlamalar → Tasdiq kutayotgan qurilmalar → Tasdiqlash*
 `ipconfig` yozing (masalan `192.168.1.5`), telefonda `http://192.168.1.5:5173` oching.
 Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlaydi; sinovda kod qo'lda yoziladi yoki USB skaner ishlatiladi.
 
+**Demo kafe (restoran moduli):** kod `kafe` — egasi +998900000011 / 1111, ofitsiant +998900000012 / 2222, oshpaz +998900000013 / 3333.
+Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqlaydi.
+
 ## 4. Nimalarni sinab ko'rish kerak (ro'yxat)
 
 **Kassa (egasi yoki kassir)**
@@ -93,6 +96,13 @@ Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlayd
 - [ ] Bugungi ishlar (muddati o'tgan vazifa bor), "Bajarildi"
 - [ ] Buyurtmalar doskasi: kompyuterda sichqoncha bilan bosqichdan bosqichga sudrash
 - [ ] Yangi buyurtma, mijoz kartasi, to'lov
+
+**Restoran (kod `kafe`)**
+- [ ] Ofitsiant: Zal → bo'sh stolni bosing → "Taom qo'shish" → taomlar, izoh → "Oshxonaga yuborish"
+- [ ] Oshpaz: Oshxona → "Boshlash", "Tayyor" — zalda stolda "tayyor" belgisi chiqadi; ofitsiant "Berildi"
+- [ ] To'lov: xizmat haqi 10% avtomatik, chegirma, chek; stol bo'shaydi; Tovarlarda masalliqlar kamaygan
+- [ ] Egasi: Tovarlar → taom → "Retsept" (masalliqlar, tannarx); Sozlamalar → Restoran: stollar, xizmat haqi
+- [ ] Super-admin: yangi do'kon → "Soha: Restoran, kafe" — restoran modullari o'zi yoqiladi
 
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish

@@ -44,7 +44,7 @@ export async function saleRoutes(app: FastifyInstance) {
   }, async (req) => {
     const all = req.auth!.perms.includes('sale.read_all');
     const row = await withTenant(db, ctxOf(req), async (tx) => (await tx.query(
-      `SELECT s.id, s.created_at, s.payment_type, s.total, s.discount, s.returned, s.profit, s.status, s.cancel_reason,
+      `SELECT s.id, s.created_at, s.payment_type, s.total, s.discount, s.service, s.returned, s.profit, s.status, s.cancel_reason,
               s.due_date, c.name AS customer_name, u.name AS cashier_name, t.name AS tenant_name,
               coalesce((SELECT jsonb_agg(jsonb_build_object('product_id', i.product_id, 'name', p.name, 'unit', p.unit,
                           'qty', i.qty, 'returned_qty', i.returned_qty, 'price', i.price, 'amount', i.amount) ORDER BY i.line_no)

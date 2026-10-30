@@ -18,6 +18,8 @@ import { ShiftBar } from './Shift';
 import { SUB, fromSub, isWeighed, parseNum, toSub } from './weight';
 
 interface Line { product: Product; qty: number }
+// Qoldig'i yuritilmaydigan tovar (retseptli taom, xizmat): qoldiq tekshirilmaydi, masalliqlarni server tekshiradi
+const untracked = (p: Product) => p.track_stock === false || p.has_recipe === true;
 const WHOLE = new Set(['dona', 'quti']);   // donali tovar — faqat butun son
 const toNum = (v: string) => Number(v.replace(/\s/g, '').replace(',', '.'));
 const PAYS: { id: PaymentType; label: string }[] = [
@@ -107,7 +109,7 @@ export function Kassa() {
       const i = c.findIndex((l) => l.product.id === p.id);
       const cur = i >= 0 ? c[i]!.qty : 0;
       const next = Math.round((cur + n) * 1000) / 1000;
-      if (next > p.stock) { flash(`«${p.name}» omborda faqat ${qty(p.stock)}`); return c; }
+      if (!untracked(p) && next > p.stock) { flash(`«${p.name}» omborda faqat ${qty(p.stock)}`); return c; }
       if (next <= 0) return c.filter((l) => l.product.id !== p.id);
       if (i < 0) return [...c, { product: p, qty: next }];
       return c.map((l, j) => (j === i ? { ...l, qty: next } : l));
@@ -128,7 +130,7 @@ export function Kassa() {
     if (!Number.isFinite(n) || n < 0) return;
     if (WHOLE.has(p.unit)) n = Math.round(n);
     n = Math.round(n * 1000) / 1000;
-    if (n > p.stock) { flash(`«${p.name}» omborda faqat ${qty(p.stock)}`); n = p.stock; }
+    if (!untracked(p) && n > p.stock) { flash(`«${p.name}» omborda faqat ${qty(p.stock)}`); n = p.stock; }
     setCart((c) => (n === 0 ? c.filter((l) => l.product.id !== p.id) : c.map((l) => (l.product.id === p.id ? { ...l, qty: n } : l))));
   }
 
@@ -249,10 +251,10 @@ export function Kassa() {
         <div className="grid">
           {shown.map((p) => (
             <button key={p.id} className={`btn prod${p.stock <= p.min_stock ? ' low' : ''}${inCart.has(p.id) ? ' in-cart' : ''}`}
-              onClick={() => pick(p)} disabled={p.stock <= 0}>
+              onClick={() => pick(p)} disabled={!untracked(p) && p.stock <= 0}>
               <span>{p.name}</span>
               <span className="num">{som(p.sell_price)}</span>
-              <span className="stock muted num">Qoldiq: {qty(p.stock)} {p.unit}</span>
+              <span className="stock muted num">{untracked(p) ? (p.has_recipe ? 'Retsept bo\'yicha' : ' ') : `Qoldiq: ${qty(p.stock)} ${p.unit}`}</span>
               {inCart.has(p.id) && <span className="count num" aria-hidden>{qty(inCart.get(p.id)!)}</span>}
             </button>
           ))}
