@@ -966,3 +966,28 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .edu-h { margin: 10px 0 2px; font-size: 15px; }
 .edu-enr { gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
 .edu-enr.left { opacity: .55; }
+
+/* Loyihalar (021) */
+.proj-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.proj-card { display: grid; gap: 6px; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 14px; }
+.proj-card .row { gap: 8px; }
+.proj-card.late { border-color: var(--anor); }
+.proj-progress { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.proj-sheet { max-width: 760px; }
+.proj-sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.proj-sum > div { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); }
+.proj-sum small { color: var(--muted); font-size: 12px; }
+.proj-list { display: grid; gap: 6px; }
+.proj-task { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.proj-task .who { display: grid; min-width: 0; }
+.proj-task.s-done .who b { text-decoration: line-through; color: var(--muted); }
+.proj-check { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--muted); background: var(--surface);
+  display: grid; place-items: center; cursor: pointer; color: #fff; padding: 0; }
+.proj-task.s-done .proj-check { background: var(--feruza); border-color: var(--feruza); }
+.proj-task.s-doing .proj-check { border-color: var(--lazurit); }
+.proj-check .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lazurit); }
+.proj-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.proj-add > .input:not(.num) { flex: 1; min-width: 160px; }
+.proj-costform { display: grid; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.proj-line { gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+.proj-line.off { opacity: .55; }

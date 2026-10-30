@@ -38,6 +38,7 @@ import { wholesaleRoutes } from './routes/wholesale.js';
 import { pharmacyRoutes } from './routes/pharmacy.js';
 import { productionRoutes } from './routes/production.js';
 import { educationRoutes } from './routes/education.js';
+import { projectsRoutes } from './routes/projects.js';
 
 export interface Deps {
   config: Config;
@@ -173,6 +174,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(pharmacyRoutes, { prefix: '/v1' });
   await app.register(productionRoutes, { prefix: '/v1' });
   await app.register(educationRoutes, { prefix: '/v1' });
+  await app.register(projectsRoutes, { prefix: '/v1' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
 
   return app;

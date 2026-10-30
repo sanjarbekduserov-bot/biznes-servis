@@ -45,7 +45,10 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    Demo: kod `nonvoyxona`.
 14. O'quv markazi moduli (020): guruhlar (o'qituvchi, kunlar, oylik narx), o'quvchilar (chegirma %), davomat jurnali
    (31 kun orqaga), hisob: guruhda bo'lgan har oy uchun to'liq narx (edu_charged), qarz = hisoblangan − to'langan (edu_balance),
-   to'lov idempotent. Rol teacher — faqat o'z guruhlari (API groupGuard). Demo: kod `oquv`. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   to'lov idempotent. Rol teacher — faqat o'z guruhlari (API groupGuard). Demo: kod `oquv`.
+15. Loyihalar moduli (021): loyiha (shartnoma, byudjet, muddat, prorab), vazifalar (og'irlik bo'yicha bajarilish foizi),
+   xarajatlar (material ombordan — stock_moves 'loyiha', bekor qilinsa qaytadi; ish haqi, texnika, boshqa), mijoz to'lovlari,
+   proj_summary (foyda, kassa, mijoz qarzi). Rol foreman — o'z obyektlari, pul ko'rsatkichlarisiz. Demo: kod `qurilish`. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 
