@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ProductCreate, type Product } from '@biznes/schemas';
 import { ApiError, api } from '../../shared/api/client';
-import { ArrowLeftRight, ClipboardCheck, Package, PackageOpen, Pencil, Plus, Search, TrendingUp, Warehouse } from 'lucide-react';
+import { ArrowLeftRight, CalendarClock, ClipboardCheck, Package, PackageOpen, Pencil, Plus, Search, TrendingUp, Warehouse } from 'lucide-react';
 import { qty, som, somShort } from '../../shared/format';
 import { Empty, Kpi, toneOf } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
@@ -12,8 +12,11 @@ import { TransferForm, useNeedBranch } from '../settings/Branches';
 
 const UNITS = ['dona', 'kg', 'litr', 'metr', 'quti'] as const;
 type Form = { code: string; name: string; category: string; unit: (typeof UNITS)[number]; buy_price: string;
-  sell_price: string; min_stock: string; initial_stock: string; barcode: string };
-const empty: Form = { code: '', name: '', category: '', unit: 'dona', buy_price: '', sell_price: '', min_stock: '0', initial_stock: '0', barcode: '' };
+  sell_price: string; min_stock: string; initial_stock: string; barcode: string;
+  pack_unit: string; pack_size: string; pack_barcode: string };
+const empty: Form = { code: '', name: '', category: '', unit: 'dona', buy_price: '', sell_price: '', min_stock: '0', initial_stock: '0', barcode: '',
+  pack_unit: '', pack_size: '', pack_barcode: '' };
+interface Expiring { product_id: string; name: string; unit: string; expiry_date: string; qty: number; days_left: number }
 
 // Tovarlar (TZ 1.0, 6.1): ro'yxat, qidiruv, "Kam qolgan", qo'shish/tahrirlash, inventarizatsiya.
 export function Products() {
@@ -23,6 +26,8 @@ export function Products() {
   const params = new URLSearchParams(location.hash.split('?')[1]);
   const [q, setQ] = useState(params.get('q') ?? '');
   const [low, setLow] = useState(params.get('low') === '1');
+  const [expiry, setExpiry] = useState(params.get('expiry') === '1');
+  const exp = useQuery({ queryKey: ['expiring', 30], queryFn: () => api<Expiring[]>('/v1/products/expiring?days=30') });
   const [edit, setEdit] = useState<Product | 'new' | null>(null);
   const [adjust, setAdjust] = useState<Product | null>(null);
   const [transfer, setTransfer] = useState<Product | null>(null);
@@ -56,12 +61,30 @@ export function Products() {
         <label className="search"><Search size={18} aria-hidden />
           <input className="input" placeholder="Nomi, kodi yoki shtrix-kod" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Qidirish" /></label>
         <button className="btn chip" aria-pressed={low} onClick={() => setLow(!low)}><PackageOpen size={16} aria-hidden />Kam qolgan</button>
+        <button className="btn chip" aria-pressed={expiry} onClick={() => setExpiry(!expiry)}><CalendarClock size={16} aria-hidden />Muddati
+          {(exp.data?.length ?? 0) > 0 && <span className="badge badge-warn">{exp.data!.length}</span>}</button>
         {canWrite && <button className="btn btn-primary" onClick={() => setEdit('new')}><Plus size={18} aria-hidden />Tovar</button>}
       </div>
       {cats.length > 1 && (
         <div className="cats">
           <button className="btn chip" aria-pressed={!cat} onClick={() => setCat('')}>Hammasi</button>
           {cats.map((c) => <button key={c} className="btn chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>)}
+        </div>
+      )}
+      {expiry && (
+        <div className="card" style={{ marginBottom: 12 }}>
+          <div className="card-title"><h2>Yaroqlilik muddati (30 kun ichida)</h2></div>
+          {exp.data?.length === 0 && <p className="muted">Muddati yaqin tovar yo'q. Kirimda muddatni yozsangiz, shu yerda ko'rinadi.</p>}
+          <div className="list">
+            {exp.data?.map((e) => (
+              <div key={`${e.product_id}-${e.expiry_date}`} className="sale-row" style={{ cursor: 'default', padding: '6px 0' }}>
+                <span className="num muted">{e.expiry_date.slice(8)}.{e.expiry_date.slice(5, 7)}</span>
+                <span className="who">{e.name}<small className="num">{qty(e.qty)} {e.unit}</small></span>
+                <span className={`badge ${e.days_left < 0 ? 'badge-bad' : e.days_left <= 3 ? 'badge-warn' : 'badge-ok'}`}>
+                  {e.days_left < 0 ? `${-e.days_left} kun o'tgan` : e.days_left === 0 ? 'bugun' : `${e.days_left} kun`}</span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
       {needBranch && <p className="banner">Qoldiq — barcha filiallar jami. Sanoq va ko'chirish uchun yuqorida filialni tanlang.</p>}
@@ -145,7 +168,12 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
     code: product.code, name: product.name, category: product.category, unit: product.unit,
     buy_price: String(product.buy_price), sell_price: String(product.sell_price),
     min_stock: String(product.min_stock), initial_stock: '0', barcode: '',
+    pack_unit: product.pack_unit ?? '', pack_size: product.pack_size ? String(product.pack_size) : '', pack_barcode: product.pack_barcode ?? '',
   } : empty);
+  // Qadoq: nomi va hajmi birga; bo'sh bo'lsa — qadoq yo'q
+  const pack = () => (num(f.pack_size) > 0 && f.pack_unit.trim()
+    ? { pack_unit: f.pack_unit.trim(), pack_size: num(f.pack_size), pack_barcode: f.pack_barcode.trim() }
+    : { pack_unit: '', pack_size: 0, pack_barcode: '' });
   const [error, setError] = useState('');
   const [camera, setCamera] = useState(false);
   const set = (k: keyof Form) => (e: { target: { value: string } }) => { setF({ ...f, [k]: e.target.value }); setLossOk(false); };
@@ -159,14 +187,14 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
       if (product) {
         await api(`/v1/products/${product.id}`, { method: 'PATCH', body: JSON.stringify({
           name: f.name, category: f.category, unit: f.unit, buy_price: num(f.buy_price),
-          sell_price: num(f.sell_price), min_stock: num(f.min_stock) }) });
+          sell_price: num(f.sell_price), min_stock: num(f.min_stock), ...pack() }) });
         if (f.barcode) await api(`/v1/products/${product.id}/barcodes`, { method: 'POST', body: JSON.stringify({ code: f.barcode }) });
         return;
       }
       const parsed = ProductCreate.safeParse({
         code: f.code, name: f.name, category: f.category, unit: f.unit, buy_price: num(f.buy_price),
         sell_price: num(f.sell_price), min_stock: num(f.min_stock), initial_stock: num(f.initial_stock),
-        barcodes: f.barcode ? [f.barcode] : [],
+        barcodes: f.barcode ? [f.barcode] : [], ...pack(),
       });
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Ma'lumot noto'g'ri");
       await api('/v1/products', { method: 'POST', body: JSON.stringify(parsed.data) });
@@ -194,9 +222,16 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
         <div className="field"><label htmlFor="pk">Kategoriya</label><input id="pk" className="input" value={f.category} onChange={set('category')} /></div>
         <div className="field"><label htmlFor="pu">O'lchov</label>
           <select id="pu" className="input" value={f.unit} onChange={set('unit')}>{UNITS.map((u) => <option key={u}>{u}</option>)}</select></div>
-        <div className="field"><label htmlFor="pb">Kirim narxi (so'm)</label><input id="pb" className="input" inputMode="numeric" value={f.buy_price} onChange={set('buy_price')} /></div>
+        <div className="field"><label htmlFor="pb">{product ? "Tannarx — o'rtacha (so'm)" : "Kirim narxi (so'm)"}</label><input id="pb" className="input" inputMode="numeric" value={f.buy_price} onChange={set('buy_price')} />
+          {product && product.last_buy_price ? <small className="muted">Oxirgi kirim: {som(product.last_buy_price)}. Tannarx har kirimda o'rtachalanadi.</small> : null}</div>
         <div className="field"><label htmlFor="ps">Sotuv narxi (so'm)</label><input id="ps" className="input" inputMode="numeric" value={f.sell_price} onChange={set('sell_price')} />
           {loss && <small className="error">Kirim narxidan past: har birida {som(num(f.buy_price) - num(f.sell_price))} zarar</small>}</div>
+        <fieldset className="pack-fields">
+          <legend className="muted">Qadoq (ixtiyoriy): kirim qutilab, sotuv donalab</legend>
+          <div className="field"><label htmlFor="pq">Nomi</label><input id="pq" className="input" placeholder="quti, blok" value={f.pack_unit} onChange={set('pack_unit')} /></div>
+          <div className="field"><label htmlFor="pz">Ichida ({f.unit})</label><input id="pz" className="input" inputMode="decimal" placeholder="12" value={f.pack_size} onChange={set('pack_size')} /></div>
+          <div className="field"><label htmlFor="pqb">Qadoq shtrix-kodi</label><input id="pqb" className="input" value={f.pack_barcode} onChange={set('pack_barcode')} /></div>
+        </fieldset>
         <div className="field"><label htmlFor="pm">Minimal qoldiq</label><input id="pm" className="input" inputMode="decimal" value={f.min_stock} onChange={set('min_stock')} /></div>
         {!product && <div className="field"><label htmlFor="pi">Boshlang'ich qoldiq</label><input id="pi" className="input" inputMode="decimal" value={f.initial_stock} onChange={set('initial_stock')} /></div>}
         <div className="field"><label htmlFor="pbc">Shtrix-kod {product?.barcodes.length ? `(bor: ${product.barcodes.join(', ')})` : ''}</label>

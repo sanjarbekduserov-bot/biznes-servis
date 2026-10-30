@@ -134,11 +134,16 @@ export function Kassa() {
 
   async function byCode(code: string) {
     try {
-      pick(await api<Product>(`/v1/products/by-barcode/${encodeURIComponent(code)}`));
+      const p = await api<Product>(`/v1/products/by-barcode/${encodeURIComponent(code)}`);
+      // Qadoq (quti) shtrix-kodi — butun qadoq qo'shiladi
+      if (p.scanned_pack && p.pack_size) add(p, p.pack_size); else pick(p);
       setSearch('');
     } catch (e) {
       if (isTemporaryError(e)) {
-        const p = (await all<Product>('products')).find((x) => x.barcodes.includes(code));
+        const cached = await all<Product>('products');
+        const box = cached.find((x) => x.pack_barcode === code && x.pack_size);
+        if (box) { add(box, box.pack_size!); return; }
+        const p = cached.find((x) => x.barcodes.includes(code));
         if (p) { pick(p); return; }
       }
       flash(e instanceof ApiError && e.status === 404 ? `Bunday tovar yo'q: ${code}. Tovarlar bo'limida qo'shing.` : 'Skanerda xato');
@@ -274,7 +279,12 @@ export function Kassa() {
         )}
         {cart.map((l) => (
           <div key={l.product.id} className="cart-line">
-            <span>{l.product.name}<br /><small className="muted num">{som(l.product.sell_price)} / {l.product.unit}</small></span>
+            <span>{l.product.name}<br /><small className="muted num">{som(l.product.sell_price)} / {l.product.unit}</small>
+              {/* Qadoqli tovar: bir bosishda butun quti */}
+              {Boolean(l.product.pack_size) && (
+                <button className="pack-add" onClick={() => add(l.product, l.product.pack_size!)}>
+                  +1 {l.product.pack_unit} ({qty(l.product.pack_size!)})</button>
+              )}</span>
             {/* Tarozi tovari: summani bosish — gramm/summa oynasi (summadan miqdor) */}
             {isWeighed(l.product.unit)
               ? <button className="sum-btn num" aria-label={`${l.product.name}: summani kiritish`} onClick={() => setWeigh(l.product)}>

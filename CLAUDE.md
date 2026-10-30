@@ -29,7 +29,8 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    Barcha ekranlar: KPI kartalar, jadvallar, avatarlar. API: `/v1/crm/stats`, `/v1/attendance/range`.
 6. Kassa tuzatishlari (012): chegirma, qisman qaytarish, chek, "Sotuvlar" bo'limi, internetsiz kirish, tarozi tovari (gramm/summa).
 7. ERPNext tahlili (`docs/ERPNEXT_TAHLIL.md` — yo'l xaritasi). 1-navbat bajarildi (013): kassa smenasi (Z-hisobot), xarajatlar, sof foyda.
-   Keyingisi: o'rtacha tannarx, birlik konvertatsiyasi (quti→dona), partiya va yaroqlilik muddati.
+8. 2-navbat bajarildi (014): o'rtacha tannarx, qadoq (quti→dona, qadoq shtrix-kodi), yaroqlilik muddati (FIFO, Telegram).
+   Keyingisi: soha modullari (docs/ERPNEXT_TAHLIL.md, 3-bo'lim) — avval modullar reestri va soha shabloni.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

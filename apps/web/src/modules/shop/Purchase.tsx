@@ -8,7 +8,8 @@ import { Avatar, Empty, toneOf } from '../../shared/ui/kit';
 import { useBarcodeScanner } from '../../shared/useBarcodeScanner';
 import { CameraScanner } from '../../shared/CameraScanner';
 
-interface Line { product: Product; qty: string; price: string }
+// pack — miqdor va narx qadoqda (quti) kiritiladi, saqlashda asosiy birlikka aylanadi; exp — yaroqlilik muddati
+interface Line { product: Product; qty: string; price: string; pack: boolean; exp: string }
 
 // Kirim (TZ 1.0, 6.1): tovar → miqdor → kirim narxi; yetkazib beruvchi; nasiya muddati.
 export function Purchase() {
@@ -31,7 +32,10 @@ export function Purchase() {
     api<{ id: string; created_at: string; supplier: string; total: number; payment_type: string }[]>('/v1/purchases') });
 
   const addProduct = (p: Product) => {
-    setLines((l) => (l.some((x) => x.product.id === p.id) ? l : [...l, { product: p, qty: '1', price: String(p.buy_price) }]));
+    const pack = Boolean(p.scanned_pack && p.pack_size);
+    const unitPrice = p.last_buy_price || p.buy_price;
+    setLines((l) => (l.some((x) => x.product.id === p.id) ? l : [...l, {
+      product: p, qty: '1', pack, exp: '', price: String(pack ? Math.round(unitPrice * p.pack_size!) : unitPrice) }]));
     setQ('');
   };
   const byCode = async (code: string) => {
@@ -41,13 +45,23 @@ export function Purchase() {
   useBarcodeScanner((c) => void byCode(c), !camera);
 
   const n = (s: string) => Number(s.replace(/\s/g, '').replace(',', '.'));
+  // Qadoqdan asosiy birlikka: 2 quti × 12 = 24 dona, narx 96 000 / 12 = 8 000
+  const size = (l: Line) => (l.pack && l.product.pack_size ? l.product.pack_size : 1);
+  const setLine = (i: number, patch: Partial<Line>) => setLines((ls) => ls.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const togglePack = (i: number) => setLines((ls) => ls.map((x, j) => {
+    if (j !== i || !x.product.pack_size) return x;
+    const k = x.product.pack_size;
+    return x.pack ? { ...x, pack: false, qty: String(n(x.qty) * k), price: String(Math.round(n(x.price) / k)) }
+      : { ...x, pack: true, qty: String(Math.max(1, Math.round(n(x.qty) / k))), price: String(Math.round(n(x.price) * k)) };
+  }));
   const total = useMemo(() => lines.reduce((s, l) => s + Math.round(n(l.qty) * n(l.price)), 0), [lines]);
   const valid = lines.length > 0 && lines.every((l) => n(l.qty) > 0 && n(l.price) >= 0) && (pay !== 'nasiya' || supplier.trim());
 
   const save = useMutation({
     mutationFn: () => post<{ total: number }>('/v1/purchases', {
       payment_type: pay, supplier: supplier.trim(),
-      items: lines.map((l) => ({ product_id: l.product.id, qty: n(l.qty), buy_price: Math.round(n(l.price)) })),
+      items: lines.map((l) => ({ product_id: l.product.id, qty: n(l.qty) * size(l), buy_price: Math.round(n(l.price) / size(l)),
+        ...(l.exp ? { expiry_date: l.exp } : {}) })),
     }, key),
     onSuccess: (r) => {
       setMsg(`Kirim saqlandi: ${som(r.total)}`);
@@ -99,12 +113,22 @@ export function Purchase() {
                 <div key={l.product.id} className="pl-row">
                   <span className="who2"><span className={`ptile t-${toneOf(l.product.category || l.product.name)}`} aria-hidden>{(l.product.category || l.product.name).slice(0, 1).toUpperCase()}</span>
                     <span><b>{l.product.name}</b><small>qoldiq {qty(l.product.stock)} {l.product.unit}</small></span></span>
-                  <input className="input" aria-label="Miqdor" inputMode="decimal" value={l.qty}
-                    onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, qty: e.target.value } : x)))} />
-                  <input className="input" aria-label="Kirim narxi" inputMode="numeric" value={l.price}
-                    onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, price: e.target.value } : x)))} />
+                  <input className="input" aria-label={l.pack ? `Miqdor (${l.product.pack_unit})` : 'Miqdor'} inputMode="decimal" value={l.qty}
+                    onChange={(e) => setLine(i, { qty: e.target.value })} />
+                  <input className="input" aria-label={l.pack ? `Kirim narxi (1 ${l.product.pack_unit})` : 'Kirim narxi'} inputMode="numeric" value={l.price}
+                    onChange={(e) => setLine(i, { price: e.target.value })} />
                   <b className="num r">{som(Math.round(n(l.qty) * n(l.price)) || 0)}</b>
                   <button className="btn btn-ghost btn-icon" aria-label="Olib tashlash" onClick={() => setLines(lines.filter((_, j) => j !== i))}><Trash2 size={17} /></button>
+                  <div className="pl-extra">
+                    {Boolean(l.product.pack_size) && (
+                      <button type="button" className="btn chip" aria-pressed={l.pack} onClick={() => togglePack(i)}>
+                        {l.product.pack_unit} ({qty(l.product.pack_size!)} {l.product.unit}) bilan</button>
+                    )}
+                    {l.pack && n(l.qty) > 0 && <small className="muted num">= {qty(n(l.qty) * size(l))} {l.product.unit} × {som(Math.round(n(l.price) / size(l)))}</small>}
+                    <label className="pl-exp"><small className="muted">Muddati</small>
+                      <input type="date" className="input" aria-label={`${l.product.name}: yaroqlilik muddati`} value={l.exp}
+                        onChange={(e) => setLine(i, { exp: e.target.value })} /></label>
+                  </div>
                 </div>
               ))}
             </div>

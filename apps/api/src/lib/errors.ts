@@ -96,6 +96,7 @@ export const MESSAGES: Record<string, string> = {
   shift_already_open: 'Sizda ochiq smena bor',
   shift_closed: 'Smena allaqachon yopilgan',
   expense_not_found: 'Xarajat topilmadi',
+  invalid_pack: "Qadoq hajmi noto'g'ri (kamida 1)",
   try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };

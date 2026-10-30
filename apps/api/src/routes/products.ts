@@ -10,8 +10,10 @@ import { AppError } from '../lib/errors.js';
 // aks holda barcha filiallar jami (branch_scoped(), bazada aniqlanadi).
 const SELECT = `
   SELECT p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
+         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode,
          coalesce(array_agg(b.code) FILTER (WHERE b.code IS NOT NULL), '{}') AS barcodes
   FROM (SELECT p0.tenant_id, p0.id, p0.code, p0.name, p0.category, p0.unit, p0.buy_price, p0.sell_price, p0.min_stock, p0.archived,
+               p0.last_buy_price, p0.pack_unit, p0.pack_size, p0.pack_barcode,
                CASE WHEN branch_scoped()
                     THEN coalesce((SELECT bs.stock FROM branch_stock bs WHERE bs.tenant_id = p0.tenant_id
                                      AND bs.branch_id = current_branch() AND bs.product_id = p0.id), 0)
@@ -46,7 +48,8 @@ export async function productRoutes(app: FastifyInstance) {
          AND ($2::text IS NULL OR p.category = $2)
          AND ($3::uuid IS NULL OR p.id > $3)
          AND (NOT $5::boolean OR (p.min_stock > 0 AND p.stock <= p.min_stock))
-       GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock
+       GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
+         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode
        ORDER BY p.id
        LIMIT $4`,
       [q ?? null, category ?? null, cursor ?? null, limit + 1, !!low],
@@ -62,18 +65,25 @@ export async function productRoutes(app: FastifyInstance) {
     schema: { params: z.object({ code: z.string().regex(/^[0-9A-Za-z-]{4,64}$/) }), response: { 200: Product } },
   }, async (req) => {
     const row = await withTenant(db, ctxOf(req), async (tx) => (await tx.query(
-      `${SELECT} WHERE NOT p.archived AND p.id = (SELECT product_id FROM barcodes WHERE code = $1)
-       GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock`, [req.params.code],
+      `${SELECT} WHERE NOT p.archived AND p.id = coalesce((SELECT product_id FROM barcodes WHERE code = $1),
+                                                      (SELECT id FROM products WHERE pack_barcode = $1))
+       GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
+         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode`, [req.params.code],
     )).rows[0]);
     if (!row) throw new AppError(404, 'product_not_found');
-    return row;
+    return { ...row, scanned_pack: row.pack_barcode === req.params.code };
   });
 
   r.post('/products', {
     preHandler: app.needs('product.write'),
     schema: { body: ProductCreate, response: { 201: z.object({ id: z.string().uuid() }) } },
   }, async (req, reply) => {
-    const res = await withTenant(db, ctxOf(req), (tx) => callFn<{ id: string }>(tx, 'create_product', req.body));
+    const { pack_unit, pack_size, pack_barcode, ...body } = req.body;
+    const res = await withTenant(db, ctxOf(req), async (tx) => {
+      const created = await callFn<{ id: string }>(tx, 'create_product', body);
+      if (pack_size) await callFn(tx, 'set_product_pack', { id: created.id, pack_unit, pack_size, pack_barcode });
+      return created;
+    });
     return reply.status(201).send(res);
   });
 
@@ -82,8 +92,22 @@ export async function productRoutes(app: FastifyInstance) {
   r.patch('/products/:id', {
     preHandler: app.needs('product.write'),
     schema: { params: IdParam, body: ProductUpdate },
-  }, async (req) => withTenant(db, ctxOf(req), (tx) =>
-    callFn<{ id: string }>(tx, 'update_product', { ...req.body, id: req.params.id })));
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => {
+    const { pack_unit, pack_size, pack_barcode, ...body } = req.body;
+    const res = Object.keys(body).length
+      ? await callFn<{ id: string }>(tx, 'update_product', { ...body, id: req.params.id }) : { id: req.params.id };
+    if (pack_size !== undefined || pack_unit !== undefined || pack_barcode !== undefined) {
+      await callFn(tx, 'set_product_pack', { id: req.params.id, pack_unit, pack_size, pack_barcode });
+    }
+    return res;
+  }));
+
+  // Muddati o'tgan va yaqin tovarlar (014, FIFO bo'yicha qoldiqdagi partiyalar)
+  r.get('/products/expiring', {
+    preHandler: app.needs('product.read'),
+    schema: { querystring: z.object({ days: z.coerce.number().int().min(0).max(365).default(7) }) },
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query(
+    'SELECT expiring_goods(app_tenant(), $1, CASE WHEN branch_scoped() THEN current_branch() END) AS r', [req.query.days])).rows[0].r));
 
   r.post('/products/:id/barcodes', {
     preHandler: app.needs('product.write'),

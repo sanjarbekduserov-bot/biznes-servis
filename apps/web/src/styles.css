@@ -695,7 +695,7 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .suggest { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; font-size: 14px; }
 .suggest .chip { min-height: 34px; padding: 4px 12px; font-size: 13.5px; gap: 6px; }
 .pl-list { display: grid; }
-.pl-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; grid-template-areas: "who del" "qty qty" "price price" "sum sum"; gap: 8px 10px;
+.pl-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; grid-template-areas: "who del" "qty qty" "price price" "sum sum" "extra extra"; gap: 8px 10px;
   align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .pl-row:last-child { border-bottom: 0; }
 .pl-row > .who2 { grid-area: who; } .pl-row > input:nth-of-type(1) { grid-area: qty; } .pl-row > input:nth-of-type(2) { grid-area: price; }
@@ -703,7 +703,7 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .pl-head { display: none; }
 .pl-row .r { text-align: right; }
 @media (min-width: 700px) {
-  .pl-row { grid-template-columns: minmax(0, 1fr) 96px 130px 130px 40px; grid-template-areas: "who qty price sum del"; }
+  .pl-row { grid-template-columns: minmax(0, 1fr) 96px 130px 130px 40px; grid-template-areas: "who qty price sum del" "extra extra extra extra extra"; }
   .pl-head { display: grid; font-size: 12.5px; color: var(--muted); font-weight: 550; padding-top: 0; }
   .pl-head > span:nth-child(1) { grid-area: who; } .pl-head > span:nth-child(2) { grid-area: qty; } .pl-head > span:nth-child(3) { grid-area: price; }
   .pl-head > span:nth-child(4) { grid-area: sum; } .pl-head > span:nth-child(5) { grid-area: del; }
@@ -860,3 +860,13 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .z-diff.bad { color: var(--anor); }
 .z-diff.warn { color: var(--zafaron); }
 .z-diff.ok { color: var(--feruza); }
+/* Kirim qatori: qadoq va yaroqlilik muddati */
+.pl-extra { grid-area: extra; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.pl-extra .chip { min-height: 34px; padding: 4px 12px; font-size: 13.5px; }
+.pl-exp { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.pl-exp .input { min-height: 36px; padding: 4px 8px; width: auto; }
+.pack-add { display: inline-block; margin-top: 4px; border: 1px solid var(--line); background: var(--surface-2); border-radius: var(--r-pill);
+  font: inherit; font-size: 12.5px; font-weight: 600; padding: 3px 10px; min-height: 30px; cursor: pointer; color: var(--lazurit); }
+.pack-fields { border: 1px dashed var(--line); border-radius: var(--r-md); padding: 8px 12px 0; margin: 0 0 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.pack-fields legend { font-size: 13px; padding: 0 4px; }
+.pack-fields .field:last-child { grid-column: 1 / -1; }

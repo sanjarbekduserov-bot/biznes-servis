@@ -45,6 +45,9 @@ export function Dashboard() {
     queryFn: () => api<Report>(`/v1/reports?from=${ago(6)}&to=${iso(new Date())}`),
   });
   const low = useQuery({ queryKey: ['products', 'low-dash'], queryFn: () => api<{ items: Product[] }>('/v1/products?low=1&limit=5'), enabled: can('product.read') });
+  // Yaroqlilik muddati 7 kun ichida (014)
+  const exp = useQuery({ queryKey: ['expiring', 7], enabled: can('product.read'),
+    queryFn: () => api<{ name: string; days_left: number }[]>('/v1/products/expiring?days=7') });
   const debts = useQuery({ queryKey: ['debts', 'in'], queryFn: () => api<Debt[]>('/v1/debts'), enabled: can('debt.read') });
   const att = useQuery({ queryKey: ['attendance-day'], queryFn: () => api<Att[]>('/v1/attendance'), enabled: can('staff.read') && modules.includes('staff') });
   const crm = useQuery({ queryKey: ['crm-today'], queryFn: () => api<CrmToday>('/v1/crm/today'), enabled: can('crm.read') && modules.includes('crm') });
@@ -164,6 +167,13 @@ export function Dashboard() {
               <span className={`ic ${d?.low_stock ? 'warn' : 'ok'}`}><PackageOpen size={20} aria-hidden /></span>
               <span>Kam qolgan tovarlar<small>{low.data?.items.slice(0, 2).map((p) => `${p.name} (${qty(p.stock)})`).join(', ') || 'Hammasi yetarli'}</small></span>
               <span className="n num">{d?.low_stock ?? '—'}</span>
+            </a>
+          )}
+          {can('product.read') && (exp.data?.length ?? 0) > 0 && (
+            <a href="#/tovarlar?expiry=1">
+              <span className={`ic ${exp.data!.some((e) => e.days_left < 0) ? 'bad' : 'warn'}`}><CalendarClock size={20} aria-hidden /></span>
+              <span>Muddati yaqin tovarlar<small>{exp.data!.slice(0, 2).map((e) => `${e.name} (${e.days_left < 0 ? "o'tgan" : `${e.days_left} kun`})`).join(', ')}</small></span>
+              <span className="n num">{exp.data!.length}</span>
             </a>
           )}
           {can('debt.read') && (

@@ -15,13 +15,13 @@ ERPNext buxgalter uchun; bizning mijoz — telefonda ishlaydigan do'kon egasi.
 | POS chegirma, chek | Chegirma (kassir foiz chegarasi), chek, chop etish | ✅ bor |
 | Sales Return (qisman qaytarish) | Qisman qaytarish, bekor qilish | ✅ bor |
 | Tarozi tovari (Weight barcode) | Gramm/summa oynasi | ✅ bor (tarozi shtrix-kodi — yo'q) |
-| **POS Opening/Closing Entry** (smena, naqd sanash, farq) | — | ❌ **1-navbat** |
-| **Expense / Journal Entry** (xarajatlar, sof foyda) | — | ❌ **1-navbat** |
+| POS Opening/Closing Entry | Kassa smenasi, Z-hisobot | ✅ bor (013) |
+| Expense | Xarajatlar, sof foyda | ✅ bor (013) |
 | Stock Ledger, Stock Reconciliation | Harakatlar, inventarizatsiya | ✅ bor |
 | Warehouse, Material Transfer | Filiallar, ko'chirish | ✅ bor |
-| **Valuation: Moving Average / FIFO** | Tannarx = oxirgi kirim narxi | ⚠️ **2-navbat** (foyda noto'g'ri bo'lishi mumkin) |
-| **UOM Conversion** (quti → dona) | Faqat bitta birlik | ❌ **2-navbat** |
-| **Batch + Expiry** (muddati) | — | ❌ **2-navbat** (oziq-ovqat uchun muhim) |
+| Valuation: Moving Average | O'rtacha tannarx, oxirgi kirim narxi | ✅ bor (014) |
+| UOM Conversion (quti → dona) | Qadoq: nomi, hajmi, shtrix-kodi | ✅ bor (014) |
+| Batch + Expiry | Kirimda muddat, FIFO bo'yicha muddati yaqinlar, Telegram | ✅ bor (014) |
 | **Price List** (chakana / ulgurji) | Bitta sotuv narxi | ❌ 3-navbat |
 | Pricing Rule (aksiya: 2+1, foiz) | Faqat qo'lda chegirma | ❌ 3-navbat |
 | Loyalty Program (bonus ball) | — | ❌ 3-navbat |
@@ -58,6 +58,30 @@ ERPNext buxgalter uchun; bizning mijoz — telefonda ishlaydigan do'kon egasi.
 
 **4-navbat:** QQS, fiskal chek (soliq talablari aniqlangach).
 
-## 3. Bajarilgan
+## 3. Har sohaga mos tizim: modullar
 
-- 2026-10-30: 1-navbat — kassa smenasi va xarajatlar (013 migratsiya).
+ERPNext "Domain" lari kabi: do'kon o'ziga keraklisini yoqadi (`tenants.modules`), boshqasi menyuda ko'rinmaydi.
+Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM).
+
+**Asos (birinchi qilinadi):**
+- Modullar reestri — bitta ro'yxat (API, veb, super-admin bir joydan oladi).
+- **Soha shabloni** — yangi do'kon yaratilganda soha tanlanadi: modullar, kategoriyalar, atamalar avtomatik.
+- Tovar/xizmat atributlari (rang, o'lcham, model) — har soha o'z maydonlari bilan.
+
+| Soha | Modul | ERPNext o'xshashi | Asosiy imkoniyatlar |
+| --- | --- | --- | --- |
+| Do'kon, minimarket | `shop` ✅ | Retail | kassa, ombor, nasiya, smena |
+| Ulgurji savdo | `wholesale` | Selling, Price List | narx turlari, buyurtma → yetkazish, mijoz limiti |
+| Dorixona | `pharmacy` | Healthcare (qism) | partiya, muddat (bor), retseptli dori, analoglar |
+| Restoran, kafe | `restaurant` | Hospitality | stollar, oshxona buyurtmasi, taom retsepti (masalliq hisobdan chiqadi) |
+| Xizmat: salon, ustaxona | `services` | Support, Appointment | xizmatlar ro'yxati, navbat/bron, usta, ish buyurtmasi |
+| Ishlab chiqarish (non, mebel) | `production` | Manufacturing (BOM) | retsept/BOM, ishlab chiqarish buyurtmasi, xom ashyo sarfi |
+| O'quv markazi | `education` | Education | guruhlar, o'quvchilar, oylik to'lov, davomat |
+| Loyihalar, qurilish | `projects` | Projects | loyiha, vazifalar, loyiha xarajatlari va foydasi |
+
+Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibni egasi tanlaydi.
+
+## 4. Bajarilgan
+
+- 2026-10-30: 1-navbat — kassa smenasi va xarajatlar (013).
+- 2026-10-30: 2-navbat — o'rtacha tannarx, qadoq (quti → dona), yaroqlilik muddati (014).

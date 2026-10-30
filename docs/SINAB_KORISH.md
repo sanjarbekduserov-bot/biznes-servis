@@ -63,6 +63,9 @@ Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlayd
 - [ ] Chek: sotgandan keyin pastdagi xabarda "Chek" — chek ochildi, "Chop etish" printerga chiqaradi
 - [ ] Sotuvlar (kassadagi 🧾 tugma yoki menyuda "Sotuvlar"): sotuvni bosing → "Qaytarish" (bir nechta tovar) yoki "Bekor qilish"
 - [ ] Smena: kassada "Smenani ochish" (kassadagi pul), bir nechta sotuv, "Xarajat" (naqd), "Smenani yopish" — sanalgan pulni yozing, kamomad yoki ortiqcha ko'rinadi; Sotuvlar → Smenalar da tarix
+- [ ] Qadoq: Tovarlar → Coca-Cola → "Qadoq": quti, 6 dona, shtrix-kod. Kassada qadoq shtrix-kodini skanerlang — 6 dona qo'shiladi; Kirimda "quti bilan" tugmasi
+- [ ] Muddati: Kirimda tovar qatoriga "Muddati" sanasini yozing — Tovarlar → "Muddati" va Bosh sahifada "Muddati yaqin tovarlar"
+- [ ] Tannarx: tovarni boshqa narxda kirim qiling — Tovarlarda tannarx o'rtachalanadi, "Oxirgi kirim" ko'rsatiladi
 - [ ] Xarajatlar bo'limi: ijara/kommunal qo'shing — Hisobotlarda "Xarajatlar" va "Sof foyda"
 - [ ] Internetsiz ochish: bir marta kiring, keyin internetni o'chirib ilovani qayta oching — kassa ochiladi, sotuvlar navbatga tushadi
 

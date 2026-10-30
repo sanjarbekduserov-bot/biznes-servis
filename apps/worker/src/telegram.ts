@@ -45,6 +45,14 @@ export function lowStockText(rows: LowRow[]): string {
     ...rows.slice(0, 30).map((p) => `• ${esc(p.name)} — ${p.stock} ${esc(p.unit)} (min ${p.min_stock})`)].join('\n');
 }
 
+// Muddati o'tgan va yaqin tovarlar (014): days_left < 0 — o'tgan
+export interface ExpRow { name: string; unit: string; qty: number; expiry_date: string; days_left: number }
+export function expiringText(rows: ExpRow[]): string {
+  return ['<b>Yaroqlilik muddati:</b>',
+    ...rows.slice(0, 30).map((p) => `• ${esc(p.name)} — ${p.qty} ${esc(p.unit)}, ${p.days_left < 0 ? `<b>${-p.days_left} kun o'tgan</b>`
+      : p.days_left === 0 ? '<b>bugun tugaydi</b>' : `${p.days_left} kun qoldi`}`)].join('\n');
+}
+
 export class TelegramClient {
   constructor(private readonly token: string) {}
   get enabled(): boolean { return this.token.length > 0; }

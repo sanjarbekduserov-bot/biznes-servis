@@ -37,6 +37,12 @@ export const AuthResult = z.object({
 export type AuthResult = z.infer<typeof AuthResult>;
 
 // ---- tovar
+// Qadoq (014): "1 quti = 12 dona"; pack_size 0 — qadoq yo'q. Qadoq shtrix-kodi pack_size dona qo'shadi.
+const PackFields = {
+  pack_unit: z.string().trim().max(20).optional(),
+  pack_size: z.number().min(0).max(100000).optional(),
+  pack_barcode: z.union([z.string().regex(/^[0-9A-Za-z-]{4,64}$/), z.literal('')]).optional(),
+};
 export const ProductCreate = z.object({
   code: z.string().trim().min(1).max(40),
   name: z.string().trim().min(1).max(200),
@@ -47,13 +53,16 @@ export const ProductCreate = z.object({
   min_stock: z.number().nonnegative().default(0),
   initial_stock: z.number().nonnegative().default(0),
   barcodes: z.array(z.string().regex(/^[0-9A-Za-z-]{4,64}$/)).max(20).default([]),
-});
+}).extend(PackFields);
 export type ProductCreate = z.infer<typeof ProductCreate>;
 
 export const Product = z.object({
   id: Uuid, code: z.string(), name: z.string(), category: z.string(), unit: Unit,
   buy_price: z.number(), sell_price: z.number(), min_stock: z.number(), stock: z.number(),
   barcodes: z.array(z.string()),
+  last_buy_price: z.number().optional(), pack_unit: z.string().optional(), pack_size: z.number().optional(),
+  pack_barcode: z.string().nullable().optional(),
+  scanned_pack: z.boolean().optional(),     // qadoq shtrix-kodi skanerlandi
 });
 export type Product = z.infer<typeof Product>;
 
@@ -98,7 +107,7 @@ export const PurchaseCreate = z.object({
   supplier: z.string().max(120).default(''),
   supplier_phone: Phone.optional(),
   due_date: IsoDate.optional(),
-  items: z.array(z.object({ product_id: Uuid, qty: Qty, buy_price: Money })).min(1).max(500),
+  items: z.array(z.object({ product_id: Uuid, qty: Qty, buy_price: Money, expiry_date: IsoDate.optional() })).min(1).max(500),
 });
 export type PurchaseCreate = z.infer<typeof PurchaseCreate>;
 
@@ -127,6 +136,7 @@ export const ProductUpdate = z.object({
   sell_price: Money.optional(),
   min_stock: z.number().nonnegative().optional(),
   archived: z.boolean().optional(),
+  ...PackFields,
 }).refine((v) => Object.keys(v).length > 0, "Kamida bitta maydon o'zgarsin");
 export type ProductUpdate = z.infer<typeof ProductUpdate>;
 
