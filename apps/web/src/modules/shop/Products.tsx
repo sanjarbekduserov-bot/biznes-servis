@@ -12,6 +12,7 @@ import { TransferForm, useNeedBranch } from '../settings/Branches';
 import { useTenant } from '../../shared/tenant';
 import { RecipeEditor } from '../restaurant/Recipe';
 import { ServiceInfo } from '../services/ServiceInfo';
+import { DrugInfoEditor } from '../pharmacy/DrugInfo';
 
 const UNITS = ['dona', 'kg', 'litr', 'metr', 'quti'] as const;
 type Form = { code: string; name: string; category: string; unit: (typeof UNITS)[number]; buy_price: string;
@@ -187,6 +188,7 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
   const mods = useTenant().data?.modules ?? [];
   const restaurant = mods.includes('restaurant');
   const services = mods.includes('services');
+  const pharmacy = mods.includes('pharmacy');
 
   const save = useMutation({
     mutationFn: async () => {
@@ -234,6 +236,7 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
           {loss && <small className="error">Kirim narxidan past: har birida {som(num(f.buy_price) - num(f.sell_price))} zarar</small>}</div>
         {product && restaurant && <RecipeEditor product={product} />}
         {product && services && <ServiceInfo product={product} />}
+        {product && pharmacy && <DrugInfoEditor product={product} />}
         <fieldset className="pack-fields">
           <legend className="muted">Qadoq (ixtiyoriy): kirim qutilab, sotuv donalab</legend>
           <div className="field"><label htmlFor="pq">Nomi</label><input id="pq" className="input" placeholder="quti, blok" value={f.pack_unit} onChange={set('pack_unit')} /></div>

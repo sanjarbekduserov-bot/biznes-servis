@@ -17,7 +17,7 @@ export async function saleRoutes(app: FastifyInstance) {
   }, async (req, reply) => {
     const key = idemKey(req);
     const res = await withTenant(db, ctxOf(req), (tx) =>
-      callFn<z.infer<typeof SaleResult>>(tx, 'create_sale', { ...req.body, idempotency_key: key }));
+      callFn<z.infer<typeof SaleResult>>(tx, req.body.prescription ? 'pharm_create_sale' : 'create_sale', { ...req.body, idempotency_key: key }));
     return reply.status(res.replayed ? 200 : 201).send(res);
   });
 

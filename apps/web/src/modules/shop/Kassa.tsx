@@ -88,6 +88,7 @@ export function Kassa() {
   const [cat, setCat] = useState('');
   const [cartOpen, setCartOpen] = useState(false);
   const [discount, setDiscount] = useState('');
+  const [rx, setRx] = useState({ number: '', doctor: '', patient: '' });   // retsept (dorixona)
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);   // oxirgi sotuv cheki
   const [showReceipt, setShowReceipt] = useState(false);
   const [weigh, setWeigh] = useState<Product | null>(null);   // tarozi tovari oynasi
@@ -109,7 +110,7 @@ export function Kassa() {
   const { currentName, multi } = useBranches();
   // Savatcha o'zgarsa — yangi kalit (bu yangi sotuv); o'zgarmasa, qayta bosish o'sha kalitni yuboradi.
   const [saleKey, setSaleKey] = useState(() => crypto.randomUUID());
-  useEffect(() => { setSaleKey(crypto.randomUUID()); }, [cart, pay, customer, discount, priceList]);
+  useEffect(() => { setSaleKey(crypto.randomUUID()); }, [cart, pay, customer, discount, priceList, rx]);
 
   const products = useQuery({ queryKey: ['products', search], queryFn: () => loadProducts(search), staleTime: 30_000 });
   const flash = (m: string, ms = 3000) => { setToast(m); setTimeout(() => setToast(''), ms); };
@@ -168,9 +169,12 @@ export function Kassa() {
   const discMax = Math.floor((gross * maxPct) / 100);
   const discErr = disc > discMax ? `Chegirma ko'pi bilan ${som(discMax)}${maxPct < 100 ? ` (${maxPct}%)` : ''}` : '';
   const total = gross - Math.min(disc, gross);
-  const nasiyaOk = (pay !== 'nasiya' || customer.name.trim().length > 0) && !discErr;
+  // Dorixona: savatchada retseptli dori bo'lsa — retsept raqami va shifokor majburiy (server ham tekshiradi)
+  const needRx = (tenant.data?.modules.includes('pharmacy') ?? false) && cart.some((l) => l.product.rx);
+  const rxOk = !needRx || (rx.number.trim().length > 0 && rx.doctor.trim().length >= 2);
+  const nasiyaOk = (pay !== 'nasiya' || customer.name.trim().length > 0) && !discErr && rxOk;
 
-  const reset = () => { setCart([]); setPay('naqd'); setCustomer({ name: '', phone: '+998' }); setDiscount(''); };
+  const reset = () => { setCart([]); setPay('naqd'); setCustomer({ name: '', phone: '+998' }); setDiscount(''); setRx({ number: '', doctor: '', patient: '' }); };
 
   const sell = useMutation({
     mutationFn: async () => {
@@ -181,6 +185,8 @@ export function Kassa() {
         offline_created_at: new Date().toISOString(),
         ...(disc > 0 ? { discount: disc } : {}),
         ...(priceList ? { price_list_id: priceList } : {}),
+        ...(needRx ? { prescription: { number: rx.number.trim(), doctor: rx.doctor.trim(), issued_on: new Date().toLocaleDateString('sv-SE'),
+          ...(rx.patient.trim() ? { patient: rx.patient.trim() } : {}) } } : {}),
         ...(pay === 'nasiya' ? { customer: {
           name: customer.name.trim(),
           ...(/^\+998\d{9}$/.test(customer.phone) ? { phone: customer.phone } : {}),
@@ -270,7 +276,7 @@ export function Kassa() {
           {shown.map((p) => (
             <button key={p.id} className={`btn prod${p.stock <= p.min_stock ? ' low' : ''}${inCart.has(p.id) ? ' in-cart' : ''}`}
               onClick={() => pick(p)} disabled={!untracked(p) && p.stock <= 0}>
-              <span>{p.name}</span>
+              <span>{p.name}{p.rx && <span className="badge badge-warn rx-badge">Rx</span>}</span>
               <span className="num">{som(price(p))}</span>
               <span className="stock muted num">{untracked(p) ? (p.has_recipe ? 'Retsept bo\'yicha' : ' ') : `Qoldiq: ${qty(p.stock)} ${p.unit}`}</span>
               {inCart.has(p.id) && <span className="count num" aria-hidden>{qty(inCart.get(p.id)!)}</span>}
@@ -321,6 +327,17 @@ export function Kassa() {
             </span>
           </div>
         ))}
+        {needRx && (
+          <fieldset className="pack-fields rx-fields">
+            <legend className="muted">Retsept (Rx dori uchun majburiy)</legend>
+            <div className="field"><label htmlFor="rx-n">Retsept raqami</label>
+              <input id="rx-n" className="input" value={rx.number} onChange={(e) => setRx({ ...rx, number: e.target.value })} /></div>
+            <div className="field"><label htmlFor="rx-d">Shifokor</label>
+              <input id="rx-d" className="input" value={rx.doctor} onChange={(e) => setRx({ ...rx, doctor: e.target.value })} /></div>
+            <div className="field" style={{ gridColumn: '1 / -1' }}><label htmlFor="rx-p">Bemor (ixtiyoriy)</label>
+              <input id="rx-p" className="input" value={rx.patient} onChange={(e) => setRx({ ...rx, patient: e.target.value })} /></div>
+          </fieldset>
+        )}
         <div className="pays" role="group" aria-label="To'lov turi">
           {PAYS.map((p) => (
             <button key={p.id} className="btn chip" aria-pressed={pay === p.id} onClick={() => setPay(p.id)}>{p.label}</button>

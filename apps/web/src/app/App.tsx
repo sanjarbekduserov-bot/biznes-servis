@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -21,6 +21,7 @@ import { Hall } from '../modules/restaurant/Hall';
 import { Kitchen } from '../modules/restaurant/Kitchen';
 import { Services } from '../modules/services/Services';
 import { Wholesale } from '../modules/wholesale/Wholesale';
+import { Pharmacy } from '../modules/pharmacy/Pharmacy';
 import { Expenses } from '../modules/shop/Expenses';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
@@ -44,6 +45,8 @@ const ROUTES: Route[] = [
   { path: '#/xizmat', title: 'Xizmatlar', short: 'Xizmat', perm: 'service.order', module: 'services', group: 'Xizmat', icon: Scissors, el: <Services /> },
   // Ulgurji savdo (017): agent buyurtmalardan boshlaydi
   { path: '#/ulgurji', title: 'Ulgurji', short: 'Ulgurji', perm: 'wholesale.order', module: 'wholesale', group: 'Ulgurji', icon: PackageCheck, el: <Wholesale /> },
+  // Dorixona (018): analoglar, muddati, retseptlar jurnali
+  { path: '#/dorixona', title: 'Dorixona', short: 'Dori', perm: 'product.read', module: 'pharmacy', group: 'Dorixona', icon: Pill, el: <Pharmacy /> },
   { path: '#/', title: 'Bosh sahifa', short: 'Bosh', perm: 'report.read', module: 'shop', group: "Do'kon", icon: LayoutDashboard, el: <Dashboard /> },
   { path: '#/kassa', title: 'Kassa', short: 'Kassa', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ShoppingBasket, el: <Kassa /> },
   { path: '#/davomat', title: 'Davomat', short: 'Davomat', perm: 'attendance.self', module: 'staff', group: 'Jamoa', icon: Fingerprint, el: <MyAttendance /> },
@@ -58,7 +61,7 @@ const ROUTES: Route[] = [
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
-const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', "Do'kon", 'Mijozlar', 'Jamoa', 'Boshqaruv'];
+const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', "Do'kon", 'Mijozlar', 'Jamoa', 'Boshqaruv'];
 const ROLE_NAMES: Record<string, string> = ROLE_LABELS;
 const MOBILE_SLOTS = 4;   // telefonda pastki menyuda 4 ta bo'lim + "Menyu"
 

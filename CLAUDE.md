@@ -37,6 +37,9 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    ustalar va ulushi, daromad hisoboti, rol master. Vaqt do'kon mintaqasida. Demo salon: kod `salon` (`db/demo/seed_salon.sql`).
 11. Ulgurji savdo moduli (017): narx turlari (create_sale narxni mijoz yoki so'rovdagi narx turidan oladi), qarz limiti,
    buyurtma → yig'ish → yetkazish (sotuv), yuk xati, rol agent; kassada narx turi tanlash. Demo: kod `ulgurji`.
+12. Dorixona moduli (018): dori ma'lumoti (inn, ishlab chiqaruvchi, shakli, rx), analoglar, retseptli dori faqat retsept bilan
+   (sale_items triggeri, app.rx_prescription; POST /v1/sales prescription bilan → pharm_create_sale), retseptlar jurnali,
+   muddati o'tganlarni hisobdan chiqarish. IndexedDB ochilishi osilsa — 3 s da xotira zaxirasi. Demo: kod `dorixona`.
    Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)

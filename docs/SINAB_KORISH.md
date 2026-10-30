@@ -53,6 +53,8 @@ Eslatma: telefon kamerasi bilan shtrix-kod o'qish faqat serverda (https) ishlayd
 **Demo kafe (restoran moduli):** kod `kafe` — egasi +998900000011 / 1111, ofitsiant +998900000012 / 2222, oshpaz +998900000013 / 3333.
 Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqlaydi.
 
+**Demo dorixona (dorixona moduli):** kod `dorixona` — egasi +998900000041 / 1111, farmatsevt +998900000042 / 2222.
+
 **Demo ulgurji ombor (ulgurji savdo moduli):** kod `ulgurji` — egasi +998900000031 / 1111, agent +998900000032 / 2222, omborchi +998900000033 / 3333.
 
 **Demo salon (xizmat ko'rsatish moduli):** kod `salon` — egasi +998900000021 / 1111, ustalar +998900000022 / 2222 va +998900000023 / 3333.
@@ -121,6 +123,12 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Buyurtmalar: "Buyurtma" — mijoz, sana, manzil, tovarlar (narx mijozning narx turidan) → "Yig'ishga" → "Yetkazildi" (naqd yoki nasiya); "Yuk xati" chop etish
 - [ ] Limitdan oshsa nasiyaga berilmaydi; Kassada "Narx: Ulgurji" tanlab sotish
 - [ ] Agent bilan kiring: faqat o'z buyurtmalari, yetkaza olmaydi (omborchi yetkazadi)
+
+**Dorixona (kod `dorixona`)**
+- [ ] Dorixona → Analoglar: "Panadol" — bir xil moddali dorilar arzonidan, qoldig'i bilan
+- [ ] Muddati: o'tganlari qizil — "Hisobdan chiqarish"; yaqinlari (90 kun)
+- [ ] Kassa: "Rx" belgili dori (Amoksitsillin) — retsept raqami va shifokorsiz sotib bo'lmaydi; Retseptlar jurnalida ko'rinadi
+- [ ] Tovarlar → dori → "Dori ma'lumoti": modda, ishlab chiqaruvchi, shakli, "Faqat retsept bilan"
 
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish

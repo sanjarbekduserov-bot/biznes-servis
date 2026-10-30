@@ -20,7 +20,7 @@ export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -30,6 +30,7 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   restaurant: { name: 'Restoran', about: 'zal va stollar, oshxona, retsept, xizmat haqi' },
   services: { name: "Xizmat ko'rsatish", about: 'navbat/bron, ish buyurtmasi, ustalar va ularning ulushi' },
   wholesale: { name: 'Ulgurji savdo', about: 'narx turlari, qarz limiti, buyurtma → yetkazish, savdo agentlari' },
+  pharmacy: { name: 'Dorixona', about: "dori ma'lumoti, analoglar, retseptli dori va jurnal, muddati o'tganlar" },
 };
 // Soha shabloni: yangi do'kon yaratilganda soha tanlanadi — modullar avtomatik
 export const INDUSTRIES = {
@@ -37,6 +38,7 @@ export const INDUSTRIES = {
   restaurant: { name: 'Restoran, kafe', modules: ['shop', 'restaurant', 'staff'] },
   wholesale: { name: 'Ulgurji savdo, distribyutor', modules: ['shop', 'wholesale', 'crm', 'staff'] },
   services: { name: "Xizmat ko'rsatish: salon, ustaxona", modules: ['shop', 'services', 'crm', 'staff'] },
+  pharmacy: { name: 'Dorixona', modules: ['shop', 'pharmacy', 'staff'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
 export type Role = z.infer<typeof Role>;
@@ -90,6 +92,8 @@ export const Product = z.object({
   track_stock: z.boolean().optional(),      // false — qoldig'i yuritilmaydi (taom, xizmat)
   has_recipe: z.boolean().optional(),       // retseptli taom: sotilganda masalliqlar ayiriladi
   duration_min: z.number().optional(),      // xizmat davomiyligi (navbat uchun)
+  inn: z.string().optional(), manufacturer: z.string().optional(), dosage_form: z.string().optional(),
+  rx: z.boolean().optional(),               // dorixona: retsept bilan beriladi
 });
 export type Product = z.infer<typeof Product>;
 
@@ -108,6 +112,10 @@ export const SaleCreate = z.object({
   discount: Money.optional(),                              // chegirma, so'mda
   service: Money.optional(),                               // xizmat haqi (restoran), so'mda
   price_list_id: Uuid.optional(),                          // narx turi (ulgurji); berilmasa — mijozniki
+  prescription: z.object({                                  // dorixona: retseptli dori uchun
+    number: z.string().trim().min(1).max(40), doctor: z.string().trim().min(2).max(120),
+    issued_on: IsoDate.optional(), patient: z.string().max(120).optional(),
+  }).optional(),
 }).refine((s) => s.payment_type !== 'nasiya' || !!s.customer, {
   message: 'Nasiya uchun mijoz kerak', path: ['customer'],
 });
@@ -395,3 +403,9 @@ export const WsOrderSave = z.object({
 });
 export const WsOrderStatus = z.object({ status: z.enum(['packing', 'cancelled']) });
 export const WsOrderDeliver = z.object({ payment_type: PaymentType, discount: Money.optional(), due_date: IsoDate.optional() });
+
+// ---- dorixona (018)
+export const DrugInfo = z.object({
+  inn: z.string().trim().max(120).optional(), manufacturer: z.string().trim().max(120).optional(),
+  dosage_form: z.string().trim().max(80).optional(), rx: z.boolean().optional(),
+});

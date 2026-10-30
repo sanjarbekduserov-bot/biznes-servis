@@ -928,3 +928,7 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .ws-row .input.bad { border-color: var(--anor); color: var(--anor); }
 .ws-head { font-size: 12.5px; color: var(--muted); font-weight: 550; position: sticky; top: 0; background: var(--surface); }
 @media (max-width: 600px) { .ws-row { grid-template-columns: 1fr 110px; } .ws-row > :nth-child(2), .ws-row > :nth-child(3) { display: none; } }
+
+/* Dorixona (018) */
+.rx-badge { margin-left: 6px; font-size: 11px; padding: 1px 6px; vertical-align: middle; }
+.rx-fields { border-color: var(--zafaron); }

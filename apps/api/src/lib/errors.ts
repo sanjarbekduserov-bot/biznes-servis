@@ -109,6 +109,8 @@ export const MESSAGES: Record<string, string> = {
   credit_limit: "Mijozning qarz limiti yetmaydi. Avval qarzini yoping yoki limitni oshiring",
   price_list_not_found: 'Narx turi topilmadi',
   price_list_exists: 'Bu nomli narx turi bor',
+  prescription_required: "Bu dori faqat retsept bilan beriladi: retsept raqami va shifokorni yozing",
+  prescription_invalid: "Retsept ma'lumoti noto'g'ri (raqam, shifokor, sana)",
   try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };
@@ -161,6 +163,7 @@ const STATUS: Record<string, number> = {
   table_exists: 409,
   master_busy: 409,
   credit_limit: 409,
+  prescription_required: 409,
   price_list_not_found: 404,
   price_list_exists: 409,
   master_not_found: 404,

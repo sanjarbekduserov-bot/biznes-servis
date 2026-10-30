@@ -61,7 +61,7 @@ ERPNext buxgalter uchun; bizning mijoz — telefonda ishlaydigan do'kon egasi.
 ## 3. Har sohaga mos tizim: modullar
 
 ERPNext "Domain" lari kabi: do'kon o'ziga keraklisini yoqadi (`tenants.modules`), boshqasi menyuda ko'rinmaydi.
-Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran), `services` (Xizmat ko'rsatish), `wholesale` (Ulgurji savdo). Reestr: `packages/schemas` (MODULES, INDUSTRIES).
+Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran), `services` (Xizmat ko'rsatish), `wholesale` (Ulgurji savdo), `pharmacy` (Dorixona). Reestr: `packages/schemas` (MODULES, INDUSTRIES).
 
 **Asos (birinchi qilinadi):**
 - Modullar reestri — bitta ro'yxat (API, veb, super-admin bir joydan oladi).
@@ -72,7 +72,7 @@ Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran)
 | --- | --- | --- | --- |
 | Do'kon, minimarket | `shop` ✅ | Retail | kassa, ombor, nasiya, smena |
 | Ulgurji savdo | `wholesale` ✅ | Selling, Price List | narx turlari, buyurtma → yetkazish, mijoz limiti |
-| Dorixona | `pharmacy` | Healthcare (qism) | partiya, muddat (bor), retseptli dori, analoglar |
+| Dorixona | `pharmacy` ✅ | Healthcare (qism) | partiya, muddat (bor), retseptli dori, analoglar |
 | Restoran, kafe | `restaurant` ✅ | Hospitality | stollar, oshxona buyurtmasi, taom retsepti (masalliq hisobdan chiqadi) |
 | Xizmat: salon, ustaxona | `services` ✅ | Support, Appointment | xizmatlar ro'yxati, navbat/bron, usta, ish buyurtmasi |
 | Ishlab chiqarish (non, mebel) | `production` | Manufacturing (BOM) | retsept/BOM, ishlab chiqarish buyurtmasi, xom ashyo sarfi |
@@ -85,6 +85,7 @@ Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibn
 
 - 2026-10-30: 1-navbat — kassa smenasi va xarajatlar (013).
 - 2026-10-30: 2-navbat — o'rtacha tannarx, qadoq (quti → dona), yaroqlilik muddati (014).
+- 2026-10-31: Dorixona moduli (018): analoglar, retseptli dori va jurnal, muddati o'tganlarni hisobdan chiqarish.
 - 2026-10-31: Ulgurji savdo moduli (017): narx turlari, qarz limiti, buyurtma → yetkazish, agent.
 - 2026-10-31: Xizmat ko'rsatish moduli (016): navbat, ish buyurtmasi, ustalar ulushi va daromadi.
 - 2026-10-31: modullar reestri, soha shabloni, Restoran moduli (015): zal, oshxona, retsept, xizmat haqi, ofitsiant/oshpaz.

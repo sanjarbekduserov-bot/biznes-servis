@@ -5,6 +5,7 @@
 // Kafe: kod "kafe"; egasi +998900000011 / 1111, ofitsiant +998900000012 / 2222, oshpaz +998900000013 / 3333.
 // Salon: kod "salon"; egasi +998900000021 / 1111, ustalar +998900000022 / 2222, +998900000023 / 3333.
 // Ulgurji: kod "ulgurji"; egasi +998900000031 / 1111, agent +998900000032 / 2222, omborchi +998900000033 / 3333.
+// Dorixona: kod "dorixona"; egasi +998900000041 / 1111, farmatsevt +998900000042 / 2222.
 import { readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,7 +16,7 @@ const url = process.env.DATABASE_OWNER_URL;
 if (!url) throw new Error('DATABASE_OWNER_URL kerak');
 const dir = join(dirname(fileURLToPath(import.meta.url)), '../../../db/demo');
 // Do'kon (seed.sql), kafe (seed_cafe.sql, restoran) va salon (seed_salon.sql, xizmat ko'rsatish)
-const sqls = await Promise.all(['seed.sql', 'seed_cafe.sql', 'seed_salon.sql', 'seed_wholesale.sql'].map((f) => readFile(join(dir, f), 'utf8')));
+const sqls = await Promise.all(['seed.sql', 'seed_cafe.sql', 'seed_salon.sql', 'seed_wholesale.sql', 'seed_pharmacy.sql'].map((f) => readFile(join(dir, f), 'utf8')));
 
 const client = new pg.Client({ connectionString: url });
 await client.connect();

@@ -10,11 +10,11 @@ import { AppError } from '../lib/errors.js';
 // aks holda barcha filiallar jami (branch_scoped(), bazada aniqlanadi).
 const SELECT = `
   SELECT p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
-         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min,
+         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min, p.inn, p.manufacturer, p.dosage_form, p.rx,
          EXISTS (SELECT 1 FROM recipe_items ri WHERE ri.tenant_id = p.tenant_id AND ri.product_id = p.id) AS has_recipe,
          coalesce(array_agg(b.code) FILTER (WHERE b.code IS NOT NULL), '{}') AS barcodes
   FROM (SELECT p0.tenant_id, p0.id, p0.code, p0.name, p0.category, p0.unit, p0.buy_price, p0.sell_price, p0.min_stock, p0.archived,
-               p0.last_buy_price, p0.pack_unit, p0.pack_size, p0.pack_barcode, p0.track_stock, p0.duration_min,
+               p0.last_buy_price, p0.pack_unit, p0.pack_size, p0.pack_barcode, p0.track_stock, p0.duration_min, p0.inn, p0.manufacturer, p0.dosage_form, p0.rx,
                CASE WHEN branch_scoped()
                     THEN coalesce((SELECT bs.stock FROM branch_stock bs WHERE bs.tenant_id = p0.tenant_id
                                      AND bs.branch_id = current_branch() AND bs.product_id = p0.id), 0)
@@ -44,13 +44,13 @@ export async function productRoutes(app: FastifyInstance) {
     const rows = await withTenant(db, ctxOf(req), async (tx) => (await tx.query(
       `${SELECT}
        WHERE NOT p.archived
-         AND ($1::text IS NULL OR p.name ILIKE '%' || $1 || '%' OR p.code = $1
+         AND ($1::text IS NULL OR p.name ILIKE '%' || $1 || '%' OR p.code = $1 OR p.inn ILIKE '%' || $1 || '%'
               OR EXISTS (SELECT 1 FROM barcodes b2 WHERE b2.tenant_id = p.tenant_id AND b2.product_id = p.id AND b2.code = $1))
          AND ($2::text IS NULL OR p.category = $2)
          AND ($3::uuid IS NULL OR p.id > $3)
          AND (NOT $5::boolean OR (p.min_stock > 0 AND p.stock <= p.min_stock))
        GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
-         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min
+         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min, p.inn, p.manufacturer, p.dosage_form, p.rx
        ORDER BY p.id
        LIMIT $4`,
       [q ?? null, category ?? null, cursor ?? null, limit + 1, !!low],
@@ -69,7 +69,7 @@ export async function productRoutes(app: FastifyInstance) {
       `${SELECT} WHERE NOT p.archived AND p.id = coalesce((SELECT product_id FROM barcodes WHERE code = $1),
                                                       (SELECT id FROM products WHERE pack_barcode = $1))
        GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
-         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min`, [req.params.code],
+         p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min, p.inn, p.manufacturer, p.dosage_form, p.rx`, [req.params.code],
     )).rows[0]);
     if (!row) throw new AppError(404, 'product_not_found');
     return { ...row, scanned_pack: row.pack_barcode === req.params.code };
@@ -108,7 +108,13 @@ export async function productRoutes(app: FastifyInstance) {
     preHandler: app.needs('product.read'),
     schema: { querystring: z.object({ days: z.coerce.number().int().min(0).max(365).default(7) }) },
   }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query(
-    'SELECT expiring_goods(app_tenant(), $1, CASE WHEN branch_scoped() THEN current_branch() END) AS r', [req.query.days])).rows[0].r));
+    // + joriy qoldiq (muddati o'tganini hisobdan chiqarish uchun: yangi qoldiq = qoldiq − o'tgan miqdor)
+    `SELECT coalesce(jsonb_agg(e || jsonb_build_object('stock', CASE WHEN branch_scoped()
+         THEN coalesce((SELECT bs.stock FROM branch_stock bs WHERE bs.tenant_id = app_tenant() AND bs.branch_id = current_branch()
+                          AND bs.product_id = (e->>'product_id')::uuid), 0)
+         ELSE (SELECT p.stock FROM products p WHERE p.id = (e->>'product_id')::uuid) END) ORDER BY o), '[]'::jsonb) AS r
+     FROM jsonb_array_elements(expiring_goods(app_tenant(), $1, CASE WHEN branch_scoped() THEN current_branch() END)) WITH ORDINALITY x(e, o)`,
+    [req.query.days])).rows[0].r));
 
   r.post('/products/:id/barcodes', {
     preHandler: app.needs('product.write'),
