@@ -57,7 +57,7 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
 17. Moliya-buxgalteriya moduli (023): BHMS 21 asosida standart hisoblar (acc_std_accounts, umumiy) + do'konning o'z hisoblari,
    provodka = Dt/Kt/summa juftligi. Qo'lda yozuvlar (acc_post, idempotent; o'chirilmaydi — acc_reverse storno; acc_lock —
    yopilgan davr, orqaga faqat egasi). Avtomatik provodkalar saqlanmaydi — acc_auto_lines ko'rinishi amallardan hisoblaydi
-   (sotuv, tannarx, to'lovlar, kirim, xarajat, oylik, o'quv/loyiha/abonent, ombor boshlang'ich va tuzatish — hozirgi tannarxda).
+   (sotuv, tannarx, to'lovlar, kirim, xarajat, oylik, o'quv/loyiha/abonent, ombor boshlang'ich va tuzatish — hozirgi tannarxda; ishlab chiqarish — 024: 2010 orqali).
    Hisobotlar: acc_turnover → API'da foyda-zarar (9xxx ikki xonasi) va balans (9xxx natijasi o'z mablag'iga). Rol accountant
    (Hisobchi). Demo do'konda yoqilgan, hisobchi +998900000005 / 2222. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ExpenseCategory } from '@biznes/schemas';
 import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
+import { useTenant } from '../../shared/tenant';
 import { som } from '../../shared/format';
 import { Empty, PageBar } from '../../shared/ui/kit';
 
@@ -23,6 +24,9 @@ const thisMonth = () => new Date().toLocaleDateString('sv-SE').slice(0, 7);
 export function ExpenseSheet({ onClose, onSaved }: { onClose: () => void; onSaved?: () => void }) {
   const qc = useQueryClient();
   const [category, setCategory] = useState<ExpenseCategory>('transport');
+  // Moliya moduli Xodimlar bo'limidagi oylik to'lovlarini o'zi provodka qiladi — xarajatga qayta yozilsa, ikki marta hisoblanadi
+  const mods = useTenant().data?.modules ?? [];
+  const salaryAuto = mods.includes('staff') && mods.includes('accounting');
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('naqd');
   const [note, setNote] = useState('');
@@ -45,7 +49,9 @@ export function ExpenseSheet({ onClose, onSaved }: { onClose: () => void; onSave
             {(Object.keys(CATEGORY) as ExpenseCategory[]).map((c) => (
               <button type="button" key={c} className="btn chip" aria-pressed={category === c} onClick={() => setCategory(c)}>{CATEGORY[c]}</button>
             ))}
-          </div></div>
+          </div>
+          {category === 'maosh' && salaryAuto && <small className="muted">Xodimlar bo'limida to'langan oylikni bu yerga qayta yozmang — u moliya hisobotlariga o'zi tushadi.</small>}
+        </div>
         <div className="field"><label htmlFor="xa">Summa (so'm)</label>
           <input id="xa" className="input num" inputMode="numeric" autoFocus required value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
         <div className="field"><label htmlFor="xm">Qayerdan to'landi</label>

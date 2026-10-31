@@ -15,6 +15,8 @@ const SOURCES: Record<string, string> = {
   taminotchi_tolovi: "Ta'minotchiga to'lov", xarajat: 'Xarajatlar', oylik: 'Oylik maosh', oquv_tolovi: "O'quv to'lovlari",
   loyiha_tolovi: "Loyiha to'lovlari", loyiha_xarajati: 'Loyiha xarajatlari', abonent_tolovi: "Abonent to'lovlari",
   boshlangich: "Boshlang'ich qoldiq (ombor)", ombor_tuzatish: 'Ombor tuzatishi',
+  ishlab_chiqarish: 'Xom ashyo ishlab chiqarishga', ishlab_chiqarish_xarajati: "Qo'shimcha xarajat tannarxga",
+  ishlab_chiqarish_mahsulot: 'Tayyor mahsulot omborga',
 };
 
 // Foyda-zarar: 9xxx hisoblar ikki xonasi bo'yicha (BHMS 21: 90 daromad, 91 tannarx, 93 boshqa daromad, 94 davr xarajatlari,
