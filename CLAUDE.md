@@ -133,6 +133,12 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    provodka 6010 yoki kassa / 2910) #/qaytarish; qarzdorlik muddati ar_aging / ap_aging (FIFO, 0–30/31–60/61–90/90+, muddati
    o'tgan) #/qarz-muddati. Hali yo'q (ERPNext'da bor): valyuta (USD) kassa, QQS hisob-faktura, xodim xarajat da'volari, timesheet,
    ichki so'rov (material request), ta'minotchi narx so'rovi (RFQ), onlayn katalog.
+30. Variantlar va dollar narx (052): products.has_variants (shablon — sotilmaydi, kirim qilinmaydi: trigger variant_required),
+   variant_of + attrs (jsonb, takrorlanmaydi), product_make_variants (belgilar birikmasi, qayta chaqirilsa faqat yetishmagani; nomi
+   "Shablon — qiymatlar / kalit tartibida"; qoldig'i/harakati bor tovar shablon bo'lmaydi — template_has_stock). currency_rates (kunlik
+   USD kursi, round_to), set_usd_rate — usd_price'li tovarlar qayta narxlanadi; product_set_usd — shablondan o'z narxi bo'lmagan
+   variantlarga o'tadi. API: /products/:id/variants, /products/:id/usd, /currency/usd; ro'yxatda ?sellable=1 (kassa va tanlash
+   oynalari — shablonsiz). Veb: Tovarlar → "$ kurs" tugmasi, tovar oynasida dollar narx va variantlar paneli. Demo: "Krossovka Sport".
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

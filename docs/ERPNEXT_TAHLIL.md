@@ -119,7 +119,7 @@ Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q. Ustuvorlik: **P1** — O'zbekiston
 | **Stock** | Warehouse, Stock Entry, Transfer | ✅ (011 filiallar) | |
 | | Stock Reconciliation | ✅ (051) | |
 | | Batch / Expiry, Serial No, UOM Conversion | ✅ (014, 039) | |
-| | **Item Variants** (rang, o'lcham) | ❌ | **P1** — kiyim, poyabzal, mebel do'konlari |
+| | **Item Variants** (rang, o'lcham) | ✅ 052 | **P1** — kiyim, poyabzal, mebel do'konlari |
 | | Stock Ageing, ABC tahlil | ❌ | P2 — "yotib qolgan tovar" hisoboti |
 | | Quality Inspection, Pick List, Putaway | ❌ / 🟡 ulgurji yig'ish | P3 |
 | **Point of Sale** | POS, POS Closing, oflayn | ✅ (kassa, 013) | ERPNext'dan kuchliroq: oflayn, tarozi |
@@ -174,6 +174,7 @@ Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q. Ustuvorlik: **P1** — O'zbekiston
 
 ## 4. Bajarilgan
 
+- 2026-11-01: Tovar variantlari (rang/o'lcham, shablon → birikmalar) va dollar narx (kunlik kurs, avtomatik qayta narxlash, yaxlitlash) — 052. Navbatda: dollar kassa (to'lov dollarda), QQS hisob-faktura.
 - 2026-11-01: ERPNext bilan solishtirish — inventarizatsiya hujjati, ta'minotchiga qaytarish, qarzdorlik muddati (aging) hisoboti (051). Navbatda: valyuta kassa, QQS hisob-faktura, xarajat da'volari, timesheet, ichki so'rov, RFQ, onlayn katalog.
 - 2026-10-31: Avtoyuvish (047, boks navbati, mashina kartasi, yuvuvchi ulushi), uy-joy shirkati (048, tariflar, oylik badal, qarzdorlar, xarajatlar), kir yuvish (049, chipta, tayyor kuni, berish).
 - 2026-10-31: Muddatli to'lov (044, jadval, kechikkanlar, ombordan tovar), lombard (045, kunbay foiz, uzaytirish, sotish), fermer xo'jaligi (046, mavsumlar, hosil, tannarx).

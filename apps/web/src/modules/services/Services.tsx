@@ -251,7 +251,7 @@ function OrderSheet({ kind, order, day, onClose }: { kind: 'booking' | 'repair';
 function ItemsEditor({ items, onChange }: { items: Item[]; onChange: (i: Item[]) => void }) {
   const [q, setQ] = useState('');
   const found = useQuery({ queryKey: ['products', 'svc', q], enabled: q.trim().length >= 1,
-    queryFn: () => api<{ items: Product[] }>(`/v1/products?limit=10&q=${encodeURIComponent(q.trim())}`) });
+    queryFn: () => api<{ items: Product[] }>(`/v1/products?sellable=1&limit=10&q=${encodeURIComponent(q.trim())}`) });
   const add = (p: Product) => {
     if (!items.some((i) => i.product_id === p.id)) {
       onChange([...items, { product_id: p.id, name: p.name, unit: p.unit, qty: 1, price: p.sell_price,

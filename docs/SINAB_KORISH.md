@@ -354,6 +354,14 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Korxona → To'lovlar: abonent to'lovini qabul qiling — qarz kamayadi
 - [ ] Buxgalter (+998900000082 / 2222) bilan kiring: faqat o'z korxonalari, to'lov va qarzni ko'rmaydi
 
+**Variantlar va dollar narx (kod `demo`)**
+- [ ] Tovarlar → yuqoridagi "$ 12 850 so'm" tugmasi: kursni 13 000 qiling — dollar narxli tovarlar narxi o'zi o'zgaradi
+- [ ] "Krossovka Sport" (belgisi "variantlar") ni oching: 8 ta variant — rangi, o'lchami, qoldig'i
+- [ ] "Variant qo'shish" → O'lchamga ", 44" qo'shing → 2 ta yangi variant yaratiladi
+- [ ] Yangi tovar qo'shing (qoldig'i 0) → oching → "Variantlarga ajratish": Rang "Oq, Qora", O'lcham "S, M, L" → 6 ta variant
+- [ ] Kassada "Krossovka" qidiring: faqat variantlar chiqadi (shablonning o'zi sotilmaydi)
+- [ ] Tovar oynasida "Dollarda narx" yozing — so'mdagi narx kurs bo'yicha hisoblanadi
+
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
 - [ ] Eski fayldan yuklash: shablonni yuklab oling, to'ldiring, "Tekshirish" → "Yuklash"

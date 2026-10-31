@@ -26,7 +26,7 @@ export function Purchase() {
 
   const found = useQuery({
     queryKey: ['purchase-search', q], enabled: q.length >= 2,
-    queryFn: () => api<{ items: Product[] }>(`/v1/products?limit=10&q=${encodeURIComponent(q)}`),
+    queryFn: () => api<{ items: Product[] }>(`/v1/products?sellable=1&limit=10&q=${encodeURIComponent(q)}`),
   });
   const suppliers = useQuery({ queryKey: ['suppliers'], queryFn: () => api<{ id: string; name: string }[]>('/v1/suppliers') });
   const today = useQuery({ queryKey: ['purchases-today'], queryFn: () =>

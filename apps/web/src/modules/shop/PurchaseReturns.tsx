@@ -44,7 +44,7 @@ function ReturnCreate({ onClose }: { onClose: () => void }) {
   const [sup, setSup] = useState('');
   const [q, setQ] = useState('');
   const products = useQuery({ queryKey: ['pr-products', q.trim()], enabled: q.trim().length >= 2,
-    queryFn: () => api<{ items: Product[] }>(`/v1/products?limit=8&q=${encodeURIComponent(q.trim())}`) });
+    queryFn: () => api<{ items: Product[] }>(`/v1/products?sellable=1&limit=8&q=${encodeURIComponent(q.trim())}`) });
   const [lines, setLines] = useState<{ p: Product; qty: string; price: string }[]>([]);
   const [refund, setRefund] = useState('nasiya');
   const [reason, setReason] = useState('');

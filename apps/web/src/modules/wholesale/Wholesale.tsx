@@ -203,7 +203,7 @@ function CustomerPicker({ value, onChange }: {
 function LinesEditor({ lines, onChange, priceOf }: { lines: Line[]; onChange: (l: Line[]) => void; priceOf: (p: Product) => number }) {
   const [q, setQ] = useState('');
   const found = useQuery({ queryKey: ['products', 'ws', q], enabled: q.trim().length >= 1,
-    queryFn: () => api<{ items: Product[] }>(`/v1/products?limit=10&q=${encodeURIComponent(q.trim())}`) });
+    queryFn: () => api<{ items: Product[] }>(`/v1/products?sellable=1&limit=10&q=${encodeURIComponent(q.trim())}`) });
   return (
     <div className="field">
       <span className="muted" style={{ fontSize: 13 }}>Tovarlar</span>

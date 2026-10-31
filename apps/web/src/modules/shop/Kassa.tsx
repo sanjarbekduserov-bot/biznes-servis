@@ -35,7 +35,7 @@ async function loadProducts(search: string): Promise<Product[]> {
     do {
       type Page = { items: Product[]; next_cursor: string | null };
       const res: Page = await api<Page>(
-        `/v1/products?limit=100${search ? `&q=${encodeURIComponent(search)}` : ''}${cursor ? `&cursor=${cursor}` : ''}`);
+        `/v1/products?sellable=1&limit=100${search ? `&q=${encodeURIComponent(search)}` : ''}${cursor ? `&cursor=${cursor}` : ''}`);
       items.push(...res.items);
       cursor = search ? null : res.next_cursor;
     } while (cursor && items.length < 2000);
@@ -43,7 +43,7 @@ async function loadProducts(search: string): Promise<Product[]> {
     return items;
   } catch (e) {
     if (!isTemporaryError(e)) throw e;
-    const cached = await all<Product>('products');
+    const cached = (await all<Product>('products')).filter((p) => !p.has_variants);   // eski keshda shablon bo'lishi mumkin
     const s = search.toLowerCase();
     return s ? cached.filter((p) => p.name.toLowerCase().includes(s) || p.code === search || p.barcodes.includes(search)) : cached;
   }

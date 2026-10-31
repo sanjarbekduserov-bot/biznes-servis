@@ -123,7 +123,7 @@ function OrdersView({ onOpen }: { onOpen: (id: string) => void }) {
 function ProductPicker({ onPick, exclude }: { onPick: (p: Product) => void; exclude: string[] }) {
   const [q, setQ] = useState('');
   const found = useQuery({ queryKey: ['products', 'po', q], enabled: q.trim().length >= 2,
-    queryFn: () => api<{ items: Product[] }>(`/v1/products?limit=8&q=${encodeURIComponent(q.trim())}`) });
+    queryFn: () => api<{ items: Product[] }>(`/v1/products?sellable=1&limit=8&q=${encodeURIComponent(q.trim())}`) });
   return (
     <>
       <label className="search"><Search size={17} aria-hidden />

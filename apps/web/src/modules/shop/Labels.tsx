@@ -57,7 +57,7 @@ export function Labels() {
     history.replaceState(null, '', '#/yorliqlar');
   }, [fromPurchase.data]);
   const found = useQuery({ queryKey: ['products', 'labels', q], enabled: q.trim().length >= 2,
-    queryFn: () => api<{ items: Product[] }>(`/v1/products?limit=8&q=${encodeURIComponent(q.trim())}`) });
+    queryFn: () => api<{ items: Product[] }>(`/v1/products?sellable=1&limit=8&q=${encodeURIComponent(q.trim())}`) });
   const gen = useMutation({
     mutationFn: () => post<{ product_id: string; code: string }[]>('/v1/products/barcodes/generate', { product_ids: rows.filter((r) => !r.barcode).map((r) => r.product_id) }),
     onSuccess: (res) => { const m = new Map(res.map((x) => [x.product_id, x.code])); setRows(rows.map((r) => (r.barcode ? r : { ...r, barcode: m.get(r.product_id) ?? null }))); setMsg(`${res.length} ta tovarga shtrix-kod berildi`); },

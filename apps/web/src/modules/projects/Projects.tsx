@@ -221,7 +221,7 @@ function Costs({ project, closed }: { project: ProjectFull; closed: boolean }) {
   useEffect(() => { setKey(crypto.randomUUID()); }, [kind, fromStock, prod, amountQty, note]);
   const stock = kind === 'material' && fromStock;
   const found = useQuery({ queryKey: ['products', 'proj', q], enabled: stock && q.trim().length >= 2,
-    queryFn: () => api<{ items: Product[] }>(`/v1/products?limit=8&q=${encodeURIComponent(q.trim())}`) });
+    queryFn: () => api<{ items: Product[] }>(`/v1/products?sellable=1&limit=8&q=${encodeURIComponent(q.trim())}`) });
   const add = useMutation({
     mutationFn: () => post(`/v1/proj/projects/${project.id}/costs`, stock
       ? { kind, product_id: prod!.id, qty: num(amountQty), ...(note.trim() ? { note: note.trim() } : {}) }

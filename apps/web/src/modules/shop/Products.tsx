@@ -13,6 +13,7 @@ import { useTenant } from '../../shared/tenant';
 import { RecipeEditor } from '../restaurant/Recipe';
 import { ServiceInfo } from '../services/ServiceInfo';
 import { DrugInfoEditor } from '../pharmacy/DrugInfo';
+import { UsdPriceField, UsdRateButton, VariantsPanel } from './Variants';
 
 const UNITS = ['dona', 'kg', 'litr', 'metr', 'quti'] as const;
 type Form = { code: string; name: string; category: string; unit: (typeof UNITS)[number]; buy_price: string;
@@ -47,7 +48,7 @@ export function Products() {
   const [cat, setCat] = useState('');
   const everything = all.data?.items ?? [];
   const cats = [...new Set(everything.map((p) => p.category).filter(Boolean))].sort();
-  const lowN = everything.filter((p) => p.stock <= p.min_stock).length;
+  const lowN = everything.filter((p) => !p.has_variants && p.stock <= p.min_stock).length;
   const value = everything.reduce((s, p) => s + Math.max(0, p.stock) * p.buy_price, 0);
   const sellValue = everything.reduce((s, p) => s + Math.max(0, p.stock) * p.sell_price, 0);
   const items = (list.data?.items ?? []).filter((p) => !cat || p.category === cat);
@@ -67,6 +68,7 @@ export function Products() {
         <button className="btn chip" aria-pressed={low} onClick={() => setLow(!low)}><PackageOpen size={16} aria-hidden />Kam qolgan</button>
         <button className="btn chip" aria-pressed={expiry} onClick={() => setExpiry(!expiry)}><CalendarClock size={16} aria-hidden />Muddati
           {(exp.data?.length ?? 0) > 0 && <span className="badge badge-warn">{exp.data!.length}</span>}</button>
+        <UsdRateButton canWrite={canWrite} />
         {canWrite && <button className="btn btn-primary" onClick={() => setEdit('new')}><Plus size={18} aria-hidden />Tovar</button>}
       </div>
       {cats.length > 1 && (
@@ -102,8 +104,8 @@ export function Products() {
           <button key={p.id} className="card" onClick={() => canWrite && setEdit(p)}>
             <div className="who2">
               <span className={`ptile t-${toneOf(p.category || p.name)}`} aria-hidden>{(p.category || p.name).slice(0, 1).toUpperCase()}</span>
-              <span style={{ flex: 1 }}><b>{p.name}</b><small>{p.code} · {som(p.sell_price)}</small></span>
-              <StockPill p={p} />
+              <span style={{ flex: 1 }}><b>{p.name}</b><small>{p.code} · {som(p.sell_price)}{p.usd_price ? ` · $${p.usd_price}` : ''}</small></span>
+              {p.has_variants ? <span className="pill plain">variantlar</span> : <StockPill p={p} />}
             </div>
           </button>
         ))}
@@ -117,12 +119,12 @@ export function Products() {
                 <tr key={p.id} className={canWrite ? 'click' : undefined} onClick={() => canWrite && setEdit(p)}>
                   <td><div className="who2">
                     <span className={`ptile t-${toneOf(p.category || p.name)}`} aria-hidden>{(p.category || p.name).slice(0, 1).toUpperCase()}</span>
-                    <span><b>{p.name}</b><small>{p.code}{p.barcodes.length ? ` · ${p.barcodes[0]}` : ''}</small></span></div></td>
+                    <span><b>{p.name}</b>{p.has_variants && <span className="pill plain" style={{ marginLeft: 6 }}>variantlar</span>}<small>{p.code}{p.barcodes.length ? ` · ${p.barcodes[0]}` : ''}</small></span></div></td>
                   <td>{p.category ? <span className="pill plain">{p.category}</span> : <span className="muted">—</span>}</td>
                   <td className="r num">{som(p.buy_price)}</td>
-                  <td className="r num"><b>{som(p.sell_price)}</b></td>
+                  <td className="r num"><b>{som(p.sell_price)}</b>{p.usd_price ? <small className="muted" style={{ display: 'block' }}>${p.usd_price}</small> : null}</td>
                   <td className="r num"><span className={margin(p) >= 15 ? 'delta-up' : 'delta-down'}>{margin(p)}%</span></td>
-                  <td><StockBar p={p} /></td>
+                  <td>{p.has_variants ? <span className="muted">variantlarda</span> : <StockBar p={p} />}</td>
                   <td className="r" onClick={(e) => e.stopPropagation()}>
                     {canWrite && <div className="icon-actions">
                       <button className="btn btn-ghost btn-icon" onClick={() => setEdit(p)} aria-label={`Tahrirlash: ${p.name}`} title="Tahrirlash"><Pencil size={17} /></button>
@@ -140,6 +142,7 @@ export function Products() {
       {edit && <ProductForm product={edit === 'new' ? null : edit} onClose={() => setEdit(null)}
         onAdjust={needBranch ? undefined : (p) => { setEdit(null); setAdjust(p); }}
         onTransfer={multi && !needBranch ? (p) => { setEdit(null); setTransfer(p); } : undefined}
+        onChanged={() => { void qc.invalidateQueries({ queryKey: ['products-admin'] }); void qc.invalidateQueries({ queryKey: ['products'] }); }}
         onSaved={() => { setEdit(null); void qc.invalidateQueries({ queryKey: ['products-admin'] }); void qc.invalidateQueries({ queryKey: ['products'] }); }} />}
       {transfer && <TransferForm product={transfer} onClose={() => setTransfer(null)} />}
       {adjust && <AdjustForm product={adjust} onClose={() => setAdjust(null)}
@@ -165,8 +168,8 @@ function StockBar({ p }: { p: Product }) {
   );
 }
 
-function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
-  product: Product | null; onClose: () => void; onSaved: () => void; onAdjust?: (p: Product) => void; onTransfer?: (p: Product) => void;
+function ProductForm({ product, onClose, onSaved, onChanged, onAdjust, onTransfer }: {
+  product: Product | null; onClose: () => void; onSaved: () => void; onChanged: () => void; onAdjust?: (p: Product) => void; onTransfer?: (p: Product) => void;
 }) {
   const [f, setF] = useState<Form>(product ? {
     code: product.code, name: product.name, category: product.category, unit: product.unit,
@@ -234,6 +237,8 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
           {product && product.last_buy_price ? <small className="muted">Oxirgi kirim: {som(product.last_buy_price)}. Tannarx har kirimda o'rtachalanadi.</small> : null}</div>
         <div className="field"><label htmlFor="ps">Sotuv narxi (so'm)</label><input id="ps" className="input" inputMode="numeric" value={f.sell_price} onChange={set('sell_price')} />
           {loss && <small className="error">Kirim narxidan past: har birida {som(num(f.buy_price) - num(f.sell_price))} zarar</small>}</div>
+        {product && <UsdPriceField product={product} onChanged={onChanged} />}
+        {product && <VariantsPanel product={product} onChanged={onChanged} />}
         {product && restaurant && <RecipeEditor product={product} />}
         {product && services && <ServiceInfo product={product} />}
         {product && pharmacy && <DrugInfoEditor product={product} />}

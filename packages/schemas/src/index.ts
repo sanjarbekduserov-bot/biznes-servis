@@ -135,6 +135,10 @@ export const Product = z.object({
   duration_min: z.number().optional(),      // xizmat davomiyligi (navbat uchun)
   inn: z.string().optional(), manufacturer: z.string().optional(), dosage_form: z.string().optional(),
   rx: z.boolean().optional(),               // dorixona: retsept bilan beriladi
+  has_variants: z.boolean().optional(),     // 052: shablon (o'zi sotilmaydi) — variantlari sotiladi
+  variant_of: z.string().nullable().optional(),
+  attrs: z.record(z.string(), z.string()).optional(),   // variant belgilari: {Rang: "Qora", O'lcham: "41"}
+  usd_price: z.number().nullable().optional(),          // dollarda narx — kurs o'zgarsa so'mdagisi yangilanadi
 });
 export type Product = z.infer<typeof Product>;
 

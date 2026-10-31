@@ -146,7 +146,7 @@ function EditSheet({ quote, onClose, onSaved }: { quote: Quote | null; onClose: 
   const [q, setQ] = useState('');
   const [error, setError] = useState('');
   const found = useQuery({ queryKey: ['products', 'quote', q], enabled: q.trim().length >= 2,
-    queryFn: () => api<{ items: Product[] }>(`/v1/products?limit=8&q=${encodeURIComponent(q.trim())}`) });
+    queryFn: () => api<{ items: Product[] }>(`/v1/products?sellable=1&limit=8&q=${encodeURIComponent(q.trim())}`) });
   const save = useMutation({
     mutationFn: () => {
       const body = { customer_id: quote?.customer_id ?? null, customer_name: f.name.trim(), customer_phone: /^\+998\d{9}$/.test(f.phone) ? f.phone : '',
