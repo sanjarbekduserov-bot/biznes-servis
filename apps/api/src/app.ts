@@ -48,6 +48,7 @@ import { quoteLeaveRoutes } from './routes/quotesLeaves.js';
 import { budgetDeskMembershipRoutes } from './routes/budgetDeskMembership.js';
 import { hotelClinicRentalRoutes } from './routes/hotelClinicRental.js';
 import { deliveryWarrantyFleetRoutes } from './routes/deliveryWarrantyFleet.js';
+import { eventsTravelMaintenanceRoutes } from './routes/eventsTravelMaintenance.js';
 
 export interface Deps {
   config: Config;
@@ -193,6 +194,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(budgetDeskMembershipRoutes, { prefix: '/v1' });
   await app.register(hotelClinicRentalRoutes, { prefix: '/v1' });
   await app.register(deliveryWarrantyFleetRoutes, { prefix: '/v1' });
+  await app.register(eventsTravelMaintenanceRoutes, { prefix: '/v1' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
 
   return app;

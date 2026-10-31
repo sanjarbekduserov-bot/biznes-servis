@@ -14,13 +14,13 @@ export const Flag = z.enum(['0', '1', 'true', 'false']).optional().transform((v)
 export const PaymentType = z.enum(['naqd', 'karta', 'click_payme', 'nasiya']);
 export type PaymentType = z.infer<typeof PaymentType>;
 export const Unit = z.enum(['dona', 'kg', 'litr', 'metr', 'quti']);
-export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman', 'bookkeeper', 'accountant', 'receptionist', 'doctor', 'courier', 'driver']);
+export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman', 'bookkeeper', 'accountant', 'receptionist', 'doctor', 'courier', 'driver', 'technician']);
 export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
-  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab', bookkeeper: 'Buxgalter', accountant: 'Hisobchi', receptionist: 'Administrator (qabul)', doctor: 'Shifokor', courier: 'Kuryer', driver: 'Haydovchi',
+  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab', bookkeeper: 'Buxgalter', accountant: 'Hisobchi', receptionist: 'Administrator (qabul)', doctor: 'Shifokor', courier: 'Kuryer', driver: 'Haydovchi', technician: 'Texnik usta',
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental', 'delivery', 'warranty', 'fleet'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental', 'delivery', 'warranty', 'fleet', 'events', 'travel', 'maintenance'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -41,6 +41,9 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   delivery: { name: 'Yetkazib berish', about: "buyurtmalar, hududlar va narxlar, kuryerlar, yo'lda / yetkazildi, kuryer puli va topshirish" },
   warranty: { name: 'IMEI va kafolat', about: 'seriya raqami (IMEI) bilan sotish, kafolat muddati, kafolat murojaatlari va almashtirish' },
   fleet: { name: 'Transport', about: "mashinalar, haydovchilar, reyslar, yoqilg'i va ta'mir xarajatlari, mashina foydasi, mijoz qarzi" },
+  events: { name: "To'yxona va tadbirlar", about: "zallar, menyular, bron kalendari (kunduzi / kechqurun), mehmonlar soni, avans va to'lovlar" },
+  travel: { name: 'Turizm agentligi', about: "turlar, joylar soni, turistlar broni (pasport), to'lov va qarz, tur foydasi" },
+  maintenance: { name: 'Texnik xizmat', about: "mijozlar, xizmat shartnomalari, tashriflar rejasi (har N oyda), usta hisoboti, to'lov va qarz" },
   membership: { name: "A'zolik va abonementlar", about: "tariflar, a'zolar, abonement sotish, kirishda tashrif, muddati tugaganlar" },
   accounting: { name: 'Moliya-buxgalteriya', about: "hisoblar rejasi, provodkalar (amallardan avtomatik), oborot-saldo, balans, foyda-zarar" },
 };
@@ -62,6 +65,9 @@ export const INDUSTRIES = {
   delivery: { name: "Yetkazib berish xizmati, onlayn do'kon", modules: ['delivery', 'shop', 'staff', 'crm'] },
   warranty: { name: "Telefon va maishiy texnika do'koni", modules: ['shop', 'warranty', 'staff', 'crm'] },
   fleet: { name: 'Yuk tashish, transport kompaniyasi', modules: ['fleet', 'staff', 'accounting'] },
+  events: { name: "To'yxona, banket zali", modules: ['events', 'staff', 'crm', 'accounting'] },
+  travel: { name: 'Turizm agentligi', modules: ['travel', 'staff', 'crm', 'accounting'] },
+  maintenance: { name: 'Servis: konditsioner, lift, qozon', modules: ['maintenance', 'shop', 'staff', 'crm'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
 export type Role = z.infer<typeof Role>;
@@ -698,4 +704,36 @@ export const FlCostAdd = z.object({
   vehicle_id: Uuid, trip_id: Uuid.optional(), kind: z.enum(['yoqilgi', 'tamir', 'ehtiyot', 'jarima', 'yol', 'boshqa']),
   amount: Money.refine((v) => v > 0), liters: z.number().positive().max(10000).optional(), odometer: z.number().int().min(0).max(10_000_000).optional(),
   method: z.enum(['naqd', 'karta', 'click_payme', 'otkazma']), spent_on: IsoDate.optional(), note: z.string().trim().max(200).optional(),
+});
+// ---- to'yxona (041)
+export const EvHallSave = z.object({
+  name: z.string().trim().min(1).max(80).optional(), capacity: z.number().int().min(1).max(10000).optional(), price: Money.optional(), archived: z.boolean().optional(),
+});
+export const EvMenuSave = z.object({
+  name: z.string().trim().min(1).max(80).optional(), price: Money.optional(), items: z.string().trim().max(1000).optional(), archived: z.boolean().optional(),
+});
+export const EvBook = z.object({
+  hall_id: Uuid.optional(), event_on: IsoDate.optional(), shift: z.enum(['kunduzi', 'kechqurun']).optional(),
+  kind: z.enum(['toy', 'nahor', 'tugilgan_kun', 'korporativ', 'boshqa']).optional(), customer_name: z.string().trim().min(1).max(160).optional(),
+  phone: Phone.optional(), guests: z.number().int().min(1).max(10000).optional(), menu_id: Uuid.nullable().optional(), per_person: Money.optional(),
+  hall_price: Money.optional(), extras: Money.optional(), extras_note: z.string().trim().max(500).optional(), note: z.string().trim().max(500).optional(),
+});
+// ---- turizm (042)
+export const TrTourSave = z.object({
+  name: z.string().trim().min(1).max(120).optional(), destination: z.string().trim().min(1).max(120).optional(), start_on: IsoDate.optional(), end_on: IsoDate.optional(),
+  seats: z.number().int().min(1).max(1000).optional(), price: Money.optional(), cost: Money.optional(), includes: z.string().trim().max(1000).optional(),
+  status: z.enum(['open', 'closed', 'cancelled']).optional(),
+});
+export const TrBook = z.object({
+  tour_id: Uuid, customer_name: z.string().trim().min(1).max(160), phone: Phone,
+  passport: z.string().trim().regex(/^([A-Za-z]{2}\d{7})?$/, 'Pasport: AA1234567').optional(), persons: z.number().int().min(1).max(100),
+  price: Money.optional(), note: z.string().trim().max(300).optional(),
+});
+// ---- texnik xizmat (043)
+export const MtClientSave = z.object({
+  name: z.string().trim().min(1).max(160).optional(), phone: z.union([Phone, z.literal('')]).optional(), address: z.string().trim().max(300).optional(),
+});
+export const MtContractCreate = z.object({
+  client_id: Uuid, object: z.string().trim().min(1).max(200), every_months: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(6), z.literal(12)]),
+  fee: Money, start_on: IsoDate, end_on: IsoDate.optional(), technician_id: Uuid.optional(), note: z.string().trim().max(300).optional(),
 });

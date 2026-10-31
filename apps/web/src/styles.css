@@ -1115,3 +1115,19 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .hb-bk.s-checked_in { background: var(--feruza); }
 .hb-bk.s-checked_out { background: var(--muted); }
 .hb-bk.debt { box-shadow: inset 0 -3px 0 var(--anor); }
+
+/* To'yxona kalendari (041): kun × zal, kunduzi / kechqurun */
+.ev-cal { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 13px; }
+.ev-cal th, .ev-cal td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+.ev-cal thead th { position: sticky; top: 0; background: var(--surface); font-weight: 600; }
+.ev-cal tbody th { white-space: nowrap; width: 64px; }
+.ev-cal tr.today { background: var(--lazurit-soft, rgba(37, 99, 235, .06)); }
+.ev-cal tr.wkend th b { color: var(--anor); }
+.ev-slot { display: block; width: 100%; min-height: 24px; margin: 2px 0; padding: 2px 6px; border: 0; border-radius: 5px; font: inherit; font-size: 12px; text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; color: #fff; background: var(--lazurit); }
+.ev-slot.s-reserved { background: var(--zafar, #d97706); }
+.ev-slot.s-done { background: var(--muted); }
+.ev-slot.debt { box-shadow: inset 0 -3px 0 var(--anor); }
+.ev-slot.free { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+.ev-slot.free:hover:not(:disabled) { background: var(--surface-2); }
+.ev-slot.free:disabled { opacity: .35; cursor: default; }

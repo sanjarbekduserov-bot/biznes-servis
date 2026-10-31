@@ -223,6 +223,30 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] "Mashinalar": har mashinaning shu oy tushumi, xarajati, foydasi; haydovchini almashtirish
 - [ ] Haydovchi bilan kiring: faqat o'z reyslari, narx va to'lovlarni ko'rmaydi; yoqilg'i xarajatini yoza oladi
 
+**Demo to'yxona:** kod `toyxona` — egasi +998900000161 / 1111.
+**Demo turizm agentligi:** kod `turizm` — egasi +998900000171 / 1111.
+**Demo texnik xizmat:** kod `servis` — egasi +998900000181 / 1111, ustalar +998900000182 / 3333 va +998900000183 / 3333.
+
+**To'yxona (kod `toyxona`)**
+- [ ] "Kalendar": oy bo'yicha, har zal uchun kunduzgi (☀) va kechki (☾) smena; keyingi oyga o'ting — bronlar
+- [ ] Bo'sh katakni bosing → buyurtmachi, mehmonlar, menyu, qo'shimcha → jami o'zi hisoblanadi → "Bron qilish"
+- [ ] Band smenaga ikkinchi bron — "zal band"; zal sig'imidan ko'p mehmon — xato
+- [ ] Bronni oching: avans qabul qiling, mehmonlar sonini o'zgartiring (jami qayta hisoblanadi), "Tasdiqlash"
+- [ ] To'lovi bor bronni bekor qilib bo'lmaydi — avval to'lovni bekor qiling
+- [ ] "Zallar va menyular": yangi zal va menyu
+
+**Turizm (kod `turizm`)**
+- [ ] Turlar: har birida band joylar chizig'i, sotildi / to'landi, kutilgan foyda
+- [ ] Turni oching → "Turist yozish": ism, telefon, pasport, kishilar soni; joy yetmasa — xato
+- [ ] Turist qatorida "To'lov"; to'lovsiz bronni bekor qilish — joy bo'shaydi
+- [ ] "+ Tur": yo'nalish, sanalar, joylar, narx va tannarx
+
+**Texnik xizmat (kod `servis`)**
+- [ ] "Tashriflar": kechikkanlar qizil; tashrifni oching → hisobot yozib "Bajardim" — mijozga hisoblanadi; "Boshqa kunga", "Kelolmadim"
+- [ ] "Shartnomalar": qarz, keyingi tashrif; shartnomani oching — to'lov, usta almashtirish, tugatish
+- [ ] "+ Shartnoma": mijoz, nimaga xizmat, har necha oyda, narx — 3 oylik tashriflar o'zi rejalashtiriladi
+- [ ] Usta (+998900000182 / 3333) bilan kiring: faqat o'z tashriflari, narxlarni ko'rmaydi
+
 **Byudjet va murojaatlar (kod `demo`)**
 - [ ] "Byudjet": har oy uchun reja yozing — pastda haqiqiy summa; xarajat oshsa qizil
 - [ ] "Murojaatlar": 3 ta ochiq, muddat; murojaatni oching — mas'ul, muhimlik, holat, izoh (ichki yoki javob)

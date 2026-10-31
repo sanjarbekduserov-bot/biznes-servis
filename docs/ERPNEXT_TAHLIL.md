@@ -84,6 +84,7 @@ Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibn
 
 ## 4. Bajarilgan
 
+- 2026-10-31: To'yxona va tadbirlar (041, kalendar, smenalar, menyu, avans), turizm agentligi (042, turlar, joylar, turistlar), texnik xizmat (043, shartnomalar, tashriflar rejasi, rol usta).
 - 2026-10-31: Yetkazib berish (038, kuryerlar va ularning puli), IMEI va kafolat (039, IMEI bilan sotish, kafolat murojaati, almashtirish), transport (040, reyslar, xarajatlar, mashina foydasi).
 - 2026-10-31: Mehmonxona (035, bandlik taxtasi, kirdi/chiqdi), klinika (036, navbat, tibbiy yozuv, rol shifokor), ijara (037, shartnoma, oylik hisob, qarz).
 - 2026-10-31: Byudjet (032), murojaatlar (033, SLA), a'zolik va abonementlar (034, sport zali; demo `fitnes`).

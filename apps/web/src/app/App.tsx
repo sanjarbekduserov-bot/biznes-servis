@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BedDouble, Bike, BookOpen, Boxes, Building, CalendarOff, DoorOpen, Hospital, Stethoscope, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Smartphone, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BedDouble, Bike, BookOpen, Boxes, Building, CalendarOff, DoorOpen, Hospital, Stethoscope, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Smartphone, Truck, PartyPopper, Plane, Wrench, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -45,6 +45,9 @@ import { Rental } from '../modules/rental/Rental';
 import { Delivery } from '../modules/delivery/Delivery';
 import { Warranty } from '../modules/warranty/Warranty';
 import { Fleet } from '../modules/fleet/Fleet';
+import { Events } from '../modules/events/Events';
+import { Travel } from '../modules/travel/Travel';
+import { Maintenance } from '../modules/maintenance/Maintenance';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
 import { Staff } from '../modules/staff/Staff';
@@ -91,6 +94,10 @@ const ROUTES: Route[] = [
   { path: '#/yetkazish', title: 'Yetkazib berish', short: 'Yetkazish', perm: 'delivery.manage|delivery.courier', module: 'delivery', group: 'Yetkazish', icon: Bike, el: <Delivery /> },
   { path: '#/imei', title: 'IMEI va kafolat', short: 'Kafolat', perm: 'warranty.desk|warranty.manage', module: 'warranty', group: "Do'kon", icon: Smartphone, el: <Warranty /> },
   { path: '#/transport', title: 'Transport', short: 'Reyslar', perm: 'fleet.manage|fleet.driver', module: 'fleet', group: 'Transport', icon: Truck, el: <Fleet /> },
+  // To'yxona (041), turizm (042), texnik xizmat (043)
+  { path: '#/toyxona', title: "To'yxona va tadbirlar", short: 'Tadbirlar', perm: 'events.manage', module: 'events', group: 'Tadbirlar', icon: PartyPopper, el: <Events /> },
+  { path: '#/turlar', title: 'Turizm: turlar', short: 'Turlar', perm: 'travel.manage', module: 'travel', group: 'Turizm', icon: Plane, el: <Travel /> },
+  { path: '#/servis', title: 'Texnik xizmat', short: 'Servis', perm: 'maintenance.manage|maintenance.work', module: 'maintenance', group: 'Servis', icon: Wrench, el: <Maintenance /> },
   { path: '#/', title: 'Bosh sahifa', short: 'Bosh', perm: 'report.read', module: 'shop', group: "Do'kon", icon: LayoutDashboard, el: <Dashboard /> },
   { path: '#/kassa', title: 'Kassa', short: 'Kassa', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ShoppingBasket, el: <Kassa /> },
   { path: '#/davomat', title: 'Davomat', short: 'Davomat', perm: 'attendance.self', module: 'staff', group: 'Jamoa', icon: Fingerprint, el: <MyAttendance /> },
@@ -117,7 +124,7 @@ const ROUTES: Route[] = [
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
-const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "A'zolik", 'Mehmonxona', 'Klinika', 'Ijara', 'Yetkazish', 'Transport', "Do'kon", 'Moliya', 'Mijozlar', 'Jamoa', 'Boshqaruv'];
+const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "A'zolik", 'Mehmonxona', 'Klinika', 'Ijara', 'Yetkazish', 'Transport', 'Tadbirlar', 'Turizm', 'Servis', "Do'kon", 'Moliya', 'Mijozlar', 'Jamoa', 'Boshqaruv'];
 const ROLE_NAMES: Record<string, string> = ROLE_LABELS;
 const MOBILE_SLOTS = 4;   // telefonda pastki menyuda 4 ta bo'lim + "Menyu"
 

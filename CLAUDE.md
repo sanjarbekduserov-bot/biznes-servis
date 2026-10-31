@@ -99,6 +99,13 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    rol driver): mashinalar, reyslar (reja → yo'lda → bajarildi; bir mashina bitta reysda yo'lda — vehicle_busy), xarajatlar (9130),
    to'lovlar (9030), mashina foydasi. Haydovchi — o'z reyslari, narx/to'lovsiz. Veb #/yetkazish, #/imei, #/transport.
    Demo: `yetkazish`, `telefon`, `transport`.
+25. To'yxona (041, modul events): zallar (sig'im, narx), menyular (kishi boshiga), bron — sana + smena (kunduzi/kechqurun; bitta faol bron —
+   hall_busy, unique index), jami = mehmon × menyu + zal + qo'shimcha (generated), bron → tasdiqlandi → o'tkazildi (kuni kelgach) / bekor
+   (to'lov bo'lsa yo'q — event_has_payments). Veb #/toyxona: oylik kalendar (kun × zal). Turizm (042, modul travel): turlar (joylar, narx,
+   tannarx), bron (pasport AA1234567, kishilar; joy yetmasa no_seats), bekor (to'lovsiz), tur foydasi. Veb #/turlar. Texnik xizmat (043,
+   modul maintenance, rol technician): mijozlar, shartnoma (har 1/2/3/6/12 oyda, tashrif narxi, usta), mt_generate — tashriflar rejasi
+   (shartnoma tuzilganda 3 oy oldinga), usta "bajardim" (hisobot; summani o'zgartira olmaydi), qarz = bajarilgan − to'langan, tugatish —
+   keyingi rejadagilar bekor. Veb #/servis. Uchala to'lov 9030 (043 acc_auto_lines). Demo: `toyxona`, `turizm`, `servis`.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 
