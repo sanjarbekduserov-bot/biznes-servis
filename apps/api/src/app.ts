@@ -40,6 +40,7 @@ import { productionRoutes } from './routes/production.js';
 import { educationRoutes } from './routes/education.js';
 import { projectsRoutes } from './routes/projects.js';
 import { bookkeepingRoutes } from './routes/bookkeeping.js';
+import { accountingRoutes } from './routes/accounting.js';
 
 export interface Deps {
   config: Config;
@@ -177,6 +178,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(educationRoutes, { prefix: '/v1' });
   await app.register(projectsRoutes, { prefix: '/v1' });
   await app.register(bookkeepingRoutes, { prefix: '/v1' });
+  await app.register(accountingRoutes, { prefix: '/v1' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
 
   return app;

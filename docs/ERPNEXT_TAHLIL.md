@@ -61,7 +61,7 @@ ERPNext buxgalter uchun; bizning mijoz — telefonda ishlaydigan do'kon egasi.
 ## 3. Har sohaga mos tizim: modullar
 
 ERPNext "Domain" lari kabi: do'kon o'ziga keraklisini yoqadi (`tenants.modules`), boshqasi menyuda ko'rinmaydi.
-Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran), `services` (Xizmat ko'rsatish), `wholesale` (Ulgurji savdo), `pharmacy` (Dorixona), `production` (Ishlab chiqarish), `education` (O'quv markazi), `projects` (Loyihalar), `bookkeeping` (Buxgalteriya firmasi). Reestr: `packages/schemas` (MODULES, INDUSTRIES).
+Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran), `services` (Xizmat ko'rsatish), `wholesale` (Ulgurji savdo), `pharmacy` (Dorixona), `production` (Ishlab chiqarish), `education` (O'quv markazi), `projects` (Loyihalar), `bookkeeping` (Buxgalteriya firmasi), `accounting` (Moliya-buxgalteriya). Reestr: `packages/schemas` (MODULES, INDUSTRIES).
 
 **Asos (birinchi qilinadi):**
 - Modullar reestri — bitta ro'yxat (API, veb, super-admin bir joydan oladi).
@@ -84,6 +84,7 @@ Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibn
 
 ## 4. Bajarilgan
 
+- 2026-10-31: Moliya-buxgalteriya (023): hisoblar rejasi (BHMS 21), provodkalar (amallardan avtomatik + qo'lda, storno), davrni yopish, oborot-saldo, balans, foyda-zarar.
 - 2026-10-30: Buxgalteriya firmasi moduli (022): mijoz korxonalar, hisobot kalendari (rejimga qarab), buxgalterlar, abonent to'lovi va qarz.
 - 2026-10-31: Loyihalar moduli (021): obyektlar, vazifalar, xarajatlar (ombordan material), mijoz to'lovlari, foyda, rol prorab.
 - 2026-10-31: O'quv markazi moduli (020): guruhlar, o'quvchilar, davomat jurnali, oylik to'lov va qarzdorlar, rol o'qituvchi.

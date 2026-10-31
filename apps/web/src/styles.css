@@ -1011,3 +1011,35 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .bk-rule .who { display: grid; }
 .bk-due { display: inline-flex; align-items: center; gap: 6px; }
 .bk-due .input { width: 56px; min-height: 36px; padding: 4px 8px; }
+
+/* Moliya-buxgalteriya (023) */
+.table-wrap { overflow-x: auto; padding: 0; }
+.acc-period { flex-wrap: wrap; margin-bottom: 12px; }
+.acc-period .cats { margin: 0; }
+.acc-period input[type=date] { max-width: 170px; }
+.acc-report { display: grid; gap: 4px; padding: 16px; margin-bottom: 12px; }
+.acc-report h3 { margin: 0 0 8px; font-size: 16px; }
+.acc-sec { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.acc-sub { border: 0; background: none; font: inherit; color: inherit; padding: 2px 0 2px 14px; cursor: pointer; text-align: left; font-size: 14px; }
+.acc-sub:disabled { cursor: default; }
+.acc-sub:not(:disabled):hover span:first-child { color: var(--lazurit); }
+.acc-tot { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.acc-tot.big { font-size: 17px; border-bottom: 0; }
+.acc-two { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.acc-click { cursor: pointer; }
+.acc-click.off, .acc-entry.off { opacity: .55; }
+.acc-total td { font-weight: 650; }
+.acc-group td { background: var(--surface-2); font-weight: 600; font-size: 13px; color: var(--ink-2); }
+.acc-note { display: block; margin-top: 8px; }
+.acc-lock { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; }
+.acc-entry { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.acc-pair { display: grid; grid-template-columns: 74px 74px 1fr auto; gap: 8px; align-items: center; padding: 4px 0; font-size: 14px; }
+.acc-pair.auto { color: var(--ink-2); }
+.acc-pair-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-line { display: grid; grid-template-columns: 1fr 1fr 130px 1fr auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+.acc-newacc { display: grid; gap: 8px; padding: 14px; margin-top: 12px; }
+@media (max-width: 640px) {
+  .acc-line { grid-template-columns: 1fr 1fr; }
+  .acc-pair { grid-template-columns: 64px 64px 1fr; }
+  .acc-pair > b { grid-column: 1 / -1; text-align: right; }
+}

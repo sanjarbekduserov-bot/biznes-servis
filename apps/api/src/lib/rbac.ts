@@ -29,6 +29,8 @@ export const PERMISSIONS = [
   'projects.work', 'projects.manage',
   // buxgalteriya firmasi (022): buxgalter — o'z korxonalari va vazifalari; boshqaruv — hammasi, abonent to'lovi
   'bookkeeping.work', 'bookkeeping.manage',
+  // moliya-buxgalteriya (023): hisobotlarni ko'rish; provodka, hisob, davrni yopish
+  'accounting.read', 'accounting.write',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -46,6 +48,7 @@ const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   teacher: ['education.teach', 'attendance.self'],
   foreman: ['projects.work', 'product.read', 'attendance.self'],
   bookkeeper: ['bookkeeping.work', 'attendance.self'],
+  accountant: ['accounting.read', 'accounting.write', 'report.read', 'attendance.self'],
 };
 
 export function permissionsFor(role: Role, extra: readonly string[] = []): Permission[] {

@@ -53,7 +53,13 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    mas'ul buxgalter, abonent to'lovi), hisobot turlari (bk_rules — davri va topshirish kuni, firma tahrirlaydi; standartlari
    taxminiy), kalendar (bk_generate(oy): shu oyda tugaydigan davrlar hisobotlari + oy abonenti; takrorlamaydi; veb kirishda
    o'tgan va shu oy uchun chaqiradi), qarz = hisoblangan − to'langan. Rol bookkeeper — o'z korxonalari, holat va izohni
-   o'zgartiradi, pulni ko'rmaydi. Demo: kod `buxgalteriya`. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   o'zgartiradi, pulni ko'rmaydi. Demo: kod `buxgalteriya`.
+17. Moliya-buxgalteriya moduli (023): BHMS 21 asosida standart hisoblar (acc_std_accounts, umumiy) + do'konning o'z hisoblari,
+   provodka = Dt/Kt/summa juftligi. Qo'lda yozuvlar (acc_post, idempotent; o'chirilmaydi — acc_reverse storno; acc_lock —
+   yopilgan davr, orqaga faqat egasi). Avtomatik provodkalar saqlanmaydi — acc_auto_lines ko'rinishi amallardan hisoblaydi
+   (sotuv, tannarx, to'lovlar, kirim, xarajat, oylik, o'quv/loyiha/abonent, ombor boshlang'ich va tuzatish — hozirgi tannarxda).
+   Hisobotlar: acc_turnover → API'da foyda-zarar (9xxx ikki xonasi) va balans (9xxx natijasi o'z mablag'iga). Rol accountant
+   (Hisobchi). Demo do'konda yoqilgan, hisobchi +998900000005 / 2222. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

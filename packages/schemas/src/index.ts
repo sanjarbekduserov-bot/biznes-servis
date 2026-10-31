@@ -14,13 +14,13 @@ export const Flag = z.enum(['0', '1', 'true', 'false']).optional().transform((v)
 export const PaymentType = z.enum(['naqd', 'karta', 'click_payme', 'nasiya']);
 export type PaymentType = z.infer<typeof PaymentType>;
 export const Unit = z.enum(['dona', 'kg', 'litr', 'metr', 'quti']);
-export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman', 'bookkeeper']);
+export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman', 'bookkeeper', 'accountant']);
 export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
-  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab', bookkeeper: 'Buxgalter',
+  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab', bookkeeper: 'Buxgalter', accountant: 'Hisobchi',
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -35,6 +35,7 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   education: { name: "O'quv markazi", about: "guruhlar, o'quvchilar, davomat jurnali, oylik to'lov va qarzdorlar" },
   projects: { name: 'Loyihalar', about: "obyektlar, vazifalar, xarajatlar (ombordan material), mijoz to'lovlari, foyda" },
   bookkeeping: { name: 'Buxgalteriya firmasi', about: "mijoz korxonalar, hisobot kalendari va muddatlar, buxgalterlar, abonent to'lovi" },
+  accounting: { name: 'Moliya-buxgalteriya', about: "hisoblar rejasi, provodkalar (amallardan avtomatik), oborot-saldo, balans, foyda-zarar" },
 };
 // Soha shabloni: yangi do'kon yaratilganda soha tanlanadi — modullar avtomatik
 export const INDUSTRIES = {
@@ -488,4 +489,14 @@ export const BkRuleSave = z.object({
 });
 export const BkPaymentAdd = z.object({
   amount: Money.refine((v) => v > 0), payment_type: z.enum(['naqd', 'karta', 'click_payme', 'otkazma']), note: BkText(300).optional(), paid_on: IsoDate.optional(),
+});
+
+// ---- moliya-buxgalteriya (023)
+const AccCode = z.string().regex(/^\d{4}$/, "Hisob kodi 4 xonali raqam");
+export const AccEntryPost = z.object({
+  day: IsoDate, memo: z.string().trim().min(1).max(300),
+  lines: z.array(z.object({ dt: AccCode, ct: AccCode, amount: Money.refine((v) => v > 0), note: z.string().trim().max(200).optional() })).min(1).max(50),
+});
+export const AccAccountSave = z.object({
+  code: AccCode, name: z.string().trim().min(1).max(120).optional(), kind: z.enum(['A', 'P', 'AP']).optional(), archived: z.boolean().optional(),
 });

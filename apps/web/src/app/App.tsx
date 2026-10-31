@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BookOpen, Building2, CalendarCheck, GraduationCap, HardHat, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BookOpen, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -26,6 +26,7 @@ import { Production } from '../modules/production/Production';
 import { EduGroups, EduStudents } from '../modules/education/Education';
 import { Projects } from '../modules/projects/Projects';
 import { BkCalendar, BkClients } from '../modules/bookkeeping/Bookkeeping';
+import { AccAccounts, AccJournal, AccReports } from '../modules/accounting/Accounting';
 import { Expenses } from '../modules/shop/Expenses';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
@@ -72,10 +73,14 @@ const ROUTES: Route[] = [
   { path: '#/sotuvlar', title: 'Sotuvlar', short: 'Sotuv', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ReceiptText, el: <Sales /> },
   { path: '#/xarajatlar', title: 'Xarajatlar', short: 'Xarajat', perm: 'expense.create', module: 'shop', group: "Do'kon", icon: Wallet, el: <Expenses /> },
   { path: '#/xodimlar', title: 'Xodimlar', short: 'Xodim', perm: 'staff.read', module: 'staff', group: 'Jamoa', icon: Users, el: <Staff /> },
+  // Moliya-buxgalteriya (023)
+  { path: '#/moliya', title: 'Moliyaviy hisobotlar', short: 'Moliya', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: Landmark, el: <AccReports /> },
+  { path: '#/jurnal', title: 'Provodkalar jurnali', short: 'Jurnal', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: BookCheck, el: <AccJournal /> },
+  { path: '#/hisoblar', title: 'Hisoblar rejasi', short: 'Hisoblar', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: ListTree, el: <AccAccounts /> },
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
-const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "Do'kon", 'Mijozlar', 'Jamoa', 'Boshqaruv'];
+const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "Do'kon", 'Moliya', 'Mijozlar', 'Jamoa', 'Boshqaruv'];
 const ROLE_NAMES: Record<string, string> = ROLE_LABELS;
 const MOBILE_SLOTS = 4;   // telefonda pastki menyuda 4 ta bo'lim + "Menyu"
 

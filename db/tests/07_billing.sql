@@ -117,7 +117,7 @@ SET ROLE app_system;
 SELECT t.eq((click_complete(jsonb_build_object('click_trans_id', 777, 'merchant_prepare_id', :'cp'::jsonb->'merchant_prepare_id',
   'merchant_trans_id', :'n2', 'amount', '150000.00', 'error', 0))->>'error')::int, -4, 'takroriy complete');
 SET ROLE app_user;
-SELECT t.eq((SELECT subscription_until FROM tenants), (local_day(now(), 'Asia/Tashkent') + interval '2 month')::date, 'obuna yana 1 oyga uzaydi');
+SELECT t.eq((SELECT subscription_until FROM tenants), (local_day(now(), 'Asia/Tashkent') + interval '1 month' + interval '1 month')::date, 'obuna yana 1 oyga uzaydi');
 SELECT t.eq((SELECT plan FROM tenants), 'start', 'Start tarifi');
 SELECT t.eq((SELECT ARRAY(SELECT unnest(modules) ORDER BY 1) FROM tenants), ARRAY['crm','shop','staff'], 'Start modullarni olib tashlamaydi');
 SELECT billing_create_invoice('{"plan":"start","months":1}')->>'number' AS n3 \gset
