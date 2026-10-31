@@ -163,6 +163,13 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Mijoz to'lovlari: avans qabul qiling — mijoz qarzi kamayadi
 - [ ] Prorab (+998900000072 / 2222) bilan kiring: faqat o'z obyektlari, shartnoma va foydani ko'rmaydi, xarajat yoza oladi
 
+**Ta'minotchiga buyurtma (kod `demo`)**
+- [ ] "Ta'minotchiga buyurtma" → "Tavsiya": kam qolgan tovarlar ta'minotchi bo'yicha, tavsiya miqdori (qadoqqa yaxlitlangan)
+- [ ] "Buyurtma tuzish" — qoralama ochiladi; miqdor/narxni o'zgartiring, "Saqlash"
+- [ ] "Yuborish (Telegram)" — ta'minotchiga matn; yoki "Nusxa", "Chop etish"
+- [ ] №1 (ichimliklar, qisman kelgan) → "Qabul qilish" → kelgan miqdor → "Omborga kirim": qoldiq oshadi, nasiya — ta'minotchiga qarz
+- [ ] Dollarda buyurtma: "Dollar ($)" va kurs — qabulda narx so'mga o'giriladi
+
 **Aksiyalar va bonus (kod `demo`)**
 - [ ] "Aksiyalar va bonus" bo'limi: Coca-Cola 2 + 1, sut mahsulotlari −10%, 150 000 so'mdan −3% — faol
 - [ ] Kassada 3 ta Coca-Cola soling — savatchada "Aksiya: Coca-Cola 2 + 1  −14 000"

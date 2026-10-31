@@ -64,7 +64,11 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    har qatorga eng foydalisi + bitta threshold; narx turi bilan sotuvda yo'q. Hisob — promo_calc (SQL) va promoCalc
    (@biznes/schemas, kassa oflaynda) bir xil. Bonus: bonus_pct (yig'ish, nasiyadan emas), bonus_max_pct (chekdan to'lash),
    bonus_moves; bekor/qaytarishda trigger ballni qaytaradi. sales.discount = qo'lda + aksiya + bonus. create_sale 025 da.
-   Yangi ruxsat promo.manage — eski tokenlarda yo'q, qayta kirish yoki token yangilanishi kerak. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   Yangi ruxsat promo.manage — eski tokenlarda yo'q, qayta kirish yoki token yangilanishi kerak.
+19. Ta'minotchiga buyurtma (026): po_suggest (30 kunlik o'rtacha sotuv, min_stock, 14 kunga, qadoqqa yaxlitlash, ochiq buyurtmalar —
+   qoralama ham — ayiriladi; ta'minotchi: products.supplier_id yoki oxirgi kirim), po_orders/po_items (UZS yoki USD + kurs),
+   draft → sent → partial → received / cancelled, po_receive → create_purchase (narx × kurs), po_receipts (idempotent).
+   Matn (Telegram/chop etish) — API orderText. Veb: #/buyurtmalar. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

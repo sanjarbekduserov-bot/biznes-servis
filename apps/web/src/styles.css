@@ -1050,3 +1050,19 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .promo-bonus b { display: inline-flex; align-items: center; gap: 6px; }
 .promo-num { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
 .promo-num .input { width: 64px; }
+
+/* Ta'minotchiga buyurtma (026) */
+.po-sg { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.po-sg:last-child { border-bottom: 0; }
+.po-sg .who { display: grid; min-width: 0; }
+.po-sg-q { display: grid; text-align: right; }
+.bk-day h3 .btn { font-size: 13.5px; }
+.po-lines { display: grid; gap: 6px; }
+.po-line { display: grid; grid-template-columns: 1fr 90px 120px auto; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.po-line.rcv { grid-template-columns: 1fr 90px 110px 150px; }
+.po-line .who { display: grid; min-width: 0; }
+.po-text { white-space: pre-wrap; font: 13.5px/1.5 var(--font); background: var(--surface-2); padding: 10px; border-radius: var(--r-sm); }
+@media (max-width: 640px) {
+  .po-line, .po-line.rcv { grid-template-columns: 1fr 1fr; }
+  .po-line .who { grid-column: 1 / -1; }
+}

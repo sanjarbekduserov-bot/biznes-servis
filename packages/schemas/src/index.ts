@@ -552,3 +552,15 @@ export function promoCalc(items: { product_id: string; qty: number; price: numbe
   }
   return { discount: ltot + (threshold?.discount ?? 0), lines, threshold };
 }
+
+// ---- ta'minotchiga buyurtma (026)
+const PoQty = z.number().positive().max(10_000_000);
+export const PoSave = z.object({
+  supplier_id: Uuid, currency: z.enum(['UZS', 'USD']).default('UZS'), rate: z.number().positive().max(10_000_000).optional(),
+  expected_on: IsoDate.nullable().optional(), note: z.string().trim().max(500).optional(),
+  items: z.array(z.object({ product_id: Uuid, qty: PoQty, price: z.number().min(0).max(1_000_000_000_000) })).min(1).max(300),
+}).refine((v) => v.currency === 'UZS' || !!v.rate, { message: 'Dollar kursini kiriting', path: ['rate'] });
+export const PoReceive = z.object({
+  payment_type: PaymentType, due_date: IsoDate.optional(),
+  items: z.array(z.object({ product_id: Uuid, qty: PoQty, price: z.number().min(0).max(1_000_000_000_000).optional(), expiry_date: IsoDate.optional() })).min(1).max(300),
+});

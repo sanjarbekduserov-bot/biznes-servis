@@ -21,7 +21,7 @@ const url = process.env.DATABASE_OWNER_URL;
 if (!url) throw new Error('DATABASE_OWNER_URL kerak');
 const dir = join(dirname(fileURLToPath(import.meta.url)), '../../../db/demo');
 // Do'kon (seed.sql), kafe (seed_cafe.sql, restoran) va salon (seed_salon.sql, xizmat ko'rsatish)
-const sqls = await Promise.all(['seed.sql', 'seed_cafe.sql', 'seed_salon.sql', 'seed_wholesale.sql', 'seed_pharmacy.sql', 'seed_production.sql', 'seed_education.sql', 'seed_projects.sql', 'seed_bookkeeping.sql', 'seed_accounting.sql', 'seed_promotions.sql'].map((f) => readFile(join(dir, f), 'utf8')));
+const sqls = await Promise.all(['seed.sql', 'seed_cafe.sql', 'seed_salon.sql', 'seed_wholesale.sql', 'seed_pharmacy.sql', 'seed_production.sql', 'seed_education.sql', 'seed_projects.sql', 'seed_bookkeeping.sql', 'seed_accounting.sql', 'seed_promotions.sql', 'seed_purchase_orders.sql'].map((f) => readFile(join(dir, f), 'utf8')));
 
 const client = new pg.Client({ connectionString: url });
 await client.connect();

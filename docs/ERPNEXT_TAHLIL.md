@@ -54,7 +54,7 @@ ERPNext buxgalter uchun; bizning mijoz — telefonda ishlaydigan do'kon egasi.
 **3-navbat — savdo:**
 6. Narx turlari (chakana, ulgurji) va mijozga biriktirish.
 7. ✅ Aksiyalar (2+1, N dan ortiq — foiz), bonus ball (025).
-8. Yetkazib beruvchiga buyurtma (avto: min. qoldiq asosida), USD kirim, shtrix-kod yorliq chop etish.
+8. ✅ Yetkazib beruvchiga buyurtma (avto: min. qoldiq asosida), USD kirim (026). Qoldi: shtrix-kod yorliq chop etish.
 
 **4-navbat:** QQS, fiskal chek (soliq talablari aniqlangach).
 
@@ -84,6 +84,7 @@ Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibn
 
 ## 4. Bajarilgan
 
+- 2026-10-31: Ta'minotchiga buyurtma (026): kam qolganlar tavsiyasi, buyurtma (so'm/dollar), Telegram matni, qisman qabul → kirim.
 - 2026-10-31: Aksiyalar va bonus ball (025): N+M bepul, tovar/toifa foizi, chek summasidan foiz; bonus yig'ish va to'lash.
 - 2026-10-31: Moliya-buxgalteriya (023): hisoblar rejasi (BHMS 21), provodkalar (amallardan avtomatik + qo'lda, storno), davrni yopish, oborot-saldo, balans, foyda-zarar.
 - 2026-10-30: Buxgalteriya firmasi moduli (022): mijoz korxonalar, hisobot kalendari (rejimga qarab), buxgalterlar, abonent to'lovi va qarz.
