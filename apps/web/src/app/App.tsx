@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BookOpen, GraduationCap, HardHat, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BookOpen, Building2, CalendarCheck, GraduationCap, HardHat, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -25,6 +25,7 @@ import { Pharmacy } from '../modules/pharmacy/Pharmacy';
 import { Production } from '../modules/production/Production';
 import { EduGroups, EduStudents } from '../modules/education/Education';
 import { Projects } from '../modules/projects/Projects';
+import { BkCalendar, BkClients } from '../modules/bookkeeping/Bookkeeping';
 import { Expenses } from '../modules/shop/Expenses';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
@@ -57,6 +58,9 @@ const ROUTES: Route[] = [
   { path: '#/oquvchilar', title: "O'quvchilar", short: "O'quvchi", perm: 'education.payment', module: 'education', group: "O'quv markazi", icon: GraduationCap, el: <EduStudents /> },
   // Loyihalar (021): prorab o'z obyektlaridan boshlaydi
   { path: '#/loyihalar', title: 'Loyihalar', short: 'Loyiha', perm: 'projects.work', module: 'projects', group: 'Loyihalar', icon: HardHat, el: <Projects /> },
+  // Buxgalteriya firmasi (022): buxgalter kun ishini kalendardan boshlaydi
+  { path: '#/kalendar', title: 'Hisobot kalendari', short: 'Kalendar', perm: 'bookkeeping.work', module: 'bookkeeping', group: 'Buxgalteriya', icon: CalendarCheck, el: <BkCalendar /> },
+  { path: '#/korxonalar', title: 'Mijoz korxonalar', short: 'Korxona', perm: 'bookkeeping.work', module: 'bookkeeping', group: 'Buxgalteriya', icon: Building2, el: <BkClients /> },
   { path: '#/', title: 'Bosh sahifa', short: 'Bosh', perm: 'report.read', module: 'shop', group: "Do'kon", icon: LayoutDashboard, el: <Dashboard /> },
   { path: '#/kassa', title: 'Kassa', short: 'Kassa', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ShoppingBasket, el: <Kassa /> },
   { path: '#/davomat', title: 'Davomat', short: 'Davomat', perm: 'attendance.self', module: 'staff', group: 'Jamoa', icon: Fingerprint, el: <MyAttendance /> },
@@ -71,7 +75,7 @@ const ROUTES: Route[] = [
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
-const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', "Do'kon", 'Mijozlar', 'Jamoa', 'Boshqaruv'];
+const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "Do'kon", 'Mijozlar', 'Jamoa', 'Boshqaruv'];
 const ROLE_NAMES: Record<string, string> = ROLE_LABELS;
 const MOBILE_SLOTS = 4;   // telefonda pastki menyuda 4 ta bo'lim + "Menyu"
 
@@ -159,7 +163,7 @@ export function App() {
           return (
             <Fragment key={r.path}>
               {showGroup && i > 0 && <span className="nav-group" aria-hidden>{r.group}</span>}
-              <a href={r.path} className={extra ? 'nav-extra' : undefined} style={{ '--o': extra ? 99 : mobileFirst.indexOf(r) } as CSSProperties}
+              <a href={r.path} className={extra ? 'nav-extra' : undefined} style={{ '--o': !many ? allowed.indexOf(r) : extra ? 99 : mobileFirst.indexOf(r) } as CSSProperties}
                 aria-current={route?.path === r.path ? 'page' : undefined}>
                 <span className="ico"><Icon size={21} strokeWidth={1.9} aria-hidden /></span>
                 <span className="only-mobile">{r.short}</span><span className="nav-full">{r.title}</span>

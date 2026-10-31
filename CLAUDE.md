@@ -48,7 +48,12 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    to'lov idempotent. Rol teacher — faqat o'z guruhlari (API groupGuard). Demo: kod `oquv`.
 15. Loyihalar moduli (021): loyiha (shartnoma, byudjet, muddat, prorab), vazifalar (og'irlik bo'yicha bajarilish foizi),
    xarajatlar (material ombordan — stock_moves 'loyiha', bekor qilinsa qaytadi; ish haqi, texnika, boshqa), mijoz to'lovlari,
-   proj_summary (foyda, kassa, mijoz qarzi). Rol foreman — o'z obyektlari, pul ko'rsatkichlarisiz. Demo: kod `qurilish`. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   proj_summary (foyda, kassa, mijoz qarzi). Rol foreman — o'z obyektlari, pul ko'rsatkichlarisiz. Demo: kod `qurilish`.
+16. Buxgalteriya firmasi (autsorsing) moduli (022): mijoz korxonalar (STIR, soliq rejimi umumiy/aylanma/YaTT, xodimi bormi,
+   mas'ul buxgalter, abonent to'lovi), hisobot turlari (bk_rules — davri va topshirish kuni, firma tahrirlaydi; standartlari
+   taxminiy), kalendar (bk_generate(oy): shu oyda tugaydigan davrlar hisobotlari + oy abonenti; takrorlamaydi; veb kirishda
+   o'tgan va shu oy uchun chaqiradi), qarz = hisoblangan − to'langan. Rol bookkeeper — o'z korxonalari, holat va izohni
+   o'zgartiradi, pulni ko'rmaydi. Demo: kod `buxgalteriya`. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

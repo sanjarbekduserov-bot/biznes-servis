@@ -59,6 +59,8 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 
 **Demo o'quv markazi:** kod `oquv` — egasi +998900000061 / 1111, o'qituvchilar +998900000062 / 2222 va +998900000063 / 3333, administrator +998900000064 / 2222.
 
+**Demo buxgalteriya firmasi:** kod `buxgalteriya` — egasi +998900000081 / 1111, buxgalterlar +998900000082 / 2222 va +998900000083 / 3333.
+
 **Demo qurilish firmasi (loyihalar moduli):** kod `qurilish` — egasi +998900000071 / 1111, prorablar +998900000072 / 2222 va +998900000073 / 3333.
 
 **Demo ulgurji ombor (ulgurji savdo moduli):** kod `ulgurji` — egasi +998900000031 / 1111, agent +998900000032 / 2222, omborchi +998900000033 / 3333.
@@ -158,6 +160,15 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Ish haqi / Texnika / Boshqa — summa va izoh bilan
 - [ ] Mijoz to'lovlari: avans qabul qiling — mijoz qarzi kamayadi
 - [ ] Prorab (+998900000072 / 2222) bilan kiring: faqat o'z obyektlari, shartnoma va foydani ko'rmaydi, xarajat yoza oladi
+
+**Buxgalteriya firmasi (kod `buxgalteriya`)**
+- [ ] Hisobot kalendari: oy bo'yicha topshirish kunlari, yuqorida muddati o'tganlar (qizil); oyni ‹ › bilan almashtiring
+- [ ] Katakchani bosing — Kutilmoqda → Jarayonda → Bajarildi; korxona nomini bossangiz — korxona kartasi
+- [ ] "Hisobot turlari": QQS, foyda solig'i, JShDS… — kunini o'zgartiring yoki o'chiring, yangi tur qo'shing
+- [ ] Mijoz korxonalar: STIR, soliq rejimi, buxgalter, ochiq va kechikkan vazifalar, qarz
+- [ ] Yangi korxona qo'shing (rejim "Umumiy", xodimlari bor) — kalendarda QQS va JShDS hisobotlari paydo bo'ladi
+- [ ] Korxona → To'lovlar: abonent to'lovini qabul qiling — qarz kamayadi
+- [ ] Buxgalter (+998900000082 / 2222) bilan kiring: faqat o'z korxonalari, to'lov va qarzni ko'rmaydi
 
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish

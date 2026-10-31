@@ -14,13 +14,13 @@ export const Flag = z.enum(['0', '1', 'true', 'false']).optional().transform((v)
 export const PaymentType = z.enum(['naqd', 'karta', 'click_payme', 'nasiya']);
 export type PaymentType = z.infer<typeof PaymentType>;
 export const Unit = z.enum(['dona', 'kg', 'litr', 'metr', 'quti']);
-export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman']);
+export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman', 'bookkeeper']);
 export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
-  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab',
+  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab', bookkeeper: 'Buxgalter',
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -34,6 +34,7 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   production: { name: 'Ishlab chiqarish', about: 'texnologik karta, ishlab chiqarish buyurtmasi, xom ashyo sarfi, tannarx' },
   education: { name: "O'quv markazi", about: "guruhlar, o'quvchilar, davomat jurnali, oylik to'lov va qarzdorlar" },
   projects: { name: 'Loyihalar', about: "obyektlar, vazifalar, xarajatlar (ombordan material), mijoz to'lovlari, foyda" },
+  bookkeeping: { name: 'Buxgalteriya firmasi', about: "mijoz korxonalar, hisobot kalendari va muddatlar, buxgalterlar, abonent to'lovi" },
 };
 // Soha shabloni: yangi do'kon yaratilganda soha tanlanadi — modullar avtomatik
 export const INDUSTRIES = {
@@ -45,6 +46,7 @@ export const INDUSTRIES = {
   production: { name: 'Ishlab chiqarish: nonvoyxona, sex', modules: ['shop', 'production', 'staff'] },
   education: { name: "O'quv markazi, kurslar", modules: ['shop', 'education', 'staff'] },
   projects: { name: "Qurilish, ta'mirlash, loyihalar", modules: ['shop', 'projects', 'staff'] },
+  bookkeeping: { name: 'Buxgalteriya firmasi (autsorsing)', modules: ['bookkeeping', 'staff'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
 export type Role = z.infer<typeof Role>;
@@ -464,4 +466,26 @@ export const ProjCostAdd = z.object({
 });
 export const ProjPaymentAdd = z.object({
   amount: Money.refine((v) => v > 0), payment_type: z.enum(['naqd', 'karta', 'click_payme', 'otkazma']), note: PjText(300).optional(), paid_on: IsoDate.optional(),
+});
+
+// ---- buxgalteriya firmasi (022)
+const BkText = (n: number) => z.string().trim().max(n);
+export const BkRegime = z.enum(['umumiy', 'aylanma', 'yatt']);
+export const BkClientSave = z.object({
+  name: z.string().trim().min(1).max(160).optional(), inn: z.string().regex(/^(\d{9}|\d{14})?$/, "STIR 9 xonali (YaTT uchun JShShIR 14 xonali)").optional(),
+  regime: BkRegime.optional(), has_staff: z.boolean().optional(), director: BkText(120).optional(), phone: BkText(20).optional(),
+  accountant_id: Uuid.nullable().optional(), fee: Money.optional(), start_on: IsoDate.optional(),
+  status: z.enum(['active', 'paused', 'closed']).optional(), note: BkText(1000).optional(),
+});
+export const BkTaskSave = z.object({
+  title: z.string().trim().min(1).max(200).optional(), status: z.enum(['todo', 'doing', 'done']).optional(),
+  assignee_id: Uuid.nullable().optional(), due_on: IsoDate.optional(), note: BkText(500).optional(),
+});
+export const BkRuleSave = z.object({
+  code: z.string().regex(/^[a-z0-9_]{1,30}$/).optional(), title: z.string().trim().min(1).max(120).optional(),
+  regimes: z.array(BkRegime).min(1).optional(), staff_only: z.boolean().optional(), period: z.enum(['month', 'quarter', 'year']).optional(),
+  due_offset: z.number().int().min(0).max(12).optional(), due_day: z.number().int().min(1).max(31).optional(), active: z.boolean().optional(),
+});
+export const BkPaymentAdd = z.object({
+  amount: Money.refine((v) => v > 0), payment_type: z.enum(['naqd', 'karta', 'click_payme', 'otkazma']), note: BkText(300).optional(), paid_on: IsoDate.optional(),
 });

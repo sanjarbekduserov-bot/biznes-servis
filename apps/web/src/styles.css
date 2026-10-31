@@ -991,3 +991,23 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .proj-costform { display: grid; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .proj-line { gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
 .proj-line.off { opacity: .55; }
+
+/* Buxgalteriya firmasi (022) */
+.bk-bar { margin-bottom: 12px; flex-wrap: wrap; }
+.bk-month { display: inline-flex; align-items: center; gap: 4px; }
+.bk-month b { min-width: 120px; text-align: center; font-size: 16px; }
+.bk-day { display: grid; gap: 2px; padding: 12px 14px; margin-bottom: 10px; }
+.bk-day h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 15px; }
+.bk-day.bk-late { border-color: var(--anor); }
+.bk-late h3 { color: var(--anor); }
+.bk-day .proj-task { grid-template-columns: 28px 1fr auto; }
+.bk-day .proj-task:last-child { border-bottom: 0; }
+.bk-link { border: 0; background: none; padding: 0; font: inherit; color: var(--lazurit); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.bk-taskline { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px; }
+.bk-taskline .proj-task { border-bottom: 1px solid var(--line); }
+.bk-h { margin: 10px 0 2px; font-size: 14px; }
+.bk-rule { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.bk-rule.off { opacity: .55; }
+.bk-rule .who { display: grid; }
+.bk-due { display: inline-flex; align-items: center; gap: 6px; }
+.bk-due .input { width: 56px; min-height: 36px; padding: 4px 8px; }

@@ -61,7 +61,7 @@ ERPNext buxgalter uchun; bizning mijoz — telefonda ishlaydigan do'kon egasi.
 ## 3. Har sohaga mos tizim: modullar
 
 ERPNext "Domain" lari kabi: do'kon o'ziga keraklisini yoqadi (`tenants.modules`), boshqasi menyuda ko'rinmaydi.
-Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran), `services` (Xizmat ko'rsatish), `wholesale` (Ulgurji savdo), `pharmacy` (Dorixona), `production` (Ishlab chiqarish), `education` (O'quv markazi), `projects` (Loyihalar). Reestr: `packages/schemas` (MODULES, INDUSTRIES).
+Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran), `services` (Xizmat ko'rsatish), `wholesale` (Ulgurji savdo), `pharmacy` (Dorixona), `production` (Ishlab chiqarish), `education` (O'quv markazi), `projects` (Loyihalar), `bookkeeping` (Buxgalteriya firmasi). Reestr: `packages/schemas` (MODULES, INDUSTRIES).
 
 **Asos (birinchi qilinadi):**
 - Modullar reestri — bitta ro'yxat (API, veb, super-admin bir joydan oladi).
@@ -78,11 +78,13 @@ Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran)
 | Ishlab chiqarish (non, mebel) | `production` ✅ | Manufacturing (BOM) | retsept/BOM, ishlab chiqarish buyurtmasi, xom ashyo sarfi |
 | O'quv markazi | `education` ✅ | Education | guruhlar, o'quvchilar, oylik to'lov, davomat |
 | Loyihalar, qurilish | `projects` ✅ | Projects | loyiha, vazifalar, loyiha xarajatlari va foydasi |
+| Buxgalteriya firmasi (autsorsing) | `bookkeeping` ✅ | — (ERPNext'da yo'q) | mijoz korxonalar, hisobot kalendari va muddatlar, buxgalterlar, abonent to'lovi |
 
 Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibni egasi tanlaydi.
 
 ## 4. Bajarilgan
 
+- 2026-10-30: Buxgalteriya firmasi moduli (022): mijoz korxonalar, hisobot kalendari (rejimga qarab), buxgalterlar, abonent to'lovi va qarz.
 - 2026-10-31: Loyihalar moduli (021): obyektlar, vazifalar, xarajatlar (ombordan material), mijoz to'lovlari, foyda, rol prorab.
 - 2026-10-31: O'quv markazi moduli (020): guruhlar, o'quvchilar, davomat jurnali, oylik to'lov va qarzdorlar, rol o'qituvchi.
 - 2026-10-31: Ishlab chiqarish moduli (019): texnologik karta, buyurtma, xom ashyo yetarliligi, tannarx.
