@@ -90,6 +90,15 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    (shikoyat/tashxis/retsept — faqat shifokor va egasi ko'radi), to'lov. Veb #/navbat, #/bemorlar. Ijara (037, modul rental):
    obyektlar, ijarachilar, shartnoma (to'lov kuni, depozit), rt_generate(oy) — oylik hisob, to'lov (kelajak sanasi yo'q), qarz.
    Uchala to'lov provodkasi 9030. Vaqt va "bugun" — do'kon mintaqasida (useTenant().timezone). Demo: `mehmonxona`, `klinika`, `ijara`.
+24. Yetkazib berish (038, modul delivery, rol courier): hududlar (narx, kuryer haqi), buyurtma (tovar summasi, yetkazish, naqd/oldindan)
+   → kuryerga → yo'lda → yetkazildi (naqd olinadi) / qaytdi (sabab bilan). Kuryer puli = yetkazilganda olingan − topshirilgan (dl_handover,
+   ortiq — handover_too_big). Buxgalteriyaga yozilmaydi (tovar kassada sotilgan bo'lishi mumkin). Kuryer API'da faqat o'z buyurtmalari.
+   IMEI va kafolat (039, modul warranty): sn_receive (IMEI ro'yxati, qoldiq kirimda), sn_sell → create_sale (qoldiq, tushum, provodka
+   kassadagidek), sotuv bekor — trigger IMEI'ni omborga qaytaradi; wc_claims: qabul → ta'mirda → tayyor → topshirildi (ta'mirlandi /
+   almashtirildi — eski nuqsonli, yangisi mijozga / rad etildi); kafolatdan tashqari ta'mir pullik (9030). Transport (040, modul fleet,
+   rol driver): mashinalar, reyslar (reja → yo'lda → bajarildi; bir mashina bitta reysda yo'lda — vehicle_busy), xarajatlar (9130),
+   to'lovlar (9030), mashina foydasi. Haydovchi — o'z reyslari, narx/to'lovsiz. Veb #/yetkazish, #/imei, #/transport.
+   Demo: `yetkazish`, `telefon`, `transport`.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

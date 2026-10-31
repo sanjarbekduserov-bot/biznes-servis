@@ -14,13 +14,13 @@ export const Flag = z.enum(['0', '1', 'true', 'false']).optional().transform((v)
 export const PaymentType = z.enum(['naqd', 'karta', 'click_payme', 'nasiya']);
 export type PaymentType = z.infer<typeof PaymentType>;
 export const Unit = z.enum(['dona', 'kg', 'litr', 'metr', 'quti']);
-export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman', 'bookkeeper', 'accountant', 'receptionist', 'doctor']);
+export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman', 'bookkeeper', 'accountant', 'receptionist', 'doctor', 'courier', 'driver']);
 export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
-  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab', bookkeeper: 'Buxgalter', accountant: 'Hisobchi', receptionist: 'Administrator (qabul)', doctor: 'Shifokor',
+  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab', bookkeeper: 'Buxgalter', accountant: 'Hisobchi', receptionist: 'Administrator (qabul)', doctor: 'Shifokor', courier: 'Kuryer', driver: 'Haydovchi',
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental', 'delivery', 'warranty', 'fleet'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -38,6 +38,9 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   hotel: { name: 'Mehmonxona', about: "xonalar, bronlar, bandlik taxtasi, joylashish va chiqish, to'lovlar" },
   clinic: { name: 'Klinika', about: "bemorlar, shifokorga navbat, qabul yozuvi (tashxis, retsept), to'lovlar" },
   rental: { name: 'Ijara', about: "obyektlar, ijarachilar, shartnomalar, oylik hisob, to'lov va qarzlar" },
+  delivery: { name: 'Yetkazib berish', about: "buyurtmalar, hududlar va narxlar, kuryerlar, yo'lda / yetkazildi, kuryer puli va topshirish" },
+  warranty: { name: 'IMEI va kafolat', about: 'seriya raqami (IMEI) bilan sotish, kafolat muddati, kafolat murojaatlari va almashtirish' },
+  fleet: { name: 'Transport', about: "mashinalar, haydovchilar, reyslar, yoqilg'i va ta'mir xarajatlari, mashina foydasi, mijoz qarzi" },
   membership: { name: "A'zolik va abonementlar", about: "tariflar, a'zolar, abonement sotish, kirishda tashrif, muddati tugaganlar" },
   accounting: { name: 'Moliya-buxgalteriya', about: "hisoblar rejasi, provodkalar (amallardan avtomatik), oborot-saldo, balans, foyda-zarar" },
 };
@@ -56,6 +59,9 @@ export const INDUSTRIES = {
   hotel: { name: 'Mehmonxona, hostel', modules: ['hotel', 'shop', 'staff'] },
   clinic: { name: 'Klinika, stomatologiya', modules: ['clinic', 'staff', 'crm'] },
   rental: { name: 'Ijara: savdo markazi, ofislar', modules: ['rental', 'staff', 'accounting'] },
+  delivery: { name: "Yetkazib berish xizmati, onlayn do'kon", modules: ['delivery', 'shop', 'staff', 'crm'] },
+  warranty: { name: "Telefon va maishiy texnika do'koni", modules: ['shop', 'warranty', 'staff', 'crm'] },
+  fleet: { name: 'Yuk tashish, transport kompaniyasi', modules: ['fleet', 'staff', 'accounting'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
 export type Role = z.infer<typeof Role>;
@@ -653,4 +659,43 @@ export const RtRenterSave = z.object({
 export const RtLeaseCreate = z.object({
   unit_id: Uuid, renter_id: Uuid, start_on: IsoDate, end_on: IsoDate.optional(), rent: Money.refine((v) => v > 0), deposit: Money.optional(),
   due_day: z.number().int().min(1).max(28).optional(), note: z.string().trim().max(300).optional(),
+});
+// ---- yetkazib berish (038)
+export const DlZoneSave = z.object({
+  name: z.string().trim().min(1).max(80).optional(), fee: Money.optional(), courier_fee: Money.optional(), archived: z.boolean().optional(),
+});
+export const DlOrderCreate = z.object({
+  customer_name: z.string().trim().min(1).max(160), phone: Phone, address: z.string().trim().min(1).max(300), zone_id: Uuid.optional(),
+  amount: Money.optional(), fee: Money.optional(), courier_fee: Money.optional(), pay_mode: z.enum(['naqd', 'oldindan']).optional(),
+  deliver_on: IsoDate.optional(), courier_id: Uuid.optional(), note: z.string().trim().max(300).optional(),
+});
+// ---- IMEI va kafolat (039)
+export const SnReceive = z.object({
+  product_id: Uuid, serials: z.array(z.string().trim().regex(/^[0-9A-Za-z/-]{3,40}$/, 'Seriya raqami 3–40 belgi: raqam va harf')).min(1).max(500),
+  warranty_months: z.number().int().min(0).max(120).optional(), received_on: IsoDate.optional(), note: z.string().trim().max(300).optional(),
+});
+export const SnSell = z.object({
+  serials: z.array(z.string().trim().min(3).max(40)).min(1).max(100), payment_type: z.enum(['naqd', 'karta', 'click_payme', 'nasiya']),
+  customer: z.object({ name: z.string().trim().max(160).optional(), phone: Phone.optional() }).optional(), discount: Money.optional(),
+});
+export const WcStatus = z.object({
+  status: z.enum(['in_repair', 'ready', 'closed']), outcome: z.enum(['repaired', 'replaced', 'rejected']).optional(), resolution: z.string().trim().max(1000).optional(),
+  new_serial: z.string().trim().min(3).max(40).optional(), cost: Money.optional(), payment_type: z.enum(['naqd', 'karta', 'click_payme']).optional(),
+});
+// ---- transport (040)
+export const FlVehicleSave = z.object({
+  plate: z.string().trim().regex(/^[0-9A-Za-z ]{4,14}$/, 'Davlat raqami: 01A777AA').optional(), model: z.string().trim().max(80).optional(),
+  kind: z.enum(['yuk', 'yengil', 'avtobus', 'maxsus']).optional(), capacity: z.number().positive().max(1000).nullable().optional(),
+  driver_id: Uuid.nullable().optional(), archived: z.boolean().optional(),
+});
+export const FlTripSave = z.object({
+  vehicle_id: Uuid.optional(), driver_id: Uuid.nullable().optional(), customer_name: z.string().trim().min(1).max(160).optional(),
+  customer_phone: z.union([Phone, z.literal('')]).optional(), route_from: z.string().trim().min(1).max(120).optional(), route_to: z.string().trim().min(1).max(120).optional(),
+  cargo: z.string().trim().max(200).optional(), trip_on: IsoDate.optional(), price: Money.optional(), km: z.number().int().min(0).max(100000).nullable().optional(),
+  note: z.string().trim().max(300).optional(),
+});
+export const FlCostAdd = z.object({
+  vehicle_id: Uuid, trip_id: Uuid.optional(), kind: z.enum(['yoqilgi', 'tamir', 'ehtiyot', 'jarima', 'yol', 'boshqa']),
+  amount: Money.refine((v) => v > 0), liters: z.number().positive().max(10000).optional(), odometer: z.number().int().min(0).max(10_000_000).optional(),
+  method: z.enum(['naqd', 'karta', 'click_payme', 'otkazma']), spent_on: IsoDate.optional(), note: z.string().trim().max(200).optional(),
 });

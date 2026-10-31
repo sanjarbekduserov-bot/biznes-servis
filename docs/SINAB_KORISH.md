@@ -195,6 +195,34 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] "Obyektlar": 8 ta, 2 tasi bo'sh; bo'sh obyektga yangi shartnoma
 - [ ] Moliyaviy hisobotlarda ijara tushumi (9030)
 
+**Demo yetkazib berish:** kod `yetkazish` — egasi +998900000131 / 1111, dispetcher +998900000132 / 2222, kuryerlar +998900000133 / 3333 va +998900000134 / 3333.
+**Demo telefon do'koni:** kod `telefon` — egasi +998900000141 / 1111, kassir +998900000142 / 2222.
+**Demo transport:** kod `transport` — egasi +998900000151 / 1111, haydovchilar +998900000152 / 3333 va +998900000153 / 3333.
+(Kassir, kuryer, haydovchi birinchi kirganda qurilmani egasi tasdiqlaydi.)
+
+**Yetkazib berish (kod `yetkazish`)**
+- [ ] "Buyurtmalar": kuryersizlar qizil chiziqli; "+ Buyurtma" — hudud tanlansa yetkazish narxi o'zi qo'yiladi
+- [ ] Buyurtmani oching: kuryer tanlang → "Yo'lga chiqdi" → "Yetkazildi" (olingan naqd) yoki "Qaytdi" (sabab bilan)
+- [ ] "Kuryerlar": har kuryerning qo'lidagi puli; kuryerni bosing — "Qabul qildim", topshirgan pullari tarixi
+- [ ] "Hududlar va narxlar": yangi hudud, yetkazish narxi va kuryer haqi
+- [ ] Kuryer bilan kiring: faqat o'z buyurtmalari, qo'lidagi pul va shu oy haqi; bekor qila olmaydi
+
+**IMEI va kafolat (kod `telefon`)**
+- [ ] "Qidiruv": IMEI'ning oxirgi 4–5 raqami yoki mijoz telefoni bilan toping; kafolat muddati va murojaatlar tarixi
+- [ ] "IMEI bilan sotish": IMEI'ni yozing (yoki skanerlang) → mijoz telefoni → to'lov → "Sotish"; Sotuvlar va Tovarlar qoldig'ida ham ko'rinadi
+- [ ] Sotilgan IMEI'ni qayta sotib bo'lmaydi; "Sotuvlar"da sotuvni bekor qilsangiz — IMEI yana omborda
+- [ ] "Kafolat murojaatlari": murojaatni oching → "Ta'mirga berildi" → "Topshirildi" (ta'mirlandi / almashtirildi — yangi IMEI / rad etildi)
+- [ ] Kafolati tugagan telefonda ta'mir pullik — summa va to'lov turi; moliyaviy hisobotda 9030
+- [ ] "Ro'yxatga olish" (egasi): tovarni tanlang, IMEI'larni har qatorga bittadan yozing
+
+**Transport (kod `transport`)**
+- [ ] Yuqorida: yo'ldagi mashinalar, shu oy tushum va foyda, xarajat, mijozlar qarzi
+- [ ] "Reyslar" → "+ Reys": mashina, qayerdan → qayerga, mijoz, narx; reysni oching → "Yo'lga chiqdi" → km yozib "Yetib bordi"
+- [ ] Bitta mashina ikkita reysda bir vaqtda yo'lda bo'lolmaydi
+- [ ] Reys ichida: yoqilg'i (litr bilan) va boshqa xarajatlar, mijozdan to'lov — qarz kamayadi
+- [ ] "Mashinalar": har mashinaning shu oy tushumi, xarajati, foydasi; haydovchini almashtirish
+- [ ] Haydovchi bilan kiring: faqat o'z reyslari, narx va to'lovlarni ko'rmaydi; yoqilg'i xarajatini yoza oladi
+
 **Byudjet va murojaatlar (kod `demo`)**
 - [ ] "Byudjet": har oy uchun reja yozing — pastda haqiqiy summa; xarajat oshsa qizil
 - [ ] "Murojaatlar": 3 ta ochiq, muddat; murojaatni oching — mas'ul, muhimlik, holat, izoh (ichki yoki javob)
