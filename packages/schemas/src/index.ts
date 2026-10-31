@@ -806,3 +806,13 @@ export const LdOrderCreate = z.object({
   ready_on: IsoDate.optional(), delivery: z.boolean().optional(), address: z.string().trim().max(300).optional(), note: z.string().trim().max(300).optional(),
   prepay: Money.optional(), payment_type: z.enum(['naqd', 'karta', 'click_payme']).optional(),
 });
+// ---- mijozning o'zi ro'yxatdan o'tishi (050)
+export const SignupCreate = z.object({
+  industry: z.enum(Object.keys(INDUSTRIES) as [IndustryId, ...IndustryId[]]),
+  name: z.string().trim().min(2, "Do'kon nomini yozing").max(120),
+  slug: Slug,
+  owner: z.object({ name: z.string().trim().min(2, 'Ismingizni yozing').max(120), phone: Phone, pin: Pin }),
+  // Bot to'ldiradigan yashirin maydon — bo'sh bo'lishi kerak
+  website: z.string().max(0).optional(),
+});
+export type SignupCreate = z.infer<typeof SignupCreate>;

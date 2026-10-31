@@ -29,6 +29,10 @@ const Env = z.object({
   CLICK_SECRET_KEY: z.string().optional().default(''),
   // Google Sheets nusxasi: mijoz faylini shu servis akkauntiga ulashadi (kalit faqat worker'da)
   GOOGLE_SA_EMAIL: z.string().optional().default(''),
+  // Mijozning o'zi ro'yxatdan o'tishi (/#/royxat): o'chirib qo'yish mumkin; sinov muddati kunlarda; bir IP'dan soatiga nechta
+  SIGNUP_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  SIGNUP_TRIAL_DAYS: z.coerce.number().int().min(1).max(30).default(14),
+  SIGNUP_RATE_PER_HOUR: z.coerce.number().int().min(1).default(5),
 });
 
 export type Config = z.infer<typeof Env>;

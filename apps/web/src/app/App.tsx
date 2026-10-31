@@ -11,6 +11,7 @@ import { refresh, post } from '../shared/api/client';
 import { startSync, useOffline } from '../shared/offline/sales';
 import { startAttendanceSync } from '../shared/offline/attendance';
 import { Login } from '../modules/auth/Login';
+import { Signup } from '../modules/auth/Signup';
 import { Kassa } from '../modules/shop/Kassa';
 import { Dashboard } from '../modules/shop/Dashboard';
 import { Products } from '../modules/shop/Products';
@@ -181,6 +182,8 @@ export function App() {
   // Super-admin paneli: /#/admin (alohida kalit bilan, do'kon kirishisiz)
   if (hash.startsWith('#/admin')) return <AdminApp />;
   if (booting) return <div className="content"><div className="skeleton" /></div>;
+  // Mijozning o'zi ro'yxatdan o'tishi (050)
+  if (!user && hash.startsWith('#/royxat')) return <Signup />;
   if (!user) return <Login />;
 
   // Modullar yuklanmaguncha faqat ruxsat bo'yicha (oflaynda ham menyu ishlasin)

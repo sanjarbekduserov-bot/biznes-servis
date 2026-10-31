@@ -291,6 +291,13 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] "Tayyor" bo'limida 7 kundan ko'p turganlari — yuqorida "mijozga qo'ng'iroq"
 - [ ] Qidiruv: chipta raqami, ism yoki telefon; "Narxlar" (egasi) — yangi buyum narxi
 
+**Yangi mijozning o'zi ro'yxatdan o'tishi**
+- [ ] Kirish sahifasida "Yangi do'kon ochish — 14 kun bepul" → sohani tanlang
+- [ ] Do'kon nomini yozing — kod o'zi chiqadi (masalan "Sog'lom Hayot" → `soglom-hayot`), "✓ Bo'sh" yozuvi; band kodga ochmaydi
+- [ ] Ism, telefon, PIN (ikki marta) → "Do'konni ochish" — darhol bosh sahifaga kiradi, menyuda sohaga kerakli bo'limlar
+- [ ] Super-admin panelida (`/#/admin`) yangi do'kon "pilot" tarifida, obuna 14 kundan keyin tugaydi
+- [ ] Serverda o'chirib qo'yish: `.env` da `SIGNUP_ENABLED=false`
+
 **Byudjet va murojaatlar (kod `demo`)**
 - [ ] "Byudjet": har oy uchun reja yozing — pastda haqiqiy summa; xarajat oshsa qizil
 - [ ] "Murojaatlar": 3 ta ochiq, muddat; murojaatni oching — mas'ul, muhimlik, holat, izoh (ichki yoki javob)

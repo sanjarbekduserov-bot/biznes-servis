@@ -122,6 +122,11 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    qarzdorlar. Veb #/tsj. Kir yuvish (049, modul laundry): narxlar (dona/m2/kg, necha kunda), qabul (chipta = raqam, tayyor kuni —
    eng uzun muddat), received → washing → ready → issued (to'liq to'lovsiz faqat force, laundry.manage), olib ketilmaganlar (7 kun).
    Kassir — laundry.desk. Veb #/kiryuvish. Uchala tushum 9030 (049 acc_auto_lines). Demo: `moyka`, `tsj`, `kiryuvish`.
+28. Mijozning o'zi ro'yxatdan o'tishi (050): /#/royxat — soha tanlash (INDUSTRIES → modullar) → do'kon nomi, kod (nomdan avtomatik,
+   apps/web/src/shared/slug.ts; bo'shligi tekshiriladi), egasi, telefon, PIN → do'kon ochiladi va darhol kiradi. API /v1/signup
+   (ochiq, sysDb: public_signup / public_slug_free — SECURITY DEFINER, faqat app_system), IP bo'yicha soatlik cheklov
+   (SIGNUP_RATE_PER_HOUR), yashirin "website" maydoni, yopiq kodlar (admin, demo...), bitta telefon sutkasiga 3 / jami 5 do'kon,
+   tarif pilot, sinov SIGNUP_TRIAL_DAYS (14). SIGNUP_ENABLED=false — yopiladi. Kirish sahifasida "Yangi do'kon ochish" havolasi.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

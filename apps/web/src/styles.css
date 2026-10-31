@@ -1131,3 +1131,14 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .ev-slot.free { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
 .ev-slot.free:hover:not(:disabled) { background: var(--surface-2); }
 .ev-slot.free:disabled { opacity: .35; cursor: default; }
+
+/* Ro'yxatdan o'tish (050): soha kartalari, botlar uchun yashirin maydon */
+.signup-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.signup-card { display: grid; gap: 4px; text-align: left; font: inherit; color: inherit; padding: 14px; min-height: 76px; cursor: pointer; }
+.signup-card:hover, .signup-card:focus-visible { border-color: var(--lazurit); }
+.signup-card small { font-size: 12.5px; line-height: 1.35; }
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+.btn-link { background: none; border: 0; padding: 0; font: inherit; color: var(--lazurit); text-decoration: underline; cursor: pointer; min-height: 0; }
+.login.wide { grid-template-columns: 1fr; }
+.login.wide .login-art { display: none; }
+.login.wide .login-form { max-width: 980px; }
