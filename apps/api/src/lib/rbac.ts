@@ -35,6 +35,8 @@ export const PERMISSIONS = [
   'promo.manage',
   // tijorat takliflari (030)
   'quote.manage',
+  // a'zolik (034): qabul (kirish, a'zo, abonement sotish), boshqaruv (tariflar, bekor qilish)
+  'membership.desk', 'membership.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -42,7 +44,7 @@ const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   owner: PERMISSIONS,
   // Boshqaruvchi: egasidek, lekin obuna va do'kon sozlamalarisiz (TZ 2.2)
   manager: PERMISSIONS.filter((p) => p !== 'tenant.manage' && p !== 'billing.manage'),
-  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order', 'wholesale.order', 'education.payment'],
+  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order', 'wholesale.order', 'education.payment', 'membership.desk'],
   crm_manager: ['product.read', 'debt.read', 'crm.read', 'crm.write', 'attendance.self'],
   staff: ['attendance.self'],
   waiter: ['product.read', 'sale.create', 'restaurant.order', 'attendance.self', 'debt.read', 'payment.create'],
@@ -53,6 +55,7 @@ const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   foreman: ['projects.work', 'product.read', 'attendance.self'],
   bookkeeper: ['bookkeeping.work', 'attendance.self'],
   accountant: ['accounting.read', 'accounting.write', 'report.read', 'attendance.self'],
+  receptionist: ['membership.desk', 'product.read', 'sale.create', 'crm.read', 'crm.write', 'attendance.self'],
 };
 
 export function permissionsFor(role: Role, extra: readonly string[] = []): Permission[] {

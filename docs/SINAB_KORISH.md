@@ -163,6 +163,18 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Mijoz to'lovlari: avans qabul qiling — mijoz qarzi kamayadi
 - [ ] Prorab (+998900000072 / 2222) bilan kiring: faqat o'z obyektlari, shartnoma va foydani ko'rmaydi, xarajat yoza oladi
 
+**Demo sport zali:** kod `fitnes` — egasi +998900000091 / 1111, qabul administratori +998900000092 / 2222.
+
+**Sport zali (kod `fitnes`)**
+- [ ] "Kirish": K-1002 yozing — kirdi, qolgan tashrif; K-1006 — "abonement yo'q" (muddati tugagan)
+- [ ] "A'zolar va tariflar": filtrlar (faol, 7 kunda tugaydi, tugagan); a'zoni bosing — abonement soting
+- [ ] "Tariflar": yangi tarif (kunlar, tashriflar, narx); egasi — arxivlash
+- [ ] Moliyaviy hisobotlarda abonement tushumi (9030)
+
+**Byudjet va murojaatlar (kod `demo`)**
+- [ ] "Byudjet": har oy uchun reja yozing — pastda haqiqiy summa; xarajat oshsa qizil
+- [ ] "Murojaatlar": 3 ta ochiq, muddat; murojaatni oching — mas'ul, muhimlik, holat, izoh (ichki yoki javob)
+
 **Asosiy vositalar, takliflar, ta'tillar (kod `demo`)**
 - [ ] "Asosiy vositalar": 3 ta vosita, to'plangan eskirish va qoldiq qiymat; vositani bosing — eskirish jadvali; "Sotish / hisobdan chiqarish"
 - [ ] Yangi vosita qo'shing (masalan konditsioner, 3 yil) — oylik eskirish ko'rinadi; Moliyaviy hisobotlar → balansda 01xx va 02xx

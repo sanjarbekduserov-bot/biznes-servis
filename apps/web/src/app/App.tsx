@@ -1,10 +1,12 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BookOpen, Boxes, CalendarOff, FileText, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BookOpen, Boxes, CalendarOff, DoorOpen, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
+import { useQueryClient } from '@tanstack/react-query';
+import { useBranch } from '../shared/branch';
 import { refresh, post } from '../shared/api/client';
 import { startSync, useOffline } from '../shared/offline/sales';
 import { startAttendanceSync } from '../shared/offline/attendance';
@@ -34,6 +36,9 @@ import { PurchaseOrders } from '../modules/shop/PurchaseOrders';
 import { Labels } from '../modules/shop/Labels';
 import { Quotes } from '../modules/shop/Quotes';
 import { Leaves } from '../modules/staff/Leaves';
+import { AccBudget } from '../modules/accounting/Budget';
+import { Tickets } from '../modules/crm/Tickets';
+import { MsDesk, MsMembers } from '../modules/membership/Membership';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
 import { Staff } from '../modules/staff/Staff';
@@ -68,10 +73,14 @@ const ROUTES: Route[] = [
   // Buxgalteriya firmasi (022): buxgalter kun ishini kalendardan boshlaydi
   { path: '#/kalendar', title: 'Hisobot kalendari', short: 'Kalendar', perm: 'bookkeeping.work', module: 'bookkeeping', group: 'Buxgalteriya', icon: CalendarCheck, el: <BkCalendar /> },
   { path: '#/korxonalar', title: 'Mijoz korxonalar', short: 'Korxona', perm: 'bookkeeping.work', module: 'bookkeeping', group: 'Buxgalteriya', icon: Building2, el: <BkClients /> },
+  // A'zolik (034): qabul kirishdan boshlaydi
+  { path: '#/kirish', title: 'Kirish (tashrif)', short: 'Kirish', perm: 'membership.desk', module: 'membership', group: "A'zolik", icon: DoorOpen, el: <MsDesk /> },
+  { path: '#/azolar', title: "A'zolar va tariflar", short: "A'zo", perm: 'membership.desk', module: 'membership', group: "A'zolik", icon: UsersRound, el: <MsMembers /> },
   { path: '#/', title: 'Bosh sahifa', short: 'Bosh', perm: 'report.read', module: 'shop', group: "Do'kon", icon: LayoutDashboard, el: <Dashboard /> },
   { path: '#/kassa', title: 'Kassa', short: 'Kassa', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ShoppingBasket, el: <Kassa /> },
   { path: '#/davomat', title: 'Davomat', short: 'Davomat', perm: 'attendance.self', module: 'staff', group: 'Jamoa', icon: Fingerprint, el: <MyAttendance /> },
   { path: '#/crm', title: 'CRM', short: 'CRM', perm: 'crm.read', module: 'crm', group: 'Mijozlar', icon: Handshake, el: <Crm /> },
+  { path: '#/murojaatlar', title: 'Murojaatlar', short: 'Murojaat', perm: 'crm.read', module: 'crm', group: 'Mijozlar', icon: LifeBuoy, el: <Tickets /> },
   { path: '#/tovarlar', title: 'Tovarlar', short: 'Tovar', perm: 'product.read', module: 'shop', group: "Do'kon", icon: Package, el: <Products /> },
   { path: '#/kirim', title: 'Kirim', short: 'Kirim', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: Truck, el: <Purchase /> },
   { path: '#/buyurtmalar', title: "Ta'minotchiga buyurtma", short: 'Buyurtma', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: ClipboardList, el: <PurchaseOrders /> },
@@ -89,10 +98,11 @@ const ROUTES: Route[] = [
   { path: '#/jurnal', title: 'Provodkalar jurnali', short: 'Jurnal', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: BookCheck, el: <AccJournal /> },
   { path: '#/hisoblar', title: 'Hisoblar rejasi', short: 'Hisoblar', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: ListTree, el: <AccAccounts /> },
   { path: '#/vositalar', title: 'Asosiy vositalar', short: 'Vositalar', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: Boxes, el: <AccAssets /> },
+  { path: '#/byudjet', title: 'Byudjet', short: 'Byudjet', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: Target, el: <AccBudget /> },
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
-const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "Do'kon", 'Moliya', 'Mijozlar', 'Jamoa', 'Boshqaruv'];
+const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "A'zolik", "Do'kon", 'Moliya', 'Mijozlar', 'Jamoa', 'Boshqaruv'];
 const ROLE_NAMES: Record<string, string> = ROLE_LABELS;
 const MOBILE_SLOTS = 4;   // telefonda pastki menyuda 4 ta bo'lim + "Menyu"
 
@@ -108,6 +118,7 @@ function useHash() {
 
 export function App() {
   const { token, user, offline, can, clear } = useAuth();
+  const queryClient = useQueryClient();
   const [booting, setBooting] = useState(true);
   const [online, setOnline] = useState(navigator.onLine);
   const pending = useOffline((s) => s.pending);
@@ -145,7 +156,8 @@ export function App() {
   const route = hash === '#/menyu' && many ? null : allowed.find((r) => r.path === hash) ?? allowed[0];
   const left = daysLeft(tenant.data?.subscription_until ?? null);
 
-  const logout = async () => { await post('/v1/auth/logout', {}).catch(() => {}); clear(); };
+  // Chiqishda kesh va filial tanlovi tozalanadi: keyingi foydalanuvchi (boshqa do'kon ham) oldingi ma'lumotni ko'rmasin
+  const logout = async () => { await post('/v1/auth/logout', {}).catch(() => {}); clear(); queryClient.clear(); useBranch.getState().set(''); };
   // Chap menyu: guruhlar bo'yicha; telefonda — birinchi 4 ta + "Menyu"
   const desktopOrder = GROUP_ORDER.flatMap((g) => allowed.filter((r) => r.group === g));
   const mobileFirst = allowed.slice(0, MOBILE_SLOTS);

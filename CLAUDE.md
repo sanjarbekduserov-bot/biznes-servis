@@ -78,7 +78,12 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    Veb #/vositalar. Tijorat takliflari (030): q_quotes/q_items, draft → sent → accepted/rejected → converted; q_convert → create_sale
    (narx farqi chegirma; chakanadan qimmat — quote_above_list). Ruxsat quote.manage. Veb #/takliflar (chop etish, Telegram).
    Ta'tillar (031): hr_leaves (tatil/kasal/ozi), pending → approved/rejected/cancelled, ustma-ust tushmaydi, hr_leave_balance
-   (sozlama leave_days, standart 21). Xodim o'ziga ariza beradi, staff.manage tasdiqlaydi. Veb #/tatillar. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   (sozlama leave_days, standart 21). Xodim o'ziga ariza beradi, staff.manage tasdiqlaydi. Veb #/tatillar.
+22. Byudjet (032, moliya): acc_budgets (yil, oy, 9xxx hisob), acc_budget_report — reja va haqiqiy (provodkalardan). Veb #/byudjet.
+   Murojaatlar (033, CRM): hd_tickets (SLA: urgent 4 / high 24 / normal 72 / low 168 soat), holatlar, hd_comments (ichki yoki javob).
+   Veb #/murojaatlar. A'zolik (034, modul membership, soha "Sport zali"): ms_plans, ms_members (karta kodi), ms_subs (uzaytirish —
+   faol tugagach), ms_checkin (karta/telefon/raqam; 60 s ichida takror — o'sha tashrif), to'lov provodkasi 9030. Rol receptionist,
+   kassir ham membership.desk. Veb #/kirish, #/azolar. Demo: kod `fitnes`. Chiqishda React Query keshi tozalanadi. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

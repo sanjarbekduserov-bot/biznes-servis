@@ -14,13 +14,13 @@ export const Flag = z.enum(['0', '1', 'true', 'false']).optional().transform((v)
 export const PaymentType = z.enum(['naqd', 'karta', 'click_payme', 'nasiya']);
 export type PaymentType = z.infer<typeof PaymentType>;
 export const Unit = z.enum(['dona', 'kg', 'litr', 'metr', 'quti']);
-export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman', 'bookkeeper', 'accountant']);
+export const Role = z.enum(['owner', 'manager', 'cashier', 'crm_manager', 'staff', 'waiter', 'cook', 'master', 'agent', 'teacher', 'foreman', 'bookkeeper', 'accountant', 'receptionist']);
 export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
-  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab', bookkeeper: 'Buxgalter', accountant: 'Hisobchi',
+  owner: 'Egasi', manager: 'Boshqaruvchi', cashier: 'Kassir', crm_manager: 'Menejer', staff: 'Xodim', waiter: 'Ofitsiant', cook: 'Oshpaz', master: 'Usta', agent: 'Savdo agenti', teacher: "O'qituvchi", foreman: 'Prorab', bookkeeper: 'Buxgalter', accountant: 'Hisobchi', receptionist: 'Administrator (qabul)',
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -35,6 +35,7 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   education: { name: "O'quv markazi", about: "guruhlar, o'quvchilar, davomat jurnali, oylik to'lov va qarzdorlar" },
   projects: { name: 'Loyihalar', about: "obyektlar, vazifalar, xarajatlar (ombordan material), mijoz to'lovlari, foyda" },
   bookkeeping: { name: 'Buxgalteriya firmasi', about: "mijoz korxonalar, hisobot kalendari va muddatlar, buxgalterlar, abonent to'lovi" },
+  membership: { name: "A'zolik va abonementlar", about: "tariflar, a'zolar, abonement sotish, kirishda tashrif, muddati tugaganlar" },
   accounting: { name: 'Moliya-buxgalteriya', about: "hisoblar rejasi, provodkalar (amallardan avtomatik), oborot-saldo, balans, foyda-zarar" },
 };
 // Soha shabloni: yangi do'kon yaratilganda soha tanlanadi — modullar avtomatik
@@ -48,6 +49,7 @@ export const INDUSTRIES = {
   education: { name: "O'quv markazi, kurslar", modules: ['shop', 'education', 'staff'] },
   projects: { name: "Qurilish, ta'mirlash, loyihalar", modules: ['shop', 'projects', 'staff'] },
   bookkeeping: { name: 'Buxgalteriya firmasi (autsorsing)', modules: ['bookkeeping', 'staff'] },
+  membership: { name: 'Sport zali, klub, basseyn', modules: ['membership', 'shop', 'staff', 'crm'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
 export type Role = z.infer<typeof Role>;
@@ -590,3 +592,26 @@ export const LeaveKind = z.enum(['tatil', 'kasal', 'ozi']);
 export const LeaveRequest = z.object({
   employee_id: Uuid, kind: LeaveKind, from_on: IsoDate, to_on: IsoDate, note: z.string().trim().max(300).optional(), approve: z.boolean().optional(),
 }).refine((v) => v.to_on >= v.from_on, { message: "Tugash sanasi boshlanishidan oldin bo'lmasin", path: ['to_on'] });
+
+// ---- byudjet (032)
+export const BudgetSet = z.object({
+  year: z.number().int().min(2000).max(2100),
+  items: z.array(z.object({ code: z.string().regex(/^9\d{3}$/), month: z.number().int().min(1).max(12), amount: Money })).max(1200),
+});
+// ---- murojaatlar (033)
+export const TicketSave = z.object({
+  customer_id: Uuid.nullable().optional(), customer_name: z.string().trim().max(160).optional(), customer_phone: z.union([Phone, z.literal('')]).optional(),
+  subject: z.string().trim().min(1).max(200).optional(), description: z.string().trim().max(4000).optional(),
+  channel: z.enum(['telefon', 'telegram', 'dokon', 'instagram', 'boshqa']).optional(), priority: z.enum(['low', 'normal', 'high', 'urgent']).optional(),
+  assignee_id: Uuid.nullable().optional(),
+});
+// ---- a'zolik (034)
+export const MsPlanSave = z.object({
+  name: z.string().trim().min(1).max(120).optional(), days: z.number().int().min(1).max(1100).optional(),
+  visits: z.number().int().min(1).max(1000).nullable().optional(), price: Money.optional(), archived: z.boolean().optional(),
+});
+export const MsMemberSave = z.object({
+  name: z.string().trim().min(1).max(120).optional(), phone: z.union([Phone, z.literal('')]).optional(),
+  card_code: z.string().trim().regex(/^([0-9A-Za-z-]{3,40})?$/).optional(), note: z.string().trim().max(300).optional(),
+});
+export const MsSell = z.object({ plan_id: Uuid, start_on: IsoDate.optional(), payment_type: z.enum(['naqd', 'karta', 'click_payme']) });

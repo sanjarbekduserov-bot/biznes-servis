@@ -1084,3 +1084,21 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .lbl-in .bc svg { width: 100%; height: 100%; }
 .lbl-copies { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
 .lbl-copies .input { width: 70px; }
+
+/* Byudjet, murojaatlar, a'zolik (032–034) */
+.bud-table td, .bud-table th { padding: 6px 6px; white-space: nowrap; }
+.bud-table td small { display: block; }
+.bud-in { width: 92px; min-height: 30px; padding: 2px 6px; font-size: 13px; }
+.bud-bad { background: color-mix(in srgb, var(--anor) 10%, transparent); }
+.bud-bad small { color: var(--anor) !important; }
+.hd-row { display: grid; gap: 4px; width: 100%; text-align: left; font: inherit; color: inherit; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+.hd-row.late { border-color: var(--anor); }
+.hd-comments { display: grid; gap: 8px; }
+.hd-comment { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--surface-2); }
+.hd-comment.internal { border-left: 3px solid var(--zafaron); }
+.ms-desk { display: grid; gap: 10px; padding: 16px; }
+.ms-code { font-size: 20px; min-height: 52px; }
+.ms-res { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--r-sm); font-size: 16px; }
+.ms-res.ok { background: color-mix(in srgb, var(--feruza) 14%, transparent); }
+.ms-res.bad { background: color-mix(in srgb, var(--anor) 12%, transparent); }
+.ms-res small { font-size: 13.5px; }
