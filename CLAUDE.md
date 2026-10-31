@@ -68,7 +68,10 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
 19. Ta'minotchiga buyurtma (026): po_suggest (30 kunlik o'rtacha sotuv, min_stock, 14 kunga, qadoqqa yaxlitlash, ochiq buyurtmalar —
    qoralama ham — ayiriladi; ta'minotchi: products.supplier_id yoki oxirgi kirim), po_orders/po_items (UZS yoki USD + kurs),
    draft → sent → partial → received / cancelled, po_receive → create_purchase (narx × kurs), po_receipts (idempotent).
-   Matn (Telegram/chop etish) — API orderText. Veb: #/buyurtmalar. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   Matn (Telegram/chop etish) — API orderText. Veb: #/buyurtmalar.
+20. Yorliqlar (027): shtrix-kod brauzerda chiziladi (apps/web/src/shared/barcode.ts — EAN-13 to'g'ri nazoratli 13 xona,
+   aks holda Code128 B/C; kutubxonasiz, testlangan). Kodi yo'q tovarga product_gen_barcodes — ichki EAN-13 "20…".
+   Veb #/yorliqlar: 58×40, 40×30, 30×20 mm (termoprinter) yoki A4 24 ta; kirimdan ?purchase=<id>. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

@@ -251,7 +251,11 @@ function OrderSheet({ id, onClose }: { id: string; onClose: () => void }) {
               </table>
             </div>
             <div className="row"><span className="muted">{o.note}</span><b className="num">{money(o.items.reduce((s, i) => s + i.qty * i.price, 0), o.currency)}</b></div>
-            {o.receipts.length > 0 && <small className="muted">Kirimlar: {o.receipts.map((r) => `${dmy(r.created_at)} — ${som(r.total)}`).join('; ')}</small>}
+            {o.receipts.length > 0 && (
+              <small className="muted">Kirimlar: {o.receipts.map((r, n) => (
+                <span key={r.purchase_id}>{n ? '; ' : ''}{dmy(r.created_at)} — {som(r.total)} (<a href={`#/yorliqlar?purchase=${r.purchase_id}`}>yorliqlar</a>)</span>
+              ))}</small>
+            )}
             <div className="cats">
               {o.status === 'draft' && <button className="btn" onClick={() => setEdit(true)}>Tahrirlash</button>}
               {o.status === 'draft' && <button className="btn btn-primary" disabled={status.isPending}

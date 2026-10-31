@@ -1066,3 +1066,21 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
   .po-line, .po-line.rcv { grid-template-columns: 1fr 1fr; }
   .po-line .who { grid-column: 1 / -1; }
 }
+
+/* Yorliqlar (027) */
+.lbl-opts { display: grid; gap: 8px; padding: 14px; }
+.lbl-opts .cats { margin: 0; }
+.lbl-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; margin-right: 12px; }
+.lbl-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.lbl-row { display: grid; gap: 8px; padding: 12px; }
+.lbl-row.off { opacity: .6; }
+.lbl-prev { background: #fff; border: 1px dashed var(--line); border-radius: 4px; display: grid; place-items: center; overflow: hidden; container-type: inline-size; }
+.lbl-in { width: 100%; height: 100%; }
+.lbl-in .lbl { width: 100%; height: 100%; box-sizing: border-box; padding: 4cqw 5cqw; display: flex; flex-direction: column; color: #000; font-family: Arial, sans-serif; }
+.lbl-in .nm { font-size: 7cqw; font-weight: 600; line-height: 1.15; max-height: 2.3em; overflow: hidden; }
+.lbl-in .pr { font-size: 10cqw; font-weight: 800; }
+.lbl-in .pr small { font-size: .6em; }
+.lbl-in .bc { flex: 1; min-height: 0; display: flex; }
+.lbl-in .bc svg { width: 100%; height: 100%; }
+.lbl-copies { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.lbl-copies .input { width: 70px; }

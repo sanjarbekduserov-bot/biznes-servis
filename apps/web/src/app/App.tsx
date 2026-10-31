@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, BookOpen, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BookOpen, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -30,6 +30,7 @@ import { AccAccounts, AccJournal, AccReports } from '../modules/accounting/Accou
 import { Expenses } from '../modules/shop/Expenses';
 import { Promotions } from '../modules/shop/Promotions';
 import { PurchaseOrders } from '../modules/shop/PurchaseOrders';
+import { Labels } from '../modules/shop/Labels';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
 import { Staff } from '../modules/staff/Staff';
@@ -71,6 +72,7 @@ const ROUTES: Route[] = [
   { path: '#/tovarlar', title: 'Tovarlar', short: 'Tovar', perm: 'product.read', module: 'shop', group: "Do'kon", icon: Package, el: <Products /> },
   { path: '#/kirim', title: 'Kirim', short: 'Kirim', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: Truck, el: <Purchase /> },
   { path: '#/buyurtmalar', title: "Ta'minotchiga buyurtma", short: 'Buyurtma', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: ClipboardList, el: <PurchaseOrders /> },
+  { path: '#/yorliqlar', title: 'Yorliqlar (shtrix-kod)', short: 'Yorliq', perm: 'product.read', module: 'shop', group: "Do'kon", icon: Barcode, el: <Labels /> },
   { path: '#/qarzlar', title: 'Qarzlar', short: 'Qarz', perm: 'debt.read', module: 'shop', group: "Do'kon", icon: NotebookPen, el: <Debts /> },
   { path: '#/hisobot', title: 'Hisobotlar', short: 'Hisobot', perm: 'report.read', module: 'shop', group: "Do'kon", icon: ChartColumn, el: <Reports /> },
   { path: '#/sotuvlar', title: 'Sotuvlar', short: 'Sotuv', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ReceiptText, el: <Sales /> },

@@ -19,6 +19,7 @@ export function Purchase() {
   const [supplier, setSupplier] = useState('');
   const [pay, setPay] = useState<PaymentType>('naqd');
   const [msg, setMsg] = useState('');
+  const [lastId, setLastId] = useState<string | null>(null);   // oxirgi kirim — yorliq chop etish uchun
   const [camera, setCamera] = useState(false);
   const [key, setKey] = useState(() => crypto.randomUUID());
   useEffect(() => { setKey(crypto.randomUUID()); }, [lines, supplier, pay]);
@@ -58,17 +59,18 @@ export function Purchase() {
   const valid = lines.length > 0 && lines.every((l) => n(l.qty) > 0 && n(l.price) >= 0) && (pay !== 'nasiya' || supplier.trim());
 
   const save = useMutation({
-    mutationFn: () => post<{ total: number }>('/v1/purchases', {
+    mutationFn: () => post<{ id: string; total: number }>('/v1/purchases', {
       payment_type: pay, supplier: supplier.trim(),
       items: lines.map((l) => ({ product_id: l.product.id, qty: n(l.qty) * size(l), buy_price: Math.round(n(l.price) / size(l)),
         ...(l.exp ? { expiry_date: l.exp } : {}) })),
     }, key),
     onSuccess: (r) => {
       setMsg(`Kirim saqlandi: ${som(r.total)}`);
+      setLastId(r.id);
       setLines([]); setSupplier(''); setPay('naqd');
       for (const k of ['products', 'products-admin', 'purchases-today', 'suppliers']) void qc.invalidateQueries({ queryKey: [k] });
     },
-    onError: (e) => setMsg(e instanceof ApiError ? e.message : "Aloqa yo'q. Qayta bosing — kirim ikki marta yozilmaydi"),
+    onError: (e) => { setLastId(null); setMsg(e instanceof ApiError ? e.message : "Aloqa yo'q. Qayta bosing — kirim ikki marta yozilmaydi"); },
   });
 
   const low = useQuery({ queryKey: ['products', 'low-dash'], queryFn: () => api<{ items: Product[] }>('/v1/products?low=1&limit=5') });
@@ -149,7 +151,8 @@ export function Purchase() {
         <div className="total"><span>Jami</span><span className="num">{som(total)}</span></div>
         <button className="btn btn-success" style={{ width: '100%' }} disabled={!valid || save.isPending} onClick={() => save.mutate()}>
           {save.isPending ? 'Saqlanmoqda…' : 'Kirimni saqlash'}</button>
-        {msg && <p role="status" className="banner" style={{ marginTop: 12 }}>{msg}</p>}
+        {msg && <p role="status" className="banner" style={{ marginTop: 12 }}>{msg}
+          {lastId && msg.startsWith('Kirim saqlandi') && <a className="btn btn-ghost" href={`#/yorliqlar?purchase=${lastId}`}>Yorliq chop etish</a>}</p>}
         <div className="card-title" style={{ marginTop: 22 }}><h2>Bugungi kirimlar</h2>{todayTotal > 0 && <small className="num">{somShort(todayTotal)}</small>}</div>
         {today.data?.length === 0 && <p className="muted" style={{ margin: 0 }}>Hali yo'q.</p>}
         <div className="mini-list">

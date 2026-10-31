@@ -163,6 +163,13 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Mijoz to'lovlari: avans qabul qiling — mijoz qarzi kamayadi
 - [ ] Prorab (+998900000072 / 2222) bilan kiring: faqat o'z obyektlari, shartnoma va foydani ko'rmaydi, xarajat yoza oladi
 
+**Yorliqlar (kod `demo`)**
+- [ ] "Yorliqlar (shtrix-kod)": tovar qidirib qo'shing, o'lchamni tanlang (58×40, 40×30, 30×20 yoki A4), nusxa soni
+- [ ] "Chop etish" — yangi oynada yorliqlar; termoprinterda qog'oz o'lchamini yorliqqa, chetlarni "Yo'q" qiling
+- [ ] Chop etilgan yorliqni kassada skaner bilan o'qib ko'ring — tovar savatchaga tushishi kerak
+- [ ] Kirim saqlangandan keyin "Yorliq chop etish" — kelgan tovarlar, miqdoricha
+- [ ] Shtrix-kodi yo'q tovar: "Shtrix-kod yaratish" — 20… bilan boshlanadigan kod beriladi
+
 **Ta'minotchiga buyurtma (kod `demo`)**
 - [ ] "Ta'minotchiga buyurtma" → "Tavsiya": kam qolgan tovarlar ta'minotchi bo'yicha, tavsiya miqdori (qadoqqa yaxlitlangan)
 - [ ] "Buyurtma tuzish" — qoralama ochiladi; miqdor/narxni o'zgartiring, "Saqlash"
