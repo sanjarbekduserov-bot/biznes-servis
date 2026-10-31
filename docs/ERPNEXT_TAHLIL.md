@@ -82,6 +82,96 @@ Hozir: `shop` (Do'kon), `staff` (Xodimlar), `crm` (CRM), `restaurant` (Restoran)
 
 Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibni egasi tanlaydi.
 
+## 5. To'liq solishtirish — 2026-11-01 (ERPNext v15 bo'limlari bo'yicha)
+
+Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q. Ustuvorlik: **P1** — O'zbekistonda sotish uchun muhim, **P2** — foydali, **P3** — keyin.
+
+### 5.1. Modullar va hujjatlar
+
+| ERPNext bo'limi | Hujjat / imkoniyat | Bizda | Ustuvorlik / izoh |
+|---|---|---|---|
+| **Accounting** | Journal Entry, Payment Entry, General Ledger, Trial Balance, P&L, Balance Sheet | ✅ (023) | |
+| | Accounts Receivable / Payable Ageing | ✅ (051) | |
+| | Budget, Period Closing | ✅ (032, 023) | |
+| | Multi-currency, Exchange Rate Revaluation | ❌ | **P1** — dollar kassa, dollarda kirim va savdo |
+| | Item Tax Template, Sales Taxes (QQS) | ❌ | **P1** — QQS 12%, hisob-faktura |
+| | Bank Reconciliation, Bank Statement Import | ❌ | P2 — bank ko'chirmasini solishtirish |
+| | Cash Flow Statement | ❌ | P2 — pul oqimi hisoboti (provodkalardan) |
+| | Payment Request (to'lov havolasi) | ❌ | **P1** — mijozga Payme/Click havola (qarz, avans) |
+| | Dunning (qarz eslatmasi) | 🟡 Telegram'da egasiga | **P1** — mijozning o'ziga SMS/Telegram eslatma |
+| | Cost Center | 🟡 filiallar | P3 |
+| | Deferred Revenue / Expense, Coupon Code, Shipping Rule | ❌ | P3 |
+| **Assets** | Asset, Depreciation, Disposal | ✅ (029) | |
+| | Asset Maintenance / Repair, Movement | ❌ | P3 |
+| **Buying** | Purchase Order, Purchase Receipt, Supplier | ✅ (026, kirim) | |
+| | Purchase Return (Debit Note) | ✅ (051) | |
+| | Material Request (ichki so'rov) | ❌ | P2 — filial yoki omborchi so'rovi |
+| | Request for Quotation, Supplier Quotation | ❌ | P2 — ta'minotchilar narxini solishtirish |
+| | Landed Cost Voucher | ❌ | **P1** — kirimga transport/bojxona xarajatini tannarxga qo'shish |
+| | Supplier Scorecard | ❌ | P3 |
+| **Selling** | Quotation, Sales Order, Delivery Note, Sales Invoice | ✅ (030, 017, kassa) | |
+| | Pricing Rule, Loyalty, Credit Limit, Price List | ✅ (025, 017) | |
+| | Product Bundle (to'plam) | ❌ | P2 — sovg'a to'plami, komplekt |
+| | Sales Partner / Commission, Sales Person targets | 🟡 agent, usta ulushi | P2 — sotuvchi rejasi va bonusi |
+| | Blanket Order | ❌ | P3 |
+| **CRM** | Lead, Opportunity, Kanban, Appointment | ✅ (005, 016, 036) | |
+| | Campaign, Email, SMS | ❌ | P2 — SMS/Telegram tarqatma (aksiya xabari) |
+| **Stock** | Warehouse, Stock Entry, Transfer | ✅ (011 filiallar) | |
+| | Stock Reconciliation | ✅ (051) | |
+| | Batch / Expiry, Serial No, UOM Conversion | ✅ (014, 039) | |
+| | **Item Variants** (rang, o'lcham) | ❌ | **P1** — kiyim, poyabzal, mebel do'konlari |
+| | Stock Ageing, ABC tahlil | ❌ | P2 — "yotib qolgan tovar" hisoboti |
+| | Quality Inspection, Pick List, Putaway | ❌ / 🟡 ulgurji yig'ish | P3 |
+| **Point of Sale** | POS, POS Closing, oflayn | ✅ (kassa, 013) | ERPNext'dan kuchliroq: oflayn, tarozi |
+| **Manufacturing** | BOM, Work Order | ✅ (019) | |
+| | Operation, Workstation, Routing, Job Card, Production Plan (MRP) | ❌ | P3 — sex bosqichlari |
+| **Subcontracting** | Davalcheskiy xom ashyo (tikuv sexlari) | ❌ | P2 — tikuvchilik sexlari ko'p |
+| **Quality** | Procedure, Goal, Non-conformance | ❌ | P3 |
+| **Projects** | Project, Task | ✅ (021) | |
+| | Timesheet, Gantt | ❌ | P2 |
+| **Support** | Issue, SLA, Warranty Claim, Maintenance Schedule | ✅ (033, 039, 043) | |
+| **HR** (Frappe HR) | Attendance, Leave, Payroll, Advance | ✅ (004, 031) | |
+| | Expense Claim, Shift Type, Holiday List | ❌ | P2 |
+| | Recruitment, Appraisal, Training, Loan | ❌ | P3 |
+| **Lending** | Loan | ✅ (044, 045) | |
+| **E-commerce / Website** | Onlayn do'kon, Web Form | ❌ | P2 — ochiq katalog → buyurtma CRM'ga |
+| **Regional** | Mahalliy soliq integratsiyasi | ❌ | **P1** — onlayn-kassa (fiskal chek, OFD) va e-faktura (Didox / Faktura.uz) |
+| **Integrations** | To'lov tizimlari | 🟡 Payme/Click faqat obuna | **P1** — mijoz to'lovlari uchun ham |
+| | Telegram, Google Sheets | ✅ | |
+| | SMS, WhatsApp | ❌ | P2 |
+| **Customization** | Custom Field, Print Format Builder, Workflow, Report Builder | ❌ | P3 (chek/hujjat shablonini sozlash — P2) |
+| **Setup** | Data Import / Export | 🟡 tovar, mijoz, qarz importi (009) | P2 — har ro'yxatni Excel'ga eksport |
+| | Setup Wizard / Onboarding | 🟡 ro'yxatdan o'tish (050) | **P1** — boshlang'ich yo'riqnoma (5 qadam) |
+| | Multi-company, Fiscal Year | ❌ | P3 |
+| **Users & Permissions** | Role Permission Manager | 🟡 tayyor rollar + qo'shimcha ruxsat | P2 — egasi o'zi ruxsat belgilashi |
+| | 2FA | ❌ | P2 — egasi uchun Telegram kod |
+| | Activity / Version log | 🟡 audit_log bazada, oynasi yo'q | **P1** — "kim, qachon, nimani o'zgartirdi" |
+
+### 5.2. Dizayn (interfeys) solishtiruvi
+
+| ERPNext'da | Bizda | Xulosa |
+|---|---|---|
+| **Workspace** — har modul bosh sahifasi: yorliqlar, raqamli kartalar, grafiklar | Har sahifa tepasida KPI kartalar | 🟡 modul bosh sahifasi (tez yorliqlar + grafik) qo'shsa bo'ladi |
+| **List View** — chap panelda filtrlar, saqlangan filtrlar, ustun tanlash, guruh sonlari, ko'p tanlab amal, 20/100/500 sahifalash | Oddiy ro'yxatlar, 1–3 ta tugma-filtr | ❌ **umumiy ro'yxat komponenti**: qidiruv + filtrlar + Excel eksport + ko'p tanlash (P1) |
+| **Form View** — holat belgisi (Qoralama / Tasdiqlangan / Bekor), bo'limlar, pastda **Timeline** (o'zgarishlar, izohlar) | Yon oynalar, holat belgilari | 🟡 har hujjatga **tarix va izoh** qismi (P1) |
+| **Attachments** — har hujjatga fayl yoki rasm | Yo'q | ❌ nakladnoy, chek, shartnoma rasmi (P1) |
+| **Assign To, Tags, Follow** | Faqat murojaatlarda mas'ul | 🟡 P3 |
+| **Print / PDF / Letterhead**, Print Format Builder | Chek, taklif, yuk xati chop etiladi | 🟡 logotip va rekvizitli shablon, PDF (P2) |
+| **Awesome Bar** (Ctrl+K) | ✅ Ctrl+K qidiruv | Teng |
+| **Kanban, Calendar, Gantt** | Kanban (CRM), kalendar (to'yxona, mehmonxona) | 🟡 Gantt yo'q |
+| **Report View** — guruhlash, pivot, grafik, eksport | Tayyor hisobotlar, CSV faqat hisobotlarda | 🟡 P2 |
+| **Notifications, Auto Email Report** | Qo'ng'iroqcha, kechki Telegram hisobot | ✅ bizniki O'zbekistonga mosroq |
+| **Setup Wizard, Onboarding** | Ro'yxatdan o'tish bor, keyingi yo'riqnoma yo'q | ❌ P1 |
+| **Dark mode** | ✅ | Teng |
+| Mobil: ishlaydi, lekin asosan kompyuterga mo'ljallangan | **Telefon birinchi** (360 px), PWA, oflayn kassa | ✅ bizning ustunligimiz |
+| O'zbek tili: tarjima to'liq emas | To'liq o'zbekcha, sohalarga mos atamalar | ✅ bizning ustunligimiz |
+
+### 5.3. Tavsiya etilgan tartib
+
+1. **P1 — sotuvga tayyorlik**: onlayn-kassa (fiskal chek) va e-faktura; tovar variantlari (rang/o'lcham); valyuta kassa; mijoz to'lov havolasi va qarz eslatmasi; landed cost; hujjat tarixi va izohlar; fayl biriktirish; umumiy ro'yxat (filtr + Excel eksport); boshlang'ich yo'riqnoma.
+2. **P2**: QQS hisob-faktura shabloni, ichki so'rov, RFQ, mahsulot to'plami, yotib qolgan tovar hisoboti, xarajat da'vosi, xodim smenalari va bayramlar, timesheet, SMS/Telegram tarqatma, onlayn katalog, chop etish shablonlari, egasi belgilaydigan ruxsatlar, 2FA.
+3. **P3**: ishlab chiqarish bosqichlari va MRP, sifat nazorati, ishga qabul va baholash, custom field / workflow / report builder, ko'p kompaniya.
+
 ## 4. Bajarilgan
 
 - 2026-11-01: ERPNext bilan solishtirish — inventarizatsiya hujjati, ta'minotchiga qaytarish, qarzdorlik muddati (aging) hisoboti (051). Navbatda: valyuta kassa, QQS hisob-faktura, xarajat da'volari, timesheet, ichki so'rov, RFQ, onlayn katalog.
