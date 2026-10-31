@@ -130,6 +130,9 @@ export const MESSAGES: Record<string, string> = {
   same_account: "Debet va kredit bir xil hisob bo'lishi mumkin emas",
   period_locked: "Bu davr yopilgan: yopilgan kunga yozib bo'lmaydi",
   entry_not_found: 'Yozuv topilmadi',
+  promo_not_found: 'Aksiya topilmadi',
+  invalid_bonus: "Bonus summasi noto'g'ri",
+  bonus_too_big: "Bonus ball yetmaydi yoki chekning ruxsat etilgan qismidan ko'p",
   try_again: "Qayta urinib ko'ring",
   internal: "Kutilmagan xato. Qayta urinib ko'ring",
 };
@@ -163,6 +166,8 @@ const STATUS: Record<string, number> = {
   entry_not_found: 404,
   account_std: 409,
   period_locked: 409,
+  promo_not_found: 404,
+  bonus_too_big: 409,
   same_account: 400,
   student_not_found: 404,
   payment_not_found: 404,

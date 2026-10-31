@@ -31,6 +31,8 @@ export const PERMISSIONS = [
   'bookkeeping.work', 'bookkeeping.manage',
   // moliya-buxgalteriya (023): hisobotlarni ko'rish; provodka, hisob, davrni yopish
   'accounting.read', 'accounting.write',
+  // aksiyalar va bonus (025): aksiyalarni yaratish, mijozga qo'lda ball
+  'promo.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

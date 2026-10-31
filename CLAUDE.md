@@ -59,7 +59,12 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    yopilgan davr, orqaga faqat egasi). Avtomatik provodkalar saqlanmaydi — acc_auto_lines ko'rinishi amallardan hisoblaydi
    (sotuv, tannarx, to'lovlar, kirim, xarajat, oylik, o'quv/loyiha/abonent, ombor boshlang'ich va tuzatish — hozirgi tannarxda; ishlab chiqarish — 024: 2010 orqali).
    Hisobotlar: acc_turnover → API'da foyda-zarar (9xxx ikki xonasi) va balans (9xxx natijasi o'z mablag'iga). Rol accountant
-   (Hisobchi). Demo do'konda yoqilgan, hisobchi +998900000005 / 2222. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   (Hisobchi). Demo do'konda yoqilgan, hisobchi +998900000005 / 2222.
+18. Aksiyalar va bonus (025): promotions (percent — tovar/toifa/hammasi %, bundle — N+M bepul, threshold — chek summasidan %),
+   har qatorga eng foydalisi + bitta threshold; narx turi bilan sotuvda yo'q. Hisob — promo_calc (SQL) va promoCalc
+   (@biznes/schemas, kassa oflaynda) bir xil. Bonus: bonus_pct (yig'ish, nasiyadan emas), bonus_max_pct (chekdan to'lash),
+   bonus_moves; bekor/qaytarishda trigger ballni qaytaradi. sales.discount = qo'lda + aksiya + bonus. create_sale 025 da.
+   Yangi ruxsat promo.manage — eski tokenlarda yo'q, qayta kirish yoki token yangilanishi kerak. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

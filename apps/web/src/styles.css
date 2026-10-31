@@ -1043,3 +1043,10 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
   .acc-pair { grid-template-columns: 64px 64px 1fr; }
   .acc-pair > b { grid-column: 1 / -1; text-align: right; }
 }
+
+/* Aksiyalar va bonus (025) */
+.promo-off { opacity: .6; }
+.promo-bonus { display: grid; gap: 8px; padding: 14px; }
+.promo-bonus b { display: inline-flex; align-items: center; gap: 6px; }
+.promo-num { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.promo-num .input { width: 64px; }

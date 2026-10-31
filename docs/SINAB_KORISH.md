@@ -163,6 +163,13 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Mijoz to'lovlari: avans qabul qiling — mijoz qarzi kamayadi
 - [ ] Prorab (+998900000072 / 2222) bilan kiring: faqat o'z obyektlari, shartnoma va foydani ko'rmaydi, xarajat yoza oladi
 
+**Aksiyalar va bonus (kod `demo`)**
+- [ ] "Aksiyalar va bonus" bo'limi: Coca-Cola 2 + 1, sut mahsulotlari −10%, 150 000 so'mdan −3% — faol
+- [ ] Kassada 3 ta Coca-Cola soling — savatchada "Aksiya: Coca-Cola 2 + 1  −14 000"
+- [ ] Mijoz telefoni +998933332211 (Nodira, 15 000 ball) — "Bonus bilan to'lash" → "Hammasi"; sotgandan keyin yangi ball yoziladi
+- [ ] Yangi telefon kiritsangiz — ism so'raladi, keyingi xariddan ball yig'iladi
+- [ ] Yangi aksiya qo'shing (masalan "Non −5%", toifa "Non"), o'chirib-yoqib ko'ring
+
 **Moliya-buxgalteriya (kod `demo`)**
 - [ ] Moliyaviy hisobotlar: foyda va zarar (daromad, tannarx, xarajatlar, sof foyda), balans (aktiv = passiv), oborot-saldo
 - [ ] Hisob qatorini bosing — hisob kartochkasi: har bir provodka va qarama-qarshi hisob

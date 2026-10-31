@@ -121,6 +121,7 @@ export const SaleCreate = z.object({
   discount: Money.optional(),                              // chegirma, so'mda
   service: Money.optional(),                               // xizmat haqi (restoran), so'mda
   price_list_id: Uuid.optional(),                          // narx turi (ulgurji); berilmasa — mijozniki
+  bonus_use: Money.optional(),                              // bonus ball bilan to'lanadigan qism (mijoz kerak)
   prescription: z.object({                                  // dorixona: retseptli dori uchun
     number: z.string().trim().min(1).max(40), doctor: z.string().trim().min(2).max(120),
     issued_on: IsoDate.optional(), patient: z.string().max(120).optional(),
@@ -134,6 +135,8 @@ export const SaleResult = z.object({
   id: Uuid, total: z.number(), profit: z.number(), payment_type: PaymentType, discount: z.number().optional(),
   customer_id: Uuid.nullable(), due_date: z.string().nullable(), created_at: z.string(),
   replayed: z.boolean().optional(),
+  promo_discount: z.number().optional(), bonus_used: z.number().optional(), bonus_earned: z.number().optional(),
+  bonus_balance: z.number().nullable().optional(),
 });
 export type SaleResult = z.infer<typeof SaleResult>;
 
@@ -239,6 +242,8 @@ export const SettingsUpdate = z.object({
   work_days: z.number().int().min(1).max(31).optional(),     // oylik hisob: oydagi ish kunlari
   max_discount_pct: z.number().int().min(0).max(100).optional(), // kassir chegirmasi chegarasi, %
   service_pct: z.number().int().min(0).max(30).optional(),         // restoran xizmat haqi, %
+  bonus_pct: z.number().int().min(0).max(50).optional(),           // bonus: sotuvdan necha % ball yig'iladi (0 — o'chiq)
+  bonus_max_pct: z.number().int().min(0).max(100).optional(),      // bonus: chekning necha foizini ball bilan to'lash mumkin
 });
 
 // ---- 3-bosqich: Xodimlar moduli
@@ -500,3 +505,50 @@ export const AccEntryPost = z.object({
 export const AccAccountSave = z.object({
   code: AccCode, name: z.string().trim().min(1).max(120).optional(), kind: z.enum(['A', 'P', 'AP']).optional(), archived: z.boolean().optional(),
 });
+
+// ---- aksiyalar va bonus (025)
+export const PromoKind = z.enum(['percent', 'bundle', 'threshold']);
+export const PromoSave = z.object({
+  name: z.string().trim().min(1).max(120).optional(), kind: PromoKind.optional(),
+  percent: z.number().int().min(1).max(100).nullable().optional(), buy_qty: z.number().int().min(1).max(1000).nullable().optional(),
+  free_qty: z.number().int().min(1).max(1000).nullable().optional(), min_total: Money.refine((v) => v > 0).nullable().optional(),
+  product_ids: z.array(Uuid).max(500).optional(), category: z.string().trim().max(80).optional(),
+  starts_on: IsoDate.nullable().optional(), ends_on: IsoDate.nullable().optional(), active: z.boolean().optional(),
+});
+export const BonusAdjust = z.object({ amount: z.number().int().refine((v) => v !== 0).refine((v) => Math.abs(v) <= 1_000_000_000), note: z.string().trim().max(200).optional() });
+export interface Promotion {
+  id: string; name: string; kind: z.infer<typeof PromoKind>; percent: number | null; buy_qty: number | null; free_qty: number | null;
+  min_total: number | null; product_ids: string[]; category: string; starts_on: string | null; ends_on: string | null; active: boolean;
+}
+export interface PromoLine { product_id: string; promo_id: string; name: string; discount: number }
+export interface PromoResult { discount: number; lines: PromoLine[]; threshold: { promo_id: string; name: string; discount: number } | null }
+
+// Aksiyalar hisobi — bazadagi promo_calc (025) bilan bir xil: kassa oflaynda ham chegirmani ko'rsatadi, server baribir qayta hisoblaydi.
+// Har qatorga eng foydali percent/bundle, ustiga (qolgan summa min_total dan oshsa) eng foydali threshold. day — 'YYYY-MM-DD'.
+export function promoCalc(items: { product_id: string; qty: number; price: number; category: string }[], promos: Promotion[], day: string): PromoResult {
+  const live = promos.filter((p) => p.active && (!p.starts_on || p.starts_on <= day) && (!p.ends_on || p.ends_on >= day))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const lines: PromoLine[] = [];
+  let base = 0, ltot = 0;
+  for (const it of items) {
+    const amt = Math.round(it.qty * it.price);
+    base += amt;
+    let best = 0, pick: Promotion | null = null;
+    for (const p of live) {
+      if (p.kind === 'threshold') continue;
+      const all = p.product_ids.length === 0 && p.category === '';
+      if (!all && !p.product_ids.includes(it.product_id) && !(p.category !== '' && p.category === it.category)) continue;
+      const d = p.kind === 'percent' ? Math.round((amt * p.percent!) / 100)
+        : Math.round(Math.floor(it.qty / (p.buy_qty! + p.free_qty!)) * p.free_qty! * it.price);
+      if (d > best) { best = d; pick = p; }
+    }
+    if (pick && best > 0) { lines.push({ product_id: it.product_id, promo_id: pick.id, name: pick.name, discount: best }); ltot += best; }
+  }
+  let threshold: PromoResult['threshold'] = null;
+  for (const p of live) {
+    if (p.kind !== 'threshold' || p.min_total! > base - ltot) continue;
+    const d = Math.round(((base - ltot) * p.percent!) / 100);
+    if (d > 0 && (!threshold || d > threshold.discount)) threshold = { promo_id: p.id, name: p.name, discount: d };
+  }
+  return { discount: ltot + (threshold?.discount ?? 0), lines, threshold };
+}

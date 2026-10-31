@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BookOpen, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, BookOpen, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -28,6 +28,7 @@ import { Projects } from '../modules/projects/Projects';
 import { BkCalendar, BkClients } from '../modules/bookkeeping/Bookkeeping';
 import { AccAccounts, AccJournal, AccReports } from '../modules/accounting/Accounting';
 import { Expenses } from '../modules/shop/Expenses';
+import { Promotions } from '../modules/shop/Promotions';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
 import { Staff } from '../modules/staff/Staff';
@@ -72,6 +73,7 @@ const ROUTES: Route[] = [
   { path: '#/hisobot', title: 'Hisobotlar', short: 'Hisobot', perm: 'report.read', module: 'shop', group: "Do'kon", icon: ChartColumn, el: <Reports /> },
   { path: '#/sotuvlar', title: 'Sotuvlar', short: 'Sotuv', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ReceiptText, el: <Sales /> },
   { path: '#/xarajatlar', title: 'Xarajatlar', short: 'Xarajat', perm: 'expense.create', module: 'shop', group: "Do'kon", icon: Wallet, el: <Expenses /> },
+  { path: '#/aksiyalar', title: 'Aksiyalar va bonus', short: 'Aksiya', perm: 'promo.manage', module: 'shop', group: "Do'kon", icon: BadgePercent, el: <Promotions /> },
   { path: '#/xodimlar', title: 'Xodimlar', short: 'Xodim', perm: 'staff.read', module: 'staff', group: 'Jamoa', icon: Users, el: <Staff /> },
   // Moliya-buxgalteriya (023)
   { path: '#/moliya', title: 'Moliyaviy hisobotlar', short: 'Moliya', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: Landmark, el: <AccReports /> },

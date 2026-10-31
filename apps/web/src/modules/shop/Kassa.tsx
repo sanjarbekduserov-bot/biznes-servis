@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { CloudOff, PackageSearch, ReceiptText, ScanBarcode, Search, ShoppingBasket, X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { PaymentType, Product, SaleCreate, SaleResult } from '@biznes/schemas';
+import { promoCalc, type PaymentType, type Product, type Promotion, type SaleCreate, type SaleResult } from '@biznes/schemas';
 import { ApiError, api, post } from '../../shared/api/client';
 import { qty, som } from '../../shared/format';
 import { useBarcodeScanner } from '../../shared/useBarcodeScanner';
 import { CameraScanner } from '../../shared/CameraScanner';
-import { all, put, clear } from '../../shared/offline/idb';
+import { all, put, clear, get } from '../../shared/offline/idb';
 import { enqueueSale, isTemporaryError, useOffline, dismissReview } from '../../shared/offline/sales';
 import { useBranches } from '../../shared/branch';
 import { useNeedBranch } from '../settings/Branches';
@@ -92,6 +92,7 @@ export function Kassa() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);   // oxirgi sotuv cheki
   const [showReceipt, setShowReceipt] = useState(false);
   const [weigh, setWeigh] = useState<Product | null>(null);   // tarozi tovari oynasi
+  const [bonus, setBonus] = useState({ phone: '+998', name: '', use: '' });   // bonus: mijoz telefoni, yangi mijoz ismi, ball bilan to'lov
   const user = useAuth((s) => s.user);
   const tenant = useTenant();
   // Narx turi (ulgurji moduli): tanlansa narxlar shu ro'yxatdan, server ham shu narx bilan yozadi
@@ -104,13 +105,23 @@ export function Kassa() {
       .filter((x) => x.price !== null).map((x) => [x.product_id, x.price!])),
   });
   const price = (p: Product) => (priceList ? listPrices.data?.get(p.id) : undefined) ?? p.sell_price;
+  // Aksiyalar (025): kassa oflaynda ham ko'rsatadi (IndexedDB'dagi nusxa), summani baribir server hisoblaydi
+  const promos = useQuery({ queryKey: ['promotions'], staleTime: 60_000, retry: false, queryFn: async () => {
+    try { const r = await api<Promotion[]>('/v1/promotions'); await put('kv', 'promotions', r); return r; }
+    catch (e) { if (!isTemporaryError(e)) return []; return (await get<Promotion[]>('kv', 'promotions')) ?? []; }
+  } });
+  const bonusOn = (tenant.data?.settings.bonus_pct ?? 0) > 0;
+  const bonusPhoneOk = /^\+998\d{9}$/.test(bonus.phone);
+  const cust = useQuery({ queryKey: ['cust-lookup', bonus.phone], enabled: bonusOn && bonusPhoneOk && pay !== 'nasiya', retry: false,
+    queryFn: () => api<{ id: string; name: string; bonus: number }>(`/v1/customers/lookup?phone=${encodeURIComponent(bonus.phone)}`)
+      .catch((e) => { if (e instanceof ApiError && e.status === 404) return null; throw e; }) });
   const maxPct = user?.role === 'owner' || user?.role === 'manager' ? 100 : tenant.data?.settings.max_discount_pct ?? 10;
   const { pending, review } = useOffline();
   const needBranch = useNeedBranch();
   const { currentName, multi } = useBranches();
   // Savatcha o'zgarsa — yangi kalit (bu yangi sotuv); o'zgarmasa, qayta bosish o'sha kalitni yuboradi.
   const [saleKey, setSaleKey] = useState(() => crypto.randomUUID());
-  useEffect(() => { setSaleKey(crypto.randomUUID()); }, [cart, pay, customer, discount, priceList, rx]);
+  useEffect(() => { setSaleKey(crypto.randomUUID()); }, [cart, pay, customer, discount, priceList, rx, bonus]);
 
   const products = useQuery({ queryKey: ['products', search], queryFn: () => loadProducts(search), staleTime: 30_000 });
   const flash = (m: string, ms = 3000) => { setToast(m); setTimeout(() => setToast(''), ms); };
@@ -165,16 +176,25 @@ export function Kassa() {
   useBarcodeScanner((code) => void byCode(code), !camera && !weigh);
 
   const gross = useMemo(() => cart.reduce((s, l) => s + Math.round(l.qty * price(l.product)), 0), [cart, priceList, listPrices.data]);
+  const promo = useMemo(() => (priceList ? null : promoCalc(cart.map((l) => ({ product_id: l.product.id, qty: l.qty, price: l.product.sell_price,
+    category: l.product.category })), promos.data ?? [], new Date().toLocaleDateString('sv-SE'))), [cart, priceList, promos.data]);
+  const pd = promo?.discount ?? 0;
+  const net = gross - pd;
   const disc = Math.max(0, Math.round(toNum(discount) || 0));
-  const discMax = Math.floor((gross * maxPct) / 100);
+  const discMax = Math.floor((net * maxPct) / 100);
   const discErr = disc > discMax ? `Chegirma ko'pi bilan ${som(discMax)}${maxPct < 100 ? ` (${maxPct}%)` : ''}` : '';
-  const total = gross - Math.min(disc, gross);
+  const discOk = Math.min(disc, net);
+  const bonusCust = pay !== 'nasiya' && bonusOn && bonusPhoneOk ? cust.data : undefined;
+  const bonusMax = bonusCust ? Math.min(bonusCust.bonus, Math.floor(((net - discOk) * (tenant.data?.settings.bonus_max_pct ?? 50)) / 100)) : 0;
+  const bu = bonusCust ? Math.max(0, Math.round(toNum(bonus.use) || 0)) : 0;
+  const bonusErr = bu > bonusMax ? `Bonus bilan ko'pi bilan ${som(bonusMax)}` : '';
+  const total = net - discOk - (bonusErr ? 0 : bu);
   // Dorixona: savatchada retseptli dori bo'lsa — retsept raqami va shifokor majburiy (server ham tekshiradi)
   const needRx = (tenant.data?.modules.includes('pharmacy') ?? false) && cart.some((l) => l.product.rx);
   const rxOk = !needRx || (rx.number.trim().length > 0 && rx.doctor.trim().length >= 2);
-  const nasiyaOk = (pay !== 'nasiya' || customer.name.trim().length > 0) && !discErr && rxOk;
+  const nasiyaOk = (pay !== 'nasiya' || customer.name.trim().length > 0) && !discErr && !bonusErr && rxOk;
 
-  const reset = () => { setCart([]); setPay('naqd'); setCustomer({ name: '', phone: '+998' }); setDiscount(''); setRx({ number: '', doctor: '', patient: '' }); };
+  const reset = () => { setCart([]); setPay('naqd'); setCustomer({ name: '', phone: '+998' }); setDiscount(''); setRx({ number: '', doctor: '', patient: '' }); setBonus({ phone: '+998', name: '', use: '' }); };
 
   const sell = useMutation({
     mutationFn: async () => {
@@ -191,6 +211,10 @@ export function Kassa() {
           name: customer.name.trim(),
           ...(/^\+998\d{9}$/.test(customer.phone) ? { phone: customer.phone } : {}),
         } } : {}),
+        // Bonus: tanilgan mijoz yoki yangi (ism bilan) — ball yig'iladi
+        ...(pay !== 'nasiya' && bonusOn && bonusPhoneOk && (bonusCust || bonus.name.trim())
+          ? { customer: bonusCust ? { id: bonusCust.id } : { name: bonus.name.trim(), phone: bonus.phone } } : {}),
+        ...(bu > 0 && !bonusErr ? { bonus_use: bu } : {}),
       };
       try {
         return { online: true as const, res: await post<SaleResult>('/v1/sales', body, saleKey, 8_000) };
@@ -207,9 +231,9 @@ export function Kassa() {
         cashier_name: user?.name, customer_name: pay === 'nasiya' ? customer.name.trim() : null, payment_type: pay,
         items: cart.map((l) => ({ name: l.product.name, unit: l.product.unit, qty: l.qty, price: price(l.product),
           amount: Math.round(l.qty * price(l.product)) })),
-        discount: Math.min(disc, gross), total: r.online ? r.res.total : total, due_date: r.online ? r.res.due_date : null, offline: !r.online,
+        discount: pd + discOk + (bonusErr ? 0 : bu), total: r.online ? r.res.total : total, due_date: r.online ? r.res.due_date : null, offline: !r.online,
       });
-      flash(r.online ? `Sotildi: ${som(r.res.total)}` : `Internet yo'q: sotuv saqlandi (${som(total)}), keyin yuboriladi`, 6000);
+      flash(r.online ? `Sotildi: ${som(r.res.total)}${r.res.bonus_earned ? ` · +${som(r.res.bonus_earned)} bonus` : ''}` : `Internet yo'q: sotuv saqlandi (${som(total)}), keyin yuboriladi`, 6000);
       reset();
       setCartOpen(false);
       void qc.invalidateQueries({ queryKey: ['products'] });
@@ -351,13 +375,36 @@ export function Kassa() {
               <input id="cp" className="input" inputMode="tel" value={customer.phone} onChange={(e) => setCustomer({ ...customer, phone: e.target.value })} /></div>
           </>
         )}
+        {bonusOn && pay !== 'nasiya' && cart.length > 0 && (
+          <div className="field"><label htmlFor="bph">Mijoz telefoni (bonus)</label>
+            <input id="bph" className="input" inputMode="tel" value={bonus.phone} onChange={(e) => setBonus({ ...bonus, phone: e.target.value })} />
+            {bonusCust && <small className="muted">{bonusCust.name} · bonus: <b className="num">{som(bonusCust.bonus)}</b></small>}
+            {bonusPhoneOk && cust.data === null && (
+              <input className="input" placeholder="Yangi mijoz ismi — ball yig'iladi" aria-label="Yangi mijoz ismi"
+                value={bonus.name} onChange={(e) => setBonus({ ...bonus, name: e.target.value })} />
+            )}
+          </div>
+        )}
+        {bonusCust && bonusCust.bonus > 0 && (
+          <div className="field"><label htmlFor="bu">Bonus bilan to'lash (ko'pi bilan {som(bonusMax)})</label>
+            <div className="row" style={{ gap: 6 }}>
+              <input id="bu" className="input" inputMode="numeric" placeholder="0" value={bonus.use} onChange={(e) => setBonus({ ...bonus, use: e.target.value })} />
+              <button type="button" className="btn" disabled={bonusMax <= 0} onClick={() => setBonus({ ...bonus, use: String(bonusMax) })}>Hammasi</button>
+            </div>
+            {bonusErr && <small className="error">{bonusErr}</small>}</div>
+        )}
         {cart.length > 0 && (
           <div className="field"><label htmlFor="cd">Chegirma (so'm)</label>
             <input id="cd" className="input" inputMode="numeric" placeholder="0" value={discount} onChange={(e) => setDiscount(e.target.value)} />
             {discErr && <small className="error">{discErr}</small>}</div>
         )}
-        {disc > 0 && !discErr && (
-          <dl className="cart-sum"><dt>Summa</dt><dd className="num">{som(gross)}</dd><dt>Chegirma</dt><dd className="num">−{som(disc)}</dd></dl>
+        {(pd > 0 || (disc > 0 && !discErr) || (bu > 0 && !bonusErr)) && (
+          <dl className="cart-sum"><dt>Summa</dt><dd className="num">{som(gross)}</dd>
+            {promo?.lines.map((l) => <Fragment key={l.product_id}><dt>Aksiya: {l.name}</dt><dd className="num">−{som(l.discount)}</dd></Fragment>)}
+            {promo?.threshold && <><dt>Aksiya: {promo.threshold.name}</dt><dd className="num">−{som(promo.threshold.discount)}</dd></>}
+            {disc > 0 && !discErr && <><dt>Chegirma</dt><dd className="num">−{som(discOk)}</dd></>}
+            {bu > 0 && !bonusErr && <><dt>Bonus</dt><dd className="num">−{som(bu)}</dd></>}
+          </dl>
         )}
         <div className="total"><span>Jami</span><span className="num">{som(total)}</span></div>
         <button className="btn btn-success sell"
