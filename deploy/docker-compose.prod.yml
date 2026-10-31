@@ -1,0 +1,105 @@
+# Serverda ishga tushirish (Ubuntu VPS). O'rnatish: sudo bash deploy/install.sh  — qo'llanma: docs/SERVER_ORNATISH.md
+# Hamma sozlama va sir deploy/.env faylida (install.sh o'zi yaratadi, git'ga tushmaydi).
+#   docker compose -f deploy/docker-compose.prod.yml --env-file deploy/.env up -d --build
+# Tashqariga faqat Caddy (80, 443) ochiq: https sertifikatini o'zi oladi va yangilaydi. Baza va Redis ichki tarmoqda.
+name: biznes
+
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://app_user:${APP_USER_PASSWORD}@postgres:5432/biznes
+  DATABASE_SYSTEM_URL: postgres://app_system:${APP_SYSTEM_PASSWORD}@postgres:5432/biznes
+  DATABASE_WORKER_URL: postgres://app_worker:${APP_WORKER_PASSWORD}@postgres:5432/biznes
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET}
+  ADMIN_API_KEY: ${ADMIN_API_KEY}
+  CORS_ORIGIN: https://${DOMAIN}
+  APP_URL: https://${DOMAIN}
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+  TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+  PAYME_MERCHANT_ID: ${PAYME_MERCHANT_ID:-}
+  PAYME_KEY: ${PAYME_KEY:-}
+  CLICK_SERVICE_ID: ${CLICK_SERVICE_ID:-}
+  CLICK_MERCHANT_ID: ${CLICK_MERCHANT_ID:-}
+  CLICK_SECRET_KEY: ${CLICK_SECRET_KEY:-}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_SA_EMAIL: ${GOOGLE_SA_EMAIL:-}
+  GOOGLE_SA_JSON: ${GOOGLE_SA_JSON:-}
+  SIGNUP_ENABLED: ${SIGNUP_ENABLED:-true}
+  SIGNUP_TRIAL_DAYS: ${SIGNUP_TRIAL_DAYS:-14}
+  SIGNUP_RATE_PER_HOUR: ${SIGNUP_RATE_PER_HOUR:-5}
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: biznes
+      # Birinchi ishga tushishda rollar parollari shulardan o'rnatiladi (db-passwords.sh)
+      APP_OWNER_PASSWORD: ${APP_OWNER_PASSWORD}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD}
+      APP_WORKER_PASSWORD: ${APP_WORKER_PASSWORD}
+      APP_SYSTEM_PASSWORD: ${APP_SYSTEM_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../db/roles.sql:/docker-entrypoint-initdb.d/00-roles.sql:ro
+      - ./db-passwords.sh:/docker-entrypoint-initdb.d/01-passwords.sh:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d biznes"], interval: 5s, retries: 30 }
+    shm_size: 256mb
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: [redisdata:/data]
+
+  # Bir martalik: migratsiyalar va veb fayllarini Caddy'ga nusxalash (har yangilanishda qayta ishlaydi)
+  migrate:
+    build: { context: .., dockerfile: Dockerfile.demo }
+    image: biznes-app
+    command: sh -c "pnpm db:migrate && rm -rf /srv/web/* && cp -r apps/web/dist/. /srv/web/"
+    environment:
+      DATABASE_OWNER_URL: postgres://app_owner:${APP_OWNER_PASSWORD}@postgres:5432/biznes
+    volumes: [webdist:/srv/web]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  api:
+    image: biznes-app
+    restart: unless-stopped
+    command: node apps/api/dist/server.js
+    environment: *app-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+    healthcheck: { test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8080/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""], interval: 15s, retries: 5 }
+
+  worker:
+    image: biznes-app
+    restart: unless-stopped
+    command: node apps/worker/dist/index.js
+    environment: *app-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - webdist:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: { api: { condition: service_started } }
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  webdist: {}
+  caddy_data: {}
+  caddy_config: {}

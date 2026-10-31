@@ -1,0 +1,39 @@
+# Caddy: https (Let's Encrypt — o'zi oladi va yangilaydi), API va veb bitta manzilda (refresh cookie uchun shart).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# API (Payme/Click/Telegram webhook'lari ham /v1 ostida)
+	handle /v1/* {
+		reverse_proxy api:8080
+	}
+	handle /healthz {
+		reverse_proxy api:8080
+	}
+
+	# Veb ilova (PWA): fayllar uzoq keshlanadi, index.html va service worker — keshlanmaydi
+	handle {
+		root * /srv/web
+		@static path /assets/*
+		header @static Cache-Control "public, max-age=31536000, immutable"
+		@nocache path / /index.html /sw.js /registerSW.js /manifest.webmanifest
+		header @nocache Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	log {
+		output stdout
+		format console
+	}
+}

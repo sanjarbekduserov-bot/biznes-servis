@@ -132,7 +132,10 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
 
 1. Egasi demo'ni o'z kompyuterida sinaydi (Docker Desktop, Windows). Muammo: ZIP ichida ichma-ich papka bo'lishi mumkin —
    `docker-compose.demo.yml` turgan papkada ishga tushirish kerak. Xatolarni skrinshot bilan yuboradi — tuzatish.
-2. Server o'rnatish (keyin): VPS, domen, https, `.env` (sirlar faqat serverda).
+2. Server o'rnatish: TAYYORLANGAN — `deploy/` (docker-compose.prod.yml: postgres, redis, migrate, api, worker, Caddy — https
+   avtomatik; install.sh — Docker, tasodifiy sirlar deploy/.env ga, faervol, kunlik zaxira cron; update.sh — zaxira + yangilash;
+   backup.sh / restore.sh). Rollar parollari deploy/db-passwords.sh (initdb). Qo'llanma: docs/SERVER_ORNATISH.md. Mahalliy sinovdan
+   o'tgan (DOMAIN=localhost, 8443): migratsiya, https, ro'yxatdan o'tish, Secure cookie, zaxira va tiklash. Egasidan: VPS, domen.
 3. Kalitlar (keyin): Payme, Click, Google service account (Sheets), Telegram bot tokeni — ulash va sinash.
 
 ## Buyruqlar
