@@ -127,6 +127,12 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    (ochiq, sysDb: public_signup / public_slug_free — SECURITY DEFINER, faqat app_system), IP bo'yicha soatlik cheklov
    (SIGNUP_RATE_PER_HOUR), yashirin "website" maydoni, yopiq kodlar (admin, demo...), bitta telefon sutkasiga 3 / jami 5 do'kon,
    tarif pilot, sinov SIGNUP_TRIAL_DAYS (14). SIGNUP_ENABLED=false — yopiladi. Kirish sahifasida "Yangi do'kon ochish" havolasi.
+29. ERPNext bilan solishtirish natijasi (051): inventarizatsiya hujjati (inv_counts/lines — surat, skaner +1 shtrix-kod yoki tovar kodi
+   bilan, farq = sanalgan − suratdagi, qo'llash 'tuzatish' harakati bilan; filialda bitta ochiq sanoq) #/inventarizatsiya;
+   ta'minotchiga qaytarish (purchase_returns, stock_moves 'taminotchiga', nasiya — supplier_balance va /payables dan ayiriladi;
+   provodka 6010 yoki kassa / 2910) #/qaytarish; qarzdorlik muddati ar_aging / ap_aging (FIFO, 0–30/31–60/61–90/90+, muddati
+   o'tgan) #/qarz-muddati. Hali yo'q (ERPNext'da bor): valyuta (USD) kassa, QQS hisob-faktura, xodim xarajat da'volari, timesheet,
+   ichki so'rov (material request), ta'minotchi narx so'rovi (RFQ), onlayn katalog.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

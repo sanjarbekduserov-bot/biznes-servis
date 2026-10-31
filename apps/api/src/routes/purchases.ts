@@ -46,7 +46,10 @@ export async function purchaseRoutes(app: FastifyInstance) {
          FROM purchases WHERE payment_type = 'nasiya' AND supplier_id IS NOT NULL GROUP BY supplier_id
        ), p AS (
          SELECT supplier_id, sum(amount) AS paid, max(created_at) AS last_payment
-         FROM supplier_payments GROUP BY supplier_id
+         FROM (SELECT supplier_id, amount, created_at FROM supplier_payments
+               -- 051: qarzdan ayirilgan qaytarishlar ham to'lovdek
+               UNION ALL SELECT supplier_id, total, created_at FROM purchase_returns WHERE refund_method = 'nasiya') x
+         GROUP BY supplier_id
        ), tz AS (SELECT (now() AT TIME ZONE timezone)::date AS today FROM tenants WHERE id = app_tenant())
        SELECT s.id AS supplier_id, s.name, s.phone, n.total, coalesce(p.paid, 0) AS paid,
               n.total - coalesce(p.paid, 0) AS balance, n.due_date, (n.due_date - tz.today) AS days_left,

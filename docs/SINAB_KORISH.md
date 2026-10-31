@@ -298,6 +298,13 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Super-admin panelida (`/#/admin`) yangi do'kon "pilot" tarifida, obuna 14 kundan keyin tugaydi
 - [ ] Serverda o'chirib qo'yish: `.env` da `SIGNUP_ENABLED=false`
 
+**Inventarizatsiya, qaytarish, qarz muddati (kod `demo`)**
+- [ ] "Inventarizatsiya" → "Sanoqni boshlash" (toifa ixtiyoriy) → shtrix-kodni skanerlang (har o'qish +1) yoki "Sanalgan" ustuniga son yozing
+- [ ] "Farqi borlar": kam (qizil) va ortiqcha, so'mda; yuqorida jami kamomad va ortiqcha
+- [ ] "Sanoqni yakunlash va qo'llash" — qoldiqlar to'g'rilanadi; "Tovarlar"da tekshiring
+- [ ] "Ta'minotchiga qaytarish" → ta'minotchi, tovar, son, sabab; "Qarzimizdan ayiriladi" — "Qarzlar"da ta'minotchi qarzi kamayadi, ombor kamayadi
+- [ ] "Qarzlar muddati": mijozlar va ta'minotchilar qarzi 0–30 / 31–60 / 61–90 / 90+ kun, muddati o'tganlar qizil
+
 **Byudjet va murojaatlar (kod `demo`)**
 - [ ] "Byudjet": har oy uchun reja yozing — pastda haqiqiy summa; xarajat oshsa qizil
 - [ ] "Murojaatlar": 3 ta ochiq, muddat; murojaatni oching — mas'ul, muhimlik, holat, izoh (ichki yoki javob)

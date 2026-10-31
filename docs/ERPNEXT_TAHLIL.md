@@ -84,6 +84,7 @@ Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibn
 
 ## 4. Bajarilgan
 
+- 2026-11-01: ERPNext bilan solishtirish — inventarizatsiya hujjati, ta'minotchiga qaytarish, qarzdorlik muddati (aging) hisoboti (051). Navbatda: valyuta kassa, QQS hisob-faktura, xarajat da'volari, timesheet, ichki so'rov, RFQ, onlayn katalog.
 - 2026-10-31: Avtoyuvish (047, boks navbati, mashina kartasi, yuvuvchi ulushi), uy-joy shirkati (048, tariflar, oylik badal, qarzdorlar, xarajatlar), kir yuvish (049, chipta, tayyor kuni, berish).
 - 2026-10-31: Muddatli to'lov (044, jadval, kechikkanlar, ombordan tovar), lombard (045, kunbay foiz, uzaytirish, sotish), fermer xo'jaligi (046, mavsumlar, hosil, tannarx).
 - 2026-10-31: To'yxona va tadbirlar (041, kalendar, smenalar, menyu, avans), turizm agentligi (042, turlar, joylar, turistlar), texnik xizmat (043, shartnomalar, tashriflar rejasi, rol usta).

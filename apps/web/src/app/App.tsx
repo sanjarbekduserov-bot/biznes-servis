@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BedDouble, Bike, BookOpen, Boxes, Building, CalendarOff, DoorOpen, Hospital, Stethoscope, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Smartphone, Truck, PartyPopper, Plane, Wrench, CalendarClock, Gem, Sprout, Car, Home, Shirt, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BedDouble, Bike, BookOpen, Boxes, Building, CalendarOff, DoorOpen, Hospital, Stethoscope, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Smartphone, Truck, PartyPopper, Plane, Wrench, CalendarClock, Gem, Sprout, Undo2, Hourglass, ScanBarcode, Car, Home, Shirt, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -55,6 +55,9 @@ import { Farm } from '../modules/farm/Farm';
 import { CarWash } from '../modules/carwash/CarWash';
 import { Hoa } from '../modules/hoa/Hoa';
 import { Laundry } from '../modules/laundry/Laundry';
+import { Inventory } from '../modules/shop/Inventory';
+import { PurchaseReturns } from '../modules/shop/PurchaseReturns';
+import { Aging } from '../modules/shop/Aging';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
 import { Staff } from '../modules/staff/Staff';
@@ -121,9 +124,12 @@ const ROUTES: Route[] = [
   { path: '#/tovarlar', title: 'Tovarlar', short: 'Tovar', perm: 'product.read', module: 'shop', group: "Do'kon", icon: Package, el: <Products /> },
   { path: '#/kirim', title: 'Kirim', short: 'Kirim', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: Truck, el: <Purchase /> },
   { path: '#/buyurtmalar', title: "Ta'minotchiga buyurtma", short: 'Buyurtma', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: ClipboardList, el: <PurchaseOrders /> },
+  { path: '#/qaytarish', title: "Ta'minotchiga qaytarish", short: 'Qaytarish', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: Undo2, el: <PurchaseReturns /> },
+  { path: '#/inventarizatsiya', title: 'Inventarizatsiya', short: 'Sanoq', perm: 'product.write', module: 'shop', group: "Do'kon", icon: ScanBarcode, el: <Inventory /> },
   { path: '#/yorliqlar', title: 'Yorliqlar (shtrix-kod)', short: 'Yorliq', perm: 'product.read', module: 'shop', group: "Do'kon", icon: Barcode, el: <Labels /> },
   { path: '#/takliflar', title: 'Tijorat takliflari', short: 'Taklif', perm: 'quote.manage', module: 'shop', group: "Do'kon", icon: FileText, el: <Quotes /> },
   { path: '#/qarzlar', title: 'Qarzlar', short: 'Qarz', perm: 'debt.read', module: 'shop', group: "Do'kon", icon: NotebookPen, el: <Debts /> },
+  { path: '#/qarz-muddati', title: 'Qarzlar muddati', short: 'Muddat', perm: 'debt.read', module: 'shop', group: "Do'kon", icon: Hourglass, el: <Aging /> },
   { path: '#/hisobot', title: 'Hisobotlar', short: 'Hisobot', perm: 'report.read', module: 'shop', group: "Do'kon", icon: ChartColumn, el: <Reports /> },
   { path: '#/sotuvlar', title: 'Sotuvlar', short: 'Sotuv', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ReceiptText, el: <Sales /> },
   { path: '#/xarajatlar', title: 'Xarajatlar', short: 'Xarajat', perm: 'expense.create', module: 'shop', group: "Do'kon", icon: Wallet, el: <Expenses /> },
