@@ -269,6 +269,28 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Mavsumni oching: xarajat (urug', o'g'it...), hosil (kg), sotuv (omborda bor hosildan ko'p sotib bo'lmaydi)
 - [ ] Hisobot: gektaridan hosil, 1 kg tannarxi, foyda; "Mavsumni yopish"
 
+**Demo avtoyuvish:** kod `moyka` — egasi +998900000221 / 1111, kassir +998900000222 / 2222.
+**Demo TSJ:** kod `tsj` — egasi +998900000231 / 1111.
+**Demo kir yuvish:** kod `kiryuvish` — egasi +998900000241 / 1111, qabulchi +998900000242 / 2222.
+
+**Avtoyuvish (kod `moyka`)**
+- [ ] Ish taxtasi: yuqorida bokslar (bo'sh / band, necha daqiqa), mashinalar kartochkada; bugungi tushum
+- [ ] "+ Mashina": raqamni yozing — doimiy mijoz bo'lsa "N marta kelgan" chiqadi; xizmatlar, boks, yuvuvchi
+- [ ] Mashinani oching: "Yuvishni boshlash" (band boksni tanlab bo'lmaydi) → "Tayyor" → to'lov
+- [ ] "Yuvuvchilar": davr bo'yicha har yuvuvchining mashinalari, tushumi va ulushi
+- [ ] Kassir (+998900000222 / 2222): chegirma bera olmaydi, xizmat narxini o'zgartira olmaydi
+
+**TSJ (kod `tsj`)**
+- [ ] Xonadonlar: qarzdorlar qizil; "Qarzdorlar" filtri; xonadonni oching — to'lov qabul qiling, oylik hisob tafsiloti
+- [ ] "Tariflar": m² uchun, xonadonga, kishi boshiga; "Shu oy badalini hisoblash" — ikki marta bossangiz takrorlamaydi
+- [ ] "Xarajatlar": farrosh, lift, qorovul... — yuqorida yig'ilgan pul va qoldiq
+
+**Kir yuvish (kod `kiryuvish`)**
+- [ ] "+ Qabul": mijoz, buyumlar (palto, gilam m², kir kg), izoh (rangi, dog'i), oldindan to'lov — tayyor kuni o'zi qo'yiladi
+- [ ] Buyurtmani oching: "Yuvishga berildi" → "Tayyor" → to'lov → "Mijozga berildi" (to'lanmasa bermaydi)
+- [ ] "Tayyor" bo'limida 7 kundan ko'p turganlari — yuqorida "mijozga qo'ng'iroq"
+- [ ] Qidiruv: chipta raqami, ism yoki telefon; "Narxlar" (egasi) — yangi buyum narxi
+
 **Byudjet va murojaatlar (kod `demo`)**
 - [ ] "Byudjet": har oy uchun reja yozing — pastda haqiqiy summa; xarajat oshsa qizil
 - [ ] "Murojaatlar": 3 ta ochiq, muddat; murojaatni oching — mas'ul, muhimlik, holat, izoh (ichki yoki javob)

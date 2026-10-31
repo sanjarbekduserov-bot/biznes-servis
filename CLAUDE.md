@@ -115,6 +115,13 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    Provodka: 4790 (qarz), foiz va sotuv foydasi 9390, zarar 9430. Veb #/lombard. Fermer (046, modul farm): dalalar (ga), mavsumlar
    (ekin, yil), xarajatlar (9110), hosil (kg), sotuv (omborda bor hosildan; 9010), fm_summary (gektaridan hosil, 1 kg tannarxi, foyda),
    yopilgan mavsumga yozib bo'lmaydi. Veb #/fermer. Demo: `muddatli`, `lombard`, `fermer`.
+27. Avtoyuvish (047, modul carwash): bokslar, xizmatlar, mashina kartasi (davlat raqami bo'shliqsiz katta harf; buyurtmada topiladi yoki
+   yaratiladi), buyurtma navbat → yuvilmoqda (boks bo'sh bo'lsin — box_busy) → tayyor → to'langan (chegirma — faqat carwash.manage),
+   yuvuvchi va ulushi % (sozlama carwash_pct, 30), /cw/report — yuvuvchilar hisoboti. Kassir — carwash.desk. Veb #/moyka.
+   TSJ (048, modul hoa): xonadonlar, tariflar (m2 / unit / person), hoa_generate(oy) — takrorlanmaydi, to'lov (9030), xarajatlar (9420),
+   qarzdorlar. Veb #/tsj. Kir yuvish (049, modul laundry): narxlar (dona/m2/kg, necha kunda), qabul (chipta = raqam, tayyor kuni —
+   eng uzun muddat), received → washing → ready → issued (to'liq to'lovsiz faqat force, laundry.manage), olib ketilmaganlar (7 kun).
+   Kassir — laundry.desk. Veb #/kiryuvish. Uchala tushum 9030 (049 acc_auto_lines). Demo: `moyka`, `tsj`, `kiryuvish`.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 
