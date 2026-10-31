@@ -72,7 +72,7 @@ describe('aksiyalar va bonus', () => {
     const local = promoCalc(items, promos, new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tashkent' }));
     expect(local.discount).toBe(24000 + 3960);
     const s = await app.inject({ method: 'POST', url: '/v1/sales', headers: idem(cashier, `s18-1-${run}`),
-      payload: { payment_type: 'naqd', items: items.map((i) => ({ product_id: i.product_id, qty: i.qty })) } });
+      payload: { promo: true, payment_type: 'naqd', items: items.map((i) => ({ product_id: i.product_id, qty: i.qty })) } });
     expect(s.statusCode, s.body).toBe(201);
     expect(s.json()).toMatchObject({ promo_discount: local.discount, total: 156000 - local.discount });
     const used = (await app.inject({ method: 'GET', url: '/v1/promotions', headers: bearer(owner) })).json();

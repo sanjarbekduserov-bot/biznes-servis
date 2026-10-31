@@ -215,6 +215,8 @@ export function Kassa() {
         ...(pay !== 'nasiya' && bonusOn && bonusPhoneOk && (bonusCust || bonus.name.trim())
           ? { customer: bonusCust ? { id: bonusCust.id } : { name: bonus.name.trim(), phone: bonus.phone } } : {}),
         ...(bu > 0 && !bonusErr ? { bonus_use: bu } : {}),
+        // Aksiya ekranda ko'rsatilgan bo'lsa (narx turi tanlanmagan) — server ham qo'llaydi
+        ...(priceList ? {} : { promo: true }),
       };
       try {
         return { online: true as const, res: await post<SaleResult>('/v1/sales', body, saleKey, 8_000) };

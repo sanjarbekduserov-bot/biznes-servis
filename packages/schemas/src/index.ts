@@ -122,6 +122,7 @@ export const SaleCreate = z.object({
   service: Money.optional(),                               // xizmat haqi (restoran), so'mda
   price_list_id: Uuid.optional(),                          // narx turi (ulgurji); berilmasa — mijozniki
   bonus_use: Money.optional(),                              // bonus ball bilan to'lanadigan qism (mijoz kerak)
+  promo: z.boolean().optional(),                            // aksiyalarni qo'llash (kassa); restoran/xizmat/ulgurji to'lovida yo'q
   prescription: z.object({                                  // dorixona: retseptli dori uchun
     number: z.string().trim().min(1).max(40), doctor: z.string().trim().min(2).max(120),
     issued_on: IsoDate.optional(), patient: z.string().max(120).optional(),
