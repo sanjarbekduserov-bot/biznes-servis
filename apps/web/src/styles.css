@@ -1102,3 +1102,16 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .ms-res.ok { background: color-mix(in srgb, var(--feruza) 14%, transparent); }
 .ms-res.bad { background: color-mix(in srgb, var(--anor) 12%, transparent); }
 .ms-res small { font-size: 13.5px; }
+
+/* Mehmonxona bandlik taxtasi (035) */
+.hb-grid { display: grid; gap: 2px; min-width: 760px; padding: 8px; }
+.hb-h { font-size: 12px; color: var(--muted); text-align: center; padding: 4px 0; }
+.hb-h.today { color: var(--lazurit); font-weight: 700; }
+.hb-room { display: grid; font-size: 13.5px; padding: 4px 6px; }
+.hb-room small { font-size: 11.5px; }
+.hb-free { border: 1px dashed var(--line); background: transparent; border-radius: 6px; min-height: 38px; cursor: pointer; }
+.hb-free:hover { background: var(--surface-2); }
+.hb-bk { border: 0; border-radius: 6px; min-height: 38px; padding: 0 8px; font: inherit; font-size: 12.5px; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; color: #fff; background: var(--lazurit); }
+.hb-bk.s-checked_in { background: var(--feruza); }
+.hb-bk.s-checked_out { background: var(--muted); }
+.hb-bk.debt { box-shadow: inset 0 -3px 0 var(--anor); }

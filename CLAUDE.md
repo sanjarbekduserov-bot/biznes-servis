@@ -84,6 +84,12 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    Veb #/murojaatlar. A'zolik (034, modul membership, soha "Sport zali"): ms_plans, ms_members (karta kodi), ms_subs (uzaytirish —
    faol tugagach), ms_checkin (karta/telefon/raqam; 60 s ichida takror — o'sha tashrif), to'lov provodkasi 9030. Rol receptionist,
    kassir ham membership.desk. Veb #/kirish, #/azolar. Demo: kod `fitnes`. Chiqishda React Query keshi tozalanadi. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+23. Mehmonxona (035, modul hotel): hb_rooms (holat clean/dirty/repair), hb_bookings (kechalar, ustma-ust bron yo'q — room_busy),
+   kirdi/chiqdi (chiqishda to'liq to'lov yoki force; xona dirty bo'ladi), hb_payments. Veb #/mehmonxona (bandlik taxtasi).
+   Klinika (036, modul clinic, rol doctor): bemorlar, xizmatlar, navbat (shifokor bandligi — doctor_busy), qabul yozuvi
+   (shikoyat/tashxis/retsept — faqat shifokor va egasi ko'radi), to'lov. Veb #/navbat, #/bemorlar. Ijara (037, modul rental):
+   obyektlar, ijarachilar, shartnoma (to'lov kuni, depozit), rt_generate(oy) — oylik hisob, to'lov (kelajak sanasi yo'q), qarz.
+   Uchala to'lov provodkasi 9030. Vaqt va "bugun" — do'kon mintaqasida (useTenant().timezone). Demo: `mehmonxona`, `klinika`, `ijara`.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

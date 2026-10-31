@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BookOpen, Boxes, CalendarOff, DoorOpen, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BedDouble, BookOpen, Boxes, Building, CalendarOff, DoorOpen, Hospital, Stethoscope, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -39,6 +39,9 @@ import { Leaves } from '../modules/staff/Leaves';
 import { AccBudget } from '../modules/accounting/Budget';
 import { Tickets } from '../modules/crm/Tickets';
 import { MsDesk, MsMembers } from '../modules/membership/Membership';
+import { Hotel } from '../modules/hotel/Hotel';
+import { ClAppointments, ClPatients } from '../modules/clinic/Clinic';
+import { Rental } from '../modules/rental/Rental';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
 import { Staff } from '../modules/staff/Staff';
@@ -76,6 +79,11 @@ const ROUTES: Route[] = [
   // A'zolik (034): qabul kirishdan boshlaydi
   { path: '#/kirish', title: 'Kirish (tashrif)', short: 'Kirish', perm: 'membership.desk', module: 'membership', group: "A'zolik", icon: DoorOpen, el: <MsDesk /> },
   { path: '#/azolar', title: "A'zolar va tariflar", short: "A'zo", perm: 'membership.desk', module: 'membership', group: "A'zolik", icon: UsersRound, el: <MsMembers /> },
+  // Mehmonxona (035), klinika (036), ijara (037)
+  { path: '#/mehmonxona', title: 'Mehmonxona', short: 'Xonalar', perm: 'hotel.desk', module: 'hotel', group: 'Mehmonxona', icon: BedDouble, el: <Hotel /> },
+  { path: '#/navbat', title: 'Navbat (qabul)', short: 'Navbat', perm: 'clinic.desk|clinic.doctor|clinic.manage', module: 'clinic', group: 'Klinika', icon: Stethoscope, el: <ClAppointments /> },
+  { path: '#/bemorlar', title: 'Bemorlar', short: 'Bemor', perm: 'clinic.desk|clinic.doctor|clinic.manage', module: 'clinic', group: 'Klinika', icon: Hospital, el: <ClPatients /> },
+  { path: '#/ijara', title: 'Ijara', short: 'Ijara', perm: 'rental.manage', module: 'rental', group: 'Ijara', icon: Building, el: <Rental /> },
   { path: '#/', title: 'Bosh sahifa', short: 'Bosh', perm: 'report.read', module: 'shop', group: "Do'kon", icon: LayoutDashboard, el: <Dashboard /> },
   { path: '#/kassa', title: 'Kassa', short: 'Kassa', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ShoppingBasket, el: <Kassa /> },
   { path: '#/davomat', title: 'Davomat', short: 'Davomat', perm: 'attendance.self', module: 'staff', group: 'Jamoa', icon: Fingerprint, el: <MyAttendance /> },
@@ -102,7 +110,7 @@ const ROUTES: Route[] = [
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
-const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "A'zolik", "Do'kon", 'Moliya', 'Mijozlar', 'Jamoa', 'Boshqaruv'];
+const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "A'zolik", 'Mehmonxona', 'Klinika', 'Ijara', "Do'kon", 'Moliya', 'Mijozlar', 'Jamoa', 'Boshqaruv'];
 const ROLE_NAMES: Record<string, string> = ROLE_LABELS;
 const MOBILE_SLOTS = 4;   // telefonda pastki menyuda 4 ta bo'lim + "Menyu"
 
@@ -149,7 +157,8 @@ export function App() {
 
   // Modullar yuklanmaguncha faqat ruxsat bo'yicha (oflaynda ham menyu ishlasin)
   const modules = tenant.data?.modules;
-  const allowed = ROUTES.filter((r) => (!r.perm || can(r.perm)) && (!r.module || !modules || modules.includes(r.module))
+  // perm: bitta ruxsat yoki 'a|b' — ulardan biri yetarli
+  const allowed = ROUTES.filter((r) => (!r.perm || r.perm.split('|').some((p) => can(p))) && (!r.module || !modules || modules.includes(r.module))
     // Boshqaruvchi davomatni "Xodimlar → Bugun" da belgilaydi; "Davomat" — xodimning o'z ekrani
     && !(r.path === '#/davomat' && can('staff.read')));
   const many = allowed.length > MOBILE_SLOTS + 1;

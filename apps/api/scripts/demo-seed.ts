@@ -12,6 +12,7 @@
 // Buxgalteriya firmasi: kod "buxgalteriya"; egasi +998900000081 / 1111, buxgalterlar +998900000082 / 2222, +998900000083 / 3333.
 // Moliya-buxgalteriya: demo do'konda yoqilgan; hisobchi +998900000005 / 2222.
 // Sport zali: kod "fitnes"; egasi +998900000091 / 1111, qabul +998900000092 / 2222.
+// Mehmonxona: kod "mehmonxona" (+998900000101 / 1111); klinika: kod "klinika" (+998900000111 / 1111, shifokor +998900000113 / 3333); ijara: kod "ijara" (+998900000121 / 1111).
 import { readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,7 +23,7 @@ const url = process.env.DATABASE_OWNER_URL;
 if (!url) throw new Error('DATABASE_OWNER_URL kerak');
 const dir = join(dirname(fileURLToPath(import.meta.url)), '../../../db/demo');
 // Do'kon (seed.sql), kafe (seed_cafe.sql, restoran) va salon (seed_salon.sql, xizmat ko'rsatish)
-const sqls = await Promise.all(['seed.sql', 'seed_cafe.sql', 'seed_salon.sql', 'seed_wholesale.sql', 'seed_pharmacy.sql', 'seed_production.sql', 'seed_education.sql', 'seed_projects.sql', 'seed_bookkeeping.sql', 'seed_accounting.sql', 'seed_promotions.sql', 'seed_purchase_orders.sql', 'seed_erp_extras.sql', 'seed_fitness.sql'].map((f) => readFile(join(dir, f), 'utf8')));
+const sqls = await Promise.all(['seed.sql', 'seed_cafe.sql', 'seed_salon.sql', 'seed_wholesale.sql', 'seed_pharmacy.sql', 'seed_production.sql', 'seed_education.sql', 'seed_projects.sql', 'seed_bookkeeping.sql', 'seed_accounting.sql', 'seed_promotions.sql', 'seed_purchase_orders.sql', 'seed_erp_extras.sql', 'seed_fitness.sql', 'seed_hcr.sql'].map((f) => readFile(join(dir, f), 'utf8')));
 
 const client = new pg.Client({ connectionString: url });
 await client.connect();

@@ -171,6 +171,30 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] "Tariflar": yangi tarif (kunlar, tashriflar, narx); egasi — arxivlash
 - [ ] Moliyaviy hisobotlarda abonement tushumi (9030)
 
+**Demo mehmonxona:** kod `mehmonxona` — egasi +998900000101 / 1111, qabul +998900000102 / 2222.
+**Demo klinika:** kod `klinika` — egasi +998900000111 / 1111, qabulxona +998900000112 / 2222, shifokorlar +998900000113 / 3333 va +998900000114 / 2222.
+**Demo ijara (savdo markazi):** kod `ijara` — egasi +998900000121 / 1111.
+
+**Mehmonxona (kod `mehmonxona`)**
+- [ ] "Bandlik taxtasi": xonalar va kunlar, mehmonlar rangli chiziqda; bo'sh katakni bosing — yangi bron
+- [ ] Bandi bor xonaga o'sha kunlarga bron — "xona band" xatosi
+- [ ] Bronni oching: "Joylashtirish", to'lov; to'lanmagan bo'lsa "Chiqdi" bermaydi; chiqqach xona "Tozalash kerak"
+- [ ] "Xonalar": holatni o'zgartirish (toza / tozalash kerak / ta'mirda); egasi — narx va yangi xona
+
+**Klinika (kod `klinika`)**
+- [ ] "Navbat": bugungi qabullar soat bo'yicha; kun va shifokor tanlash; "+ Navbat" — bemor qidiring yoki yangisini yozing
+- [ ] Bir shifokorga bir vaqtga ikkita navbat — "shifokor band" xatosi
+- [ ] Qabulni oching: Keldi → qabul yozuvi (shikoyat, tashxis, retsept) → "Qabulni yakunlash" → to'lov
+- [ ] Allergiyasi bor bemorda qizil "Diqqat" yozuvi; oldingi qabullar tarixi
+- [ ] Shifokor (+998900000113 / 3333) bilan kiring: faqat o'z navbatlari; qabulxona (+998900000112) tibbiy yozuvni ko'rmaydi
+- [ ] "Bemorlar": qidiruv, bemor kartasi, xizmatlar va narxlar
+
+**Ijara (kod `ijara`)**
+- [ ] "Shartnomalar": qarzi borlar yuqorida, "to'lov kechikdi"; "Shu oy ijarasini hisoblash" — ikkinchi marta bossangiz takrorlamaydi
+- [ ] Shartnomani oching: to'lov qabul qiling — qarz kamayadi; to'lovni bekor qilish; shartnomani tugatish — obyekt bo'shaydi
+- [ ] "Obyektlar": 8 ta, 2 tasi bo'sh; bo'sh obyektga yangi shartnoma
+- [ ] Moliyaviy hisobotlarda ijara tushumi (9030)
+
 **Byudjet va murojaatlar (kod `demo`)**
 - [ ] "Byudjet": har oy uchun reja yozing — pastda haqiqiy summa; xarajat oshsa qizil
 - [ ] "Murojaatlar": 3 ta ochiq, muddat; murojaatni oching — mas'ul, muhimlik, holat, izoh (ichki yoki javob)

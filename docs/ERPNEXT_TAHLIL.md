@@ -84,6 +84,7 @@ Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibn
 
 ## 4. Bajarilgan
 
+- 2026-10-31: Mehmonxona (035, bandlik taxtasi, kirdi/chiqdi), klinika (036, navbat, tibbiy yozuv, rol shifokor), ijara (037, shartnoma, oylik hisob, qarz).
 - 2026-10-31: Byudjet (032), murojaatlar (033, SLA), a'zolik va abonementlar (034, sport zali; demo `fitnes`).
 - 2026-10-31: Asosiy vositalar (029, eskirish va provodkalar), tijorat takliflari (030, sotuvga aylantirish), ta'tillar (031, yillik qoldiq).
 - 2026-10-31: Shtrix-kod yorliqlari (027): EAN-13/Code128, termoprinter va A4, ichki kod yaratish, kirimdan chop etish.

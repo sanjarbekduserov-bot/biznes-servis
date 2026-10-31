@@ -37,6 +37,8 @@ export const PERMISSIONS = [
   'quote.manage',
   // a'zolik (034): qabul (kirish, a'zo, abonement sotish), boshqaruv (tariflar, bekor qilish)
   'membership.desk', 'membership.manage',
+  // mehmonxona (035), klinika (036), ijara (037)
+  'hotel.desk', 'hotel.manage', 'clinic.desk', 'clinic.doctor', 'clinic.manage', 'rental.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -55,7 +57,8 @@ const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   foreman: ['projects.work', 'product.read', 'attendance.self'],
   bookkeeper: ['bookkeeping.work', 'attendance.self'],
   accountant: ['accounting.read', 'accounting.write', 'report.read', 'attendance.self'],
-  receptionist: ['membership.desk', 'product.read', 'sale.create', 'crm.read', 'crm.write', 'attendance.self'],
+  receptionist: ['membership.desk', 'hotel.desk', 'clinic.desk', 'product.read', 'sale.create', 'crm.read', 'crm.write', 'attendance.self'],
+  doctor: ['clinic.doctor', 'attendance.self'],
 };
 
 export function permissionsFor(role: Role, extra: readonly string[] = []): Permission[] {
