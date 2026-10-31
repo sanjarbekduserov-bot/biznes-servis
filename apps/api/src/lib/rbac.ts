@@ -33,6 +33,8 @@ export const PERMISSIONS = [
   'accounting.read', 'accounting.write',
   // aksiyalar va bonus (025): aksiyalarni yaratish, mijozga qo'lda ball
   'promo.manage',
+  // tijorat takliflari (030)
+  'quote.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

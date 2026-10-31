@@ -72,7 +72,13 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    Matn (Telegram/chop etish) — API orderText. Veb: #/buyurtmalar.
 20. Yorliqlar (027): shtrix-kod brauzerda chiziladi (apps/web/src/shared/barcode.ts — EAN-13 to'g'ri nazoratli 13 xona,
    aks holda Code128 B/C; kutubxonasiz, testlangan). Kodi yo'q tovarga product_gen_barcodes — ichki EAN-13 "20…".
-   Veb #/yorliqlar: 58×40, 40×30, 30×20 mm (termoprinter) yoki A4 24 ta; kirimdan ?purchase=<id>. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
+   Veb #/yorliqlar: 58×40, 40×30, 30×20 mm (termoprinter) yoki A4 24 ta; kirimdan ?purchase=<id>.
+21. Asosiy vositalar (029, moliya ichida): fa_assets, to'g'ri chiziqli eskirish fa_schedule (olingan oydan keyingi oydan, oy oxiri),
+   provodkalar acc_auto_lines'da: olish (01xx / to'lov), eskirish (9420 / 02xx), chiqarish (02xx, 9430 / 01xx; sotuv 50xx / 9390).
+   Veb #/vositalar. Tijorat takliflari (030): q_quotes/q_items, draft → sent → accepted/rejected → converted; q_convert → create_sale
+   (narx farqi chegirma; chakanadan qimmat — quote_above_list). Ruxsat quote.manage. Veb #/takliflar (chop etish, Telegram).
+   Ta'tillar (031): hr_leaves (tatil/kasal/ozi), pending → approved/rejected/cancelled, ustma-ust tushmaydi, hr_leave_balance
+   (sozlama leave_days, standart 21). Xodim o'ziga ariza beradi, staff.manage tasdiqlaydi. Veb #/tatillar. Keyingi soha modullari — docs/ERPNEXT_TAHLIL.md, 3-bo'lim.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

@@ -84,6 +84,7 @@ Har modul alohida: o'z migratsiyasi (RLS bilan), API, ekranlar, testlar. Tartibn
 
 ## 4. Bajarilgan
 
+- 2026-10-31: Asosiy vositalar (029, eskirish va provodkalar), tijorat takliflari (030, sotuvga aylantirish), ta'tillar (031, yillik qoldiq).
 - 2026-10-31: Shtrix-kod yorliqlari (027): EAN-13/Code128, termoprinter va A4, ichki kod yaratish, kirimdan chop etish.
 - 2026-10-31: Ta'minotchiga buyurtma (026): kam qolganlar tavsiyasi, buyurtma (so'm/dollar), Telegram matni, qisman qabul → kirim.
 - 2026-10-31: Aksiyalar va bonus ball (025): N+M bepul, tovar/toifa foizi, chek summasidan foiz; bonus yig'ish va to'lash.

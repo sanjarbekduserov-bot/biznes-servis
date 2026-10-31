@@ -44,6 +44,7 @@ import { accountingRoutes } from './routes/accounting.js';
 import { promotionRoutes } from './routes/promotions.js';
 import { purchaseOrderRoutes } from './routes/purchaseOrders.js';
 import { labelRoutes } from './routes/labels.js';
+import { quoteLeaveRoutes } from './routes/quotesLeaves.js';
 
 export interface Deps {
   config: Config;
@@ -185,6 +186,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(promotionRoutes, { prefix: '/v1' });
   await app.register(purchaseOrderRoutes, { prefix: '/v1' });
   await app.register(labelRoutes, { prefix: '/v1' });
+  await app.register(quoteLeaveRoutes, { prefix: '/v1' });
   await app.register(adminRoutes, { prefix: '/v1/admin' });
 
   return app;

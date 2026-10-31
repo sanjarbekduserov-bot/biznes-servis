@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { AccAccountSave, AccEntryPost, IsoDate, Uuid } from '@biznes/schemas';
+import { AccAccountSave, AccEntryPost, FaDispose, FaSave, IsoDate, Uuid } from '@biznes/schemas';
 import { callFn, withTenant, type Tx } from '../lib/db.js';
 import { ctxOf, idemKey } from '../lib/ctx.js';
 import { AppError } from '../lib/errors.js';
@@ -17,6 +17,8 @@ const SOURCES: Record<string, string> = {
   boshlangich: "Boshlang'ich qoldiq (ombor)", ombor_tuzatish: 'Ombor tuzatishi',
   ishlab_chiqarish: 'Xom ashyo ishlab chiqarishga', ishlab_chiqarish_xarajati: "Qo'shimcha xarajat tannarxga",
   ishlab_chiqarish_mahsulot: 'Tayyor mahsulot omborga',
+  asosiy_vosita: 'Asosiy vosita olindi', eskirish: 'Asosiy vositalar eskirishi', vosita_chiqarish: 'Asosiy vosita chiqarildi',
+  vosita_sotuvi: 'Asosiy vosita sotuvi',
 };
 
 // Foyda-zarar: 9xxx hisoblar ikki xonasi bo'yicha (BHMS 21: 90 daromad, 91 tannarx, 93 boshqa daromad, 94 davr xarajatlari,
@@ -135,4 +137,30 @@ export async function accountingRoutes(app: FastifyInstance) {
       const credit = lines.reduce((s, l) => s + Number(l.credit), 0);
       return { account: acc, opening, lines, debit, credit, closing: opening + debit - credit };
     }));
+
+  // Asosiy vositalar (029): ro'yxat (bugungi to'plangan eskirish, qoldiq qiymat), jadval, qo'shish, chiqarish
+  const FA_COLS = `f.id, f.number, f.name, f.category, f.inv_no, f.cost, f.salvage, f.acquired_on, f.useful_months, f.pay_method, f.location,
+    f.employee_id, e.name AS employee_name, f.note, f.status, f.disposed_on, f.dispose_kind, f.sale_price, f.sale_method,
+    fa_accum(f.cost, f.salvage, f.acquired_on, f.useful_months, coalesce(f.disposed_on, local_day(now(), tn.timezone))) AS accumulated,
+    round((f.cost - f.salvage)::numeric / f.useful_months)::bigint AS monthly`;
+  const FA_FROM = `FROM fa_assets f JOIN tenants tn ON tn.id = f.tenant_id LEFT JOIN employees e ON e.tenant_id = f.tenant_id AND e.id = f.employee_id`;
+  r.get('/acc/assets', { preHandler: read, schema: { querystring: z.object({ disposed: z.enum(['1']).optional() }) } }, async (req) =>
+    withTenant(db, ctxOf(req), async (tx) => (await tx.query(
+      `SELECT ${FA_COLS} ${FA_FROM} WHERE (f.status = 'disposed') = $1 ORDER BY f.category, f.number LIMIT 500`, [req.query.disposed === '1'])).rows
+      .map((a) => ({ ...a, book_value: a.cost - a.accumulated }))));
+  r.get('/acc/assets/:id', { preHandler: read, schema: { params: z.object({ id: Uuid }) } }, async (req) =>
+    withTenant(db, ctxOf(req), async (tx) => {
+      const a = (await tx.query(`SELECT ${FA_COLS} ${FA_FROM} WHERE f.id = $1`, [req.params.id])).rows[0];
+      if (!a) throw new AppError(404, 'asset_not_found');
+      const schedule = (await tx.query(
+        `SELECT s.k, s.day, s.amount, s.day <= coalesce($1::date, local_day(now(), (SELECT timezone FROM tenants))) AS posted
+         FROM fa_schedule($2, $3, $4, $5, '9999-12-31') s ORDER BY s.k`, [a.disposed_on, a.cost, a.salvage, a.acquired_on, a.useful_months])).rows;
+      return { ...a, book_value: a.cost - a.accumulated, schedule };
+    }));
+  r.post('/acc/assets', { preHandler: write, schema: { body: FaSave.required({ name: true, category: true, cost: true, acquired_on: true, useful_months: true, pay_method: true }) } },
+    async (req, reply) => reply.status(201).send(await withTenant(db, ctxOf(req), (tx) => callFn(tx, 'fa_save', req.body))));
+  r.patch('/acc/assets/:id', { preHandler: write, schema: { params: z.object({ id: Uuid }), body: FaSave } }, async (req) =>
+    withTenant(db, ctxOf(req), (tx) => callFn(tx, 'fa_save', { ...req.body, id: req.params.id })));
+  r.post('/acc/assets/:id/dispose', { preHandler: write, schema: { params: z.object({ id: Uuid }), body: FaDispose } }, async (req) =>
+    withTenant(db, ctxOf(req), (tx) => callFn(tx, 'fa_dispose', { ...req.body, id: req.params.id })));
 }

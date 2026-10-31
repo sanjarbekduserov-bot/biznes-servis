@@ -245,6 +245,7 @@ export const SettingsUpdate = z.object({
   service_pct: z.number().int().min(0).max(30).optional(),         // restoran xizmat haqi, %
   bonus_pct: z.number().int().min(0).max(50).optional(),           // bonus: sotuvdan necha % ball yig'iladi (0 — o'chiq)
   bonus_max_pct: z.number().int().min(0).max(100).optional(),      // bonus: chekning necha foizini ball bilan to'lash mumkin
+  leave_days: z.number().int().min(0).max(60).optional(),           // yillik ta'til me'yori, kalendar kun
 });
 
 // ---- 3-bosqich: Xodimlar moduli
@@ -565,3 +566,27 @@ export const PoReceive = z.object({
   payment_type: PaymentType, due_date: IsoDate.optional(),
   items: z.array(z.object({ product_id: Uuid, qty: PoQty, price: z.number().min(0).max(1_000_000_000_000).optional(), expiry_date: IsoDate.optional() })).min(1).max(300),
 });
+
+// ---- asosiy vositalar (029)
+export const FaCategory = z.enum(['0130', '0150', '0160', '0170', '0180']);
+export const FaSave = z.object({
+  name: z.string().trim().min(1).max(160).optional(), category: FaCategory.optional(), inv_no: z.string().trim().max(40).optional(),
+  cost: Money.refine((v) => v > 0).optional(), salvage: Money.optional(), acquired_on: IsoDate.optional(),
+  useful_months: z.number().int().min(1).max(600).optional(), pay_method: z.enum(['naqd', 'otkazma', 'nasiya', 'boshlangich']).optional(),
+  location: z.string().trim().max(120).optional(), employee_id: Uuid.nullable().optional(), note: z.string().trim().max(500).optional(),
+});
+export const FaDispose = z.object({
+  disposed_on: IsoDate, kind: z.enum(['sold', 'written_off']), sale_price: Money.optional(), sale_method: z.enum(['naqd', 'otkazma']).optional(),
+}).refine((v) => v.kind === 'written_off' || (!!v.sale_price && !!v.sale_method), { message: 'Sotuv narxi va usulini kiriting', path: ['sale_price'] });
+
+// ---- tijorat takliflari (030)
+export const QuoteSave = z.object({
+  customer_id: Uuid.nullable().optional(), customer_name: z.string().trim().max(160).optional(), customer_phone: z.union([Phone, z.literal('')]).optional(),
+  valid_until: IsoDate.optional(), note: z.string().trim().max(1000).optional(),
+  items: z.array(z.object({ product_id: Uuid, qty: z.number().positive().max(1_000_000), price: Money.optional() })).min(1).max(200),
+});
+// ---- ta'tillar (031)
+export const LeaveKind = z.enum(['tatil', 'kasal', 'ozi']);
+export const LeaveRequest = z.object({
+  employee_id: Uuid, kind: LeaveKind, from_on: IsoDate, to_on: IsoDate, note: z.string().trim().max(300).optional(), approve: z.boolean().optional(),
+}).refine((v) => v.to_on >= v.from_on, { message: "Tugash sanasi boshlanishidan oldin bo'lmasin", path: ['to_on'] });

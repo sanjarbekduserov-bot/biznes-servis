@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BookOpen, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BookOpen, Boxes, CalendarOff, FileText, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Truck, Users, WifiOff, type LucideIcon,
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -27,10 +27,13 @@ import { EduGroups, EduStudents } from '../modules/education/Education';
 import { Projects } from '../modules/projects/Projects';
 import { BkCalendar, BkClients } from '../modules/bookkeeping/Bookkeeping';
 import { AccAccounts, AccJournal, AccReports } from '../modules/accounting/Accounting';
+import { AccAssets } from '../modules/accounting/Assets';
 import { Expenses } from '../modules/shop/Expenses';
 import { Promotions } from '../modules/shop/Promotions';
 import { PurchaseOrders } from '../modules/shop/PurchaseOrders';
 import { Labels } from '../modules/shop/Labels';
+import { Quotes } from '../modules/shop/Quotes';
+import { Leaves } from '../modules/staff/Leaves';
 import { Settings } from '../modules/settings/Settings';
 import { MyAttendance } from '../modules/staff/MyAttendance';
 import { Staff } from '../modules/staff/Staff';
@@ -73,16 +76,19 @@ const ROUTES: Route[] = [
   { path: '#/kirim', title: 'Kirim', short: 'Kirim', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: Truck, el: <Purchase /> },
   { path: '#/buyurtmalar', title: "Ta'minotchiga buyurtma", short: 'Buyurtma', perm: 'purchase.create', module: 'shop', group: "Do'kon", icon: ClipboardList, el: <PurchaseOrders /> },
   { path: '#/yorliqlar', title: 'Yorliqlar (shtrix-kod)', short: 'Yorliq', perm: 'product.read', module: 'shop', group: "Do'kon", icon: Barcode, el: <Labels /> },
+  { path: '#/takliflar', title: 'Tijorat takliflari', short: 'Taklif', perm: 'quote.manage', module: 'shop', group: "Do'kon", icon: FileText, el: <Quotes /> },
   { path: '#/qarzlar', title: 'Qarzlar', short: 'Qarz', perm: 'debt.read', module: 'shop', group: "Do'kon", icon: NotebookPen, el: <Debts /> },
   { path: '#/hisobot', title: 'Hisobotlar', short: 'Hisobot', perm: 'report.read', module: 'shop', group: "Do'kon", icon: ChartColumn, el: <Reports /> },
   { path: '#/sotuvlar', title: 'Sotuvlar', short: 'Sotuv', perm: 'sale.create', module: 'shop', group: "Do'kon", icon: ReceiptText, el: <Sales /> },
   { path: '#/xarajatlar', title: 'Xarajatlar', short: 'Xarajat', perm: 'expense.create', module: 'shop', group: "Do'kon", icon: Wallet, el: <Expenses /> },
   { path: '#/aksiyalar', title: 'Aksiyalar va bonus', short: 'Aksiya', perm: 'promo.manage', module: 'shop', group: "Do'kon", icon: BadgePercent, el: <Promotions /> },
   { path: '#/xodimlar', title: 'Xodimlar', short: 'Xodim', perm: 'staff.read', module: 'staff', group: 'Jamoa', icon: Users, el: <Staff /> },
+  { path: '#/tatillar', title: "Ta'tillar", short: "Ta'til", perm: 'attendance.self', module: 'staff', group: 'Jamoa', icon: CalendarOff, el: <Leaves /> },
   // Moliya-buxgalteriya (023)
   { path: '#/moliya', title: 'Moliyaviy hisobotlar', short: 'Moliya', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: Landmark, el: <AccReports /> },
   { path: '#/jurnal', title: 'Provodkalar jurnali', short: 'Jurnal', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: BookCheck, el: <AccJournal /> },
   { path: '#/hisoblar', title: 'Hisoblar rejasi', short: 'Hisoblar', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: ListTree, el: <AccAccounts /> },
+  { path: '#/vositalar', title: 'Asosiy vositalar', short: 'Vositalar', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: Boxes, el: <AccAssets /> },
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];

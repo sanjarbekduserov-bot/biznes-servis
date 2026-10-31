@@ -163,6 +163,13 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Mijoz to'lovlari: avans qabul qiling — mijoz qarzi kamayadi
 - [ ] Prorab (+998900000072 / 2222) bilan kiring: faqat o'z obyektlari, shartnoma va foydani ko'rmaydi, xarajat yoza oladi
 
+**Asosiy vositalar, takliflar, ta'tillar (kod `demo`)**
+- [ ] "Asosiy vositalar": 3 ta vosita, to'plangan eskirish va qoldiq qiymat; vositani bosing — eskirish jadvali; "Sotish / hisobdan chiqarish"
+- [ ] Yangi vosita qo'shing (masalan konditsioner, 3 yil) — oylik eskirish ko'rinadi; Moliyaviy hisobotlar → balansda 01xx va 02xx
+- [ ] "Tijorat takliflari": №1 (kafe) — "Chop etish", "Telegram"; №2 — "Sotish": sotuv taklif summasida, ombordan chiqadi
+- [ ] Yangi taklif tuzing: mijoz, tovarlar, kelishilgan narx (chakanadan past), muddat
+- [ ] "Ta'tillar": xodimlar qoldig'i (21 kun), kutilayotgan arizani tasdiqlang; yangi ariza — yillik ta'til, kasallik, o'z hisobidan
+
 **Yorliqlar (kod `demo`)**
 - [ ] "Yorliqlar (shtrix-kod)": tovar qidirib qo'shing, o'lchamni tanlang (58×40, 40×30, 30×20 yoki A4), nusxa soni
 - [ ] "Chop etish" — yangi oynada yorliqlar; termoprinterda qog'oz o'lchamini yorliqqa, chetlarni "Yo'q" qiling
