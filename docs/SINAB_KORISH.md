@@ -247,6 +247,28 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] "+ Shartnoma": mijoz, nimaga xizmat, har necha oyda, narx — 3 oylik tashriflar o'zi rejalashtiriladi
 - [ ] Usta (+998900000182 / 3333) bilan kiring: faqat o'z tashriflari, narxlarni ko'rmaydi
 
+**Demo muddatli to'lov:** kod `muddatli` — egasi +998900000191 / 1111, kassir +998900000192 / 2222.
+**Demo lombard:** kod `lombard` — egasi +998900000201 / 1111.
+**Demo fermer:** kod `fermer` — egasi +998900000211 / 1111.
+
+**Muddatli to'lov (kod `muddatli`)**
+- [ ] Ro'yxat: kechikkanlar qizil va yuqorida; qidiruv — ism, telefon yoki shartnoma raqami
+- [ ] Shartnomani oching: tovar, ustama, kafil, to'lov jadvali (to'langan / kechikdi / kutilmoqda), to'lov qabul qiling
+- [ ] "+ Shartnoma": tovarni ombordan tanlang, ustama %, boshlang'ich to'lov, muddat — jami va oylik o'zi chiqadi; ombor qoldig'i kamayadi
+- [ ] To'liq to'langan shartnoma "Yopilgan"ga o'tadi; to'lovsiz shartnomani bekor qilsangiz tovar omborga qaytadi
+- [ ] Kassir (+998900000192 / 2222): to'lov qabul qiladi, yangi shartnoma tuza olmaydi
+
+**Lombard (kod `lombard`)**
+- [ ] Garovlar: muddati o'tganlar qizil; har birida hisoblangan foiz
+- [ ] Garovni oching: "Foizni to'lab uzaytirish" — muddat bugundan qayta; "Qaytarib olish" — qarz + foiz
+- [ ] Muddati o'tgan garov → "Lombardga o'tkazish" → "Sotuvga" bo'limida sotish (foyda yoki zarar ko'rsatiladi)
+- [ ] "+ Garov": pasport majburiy, qarz bahodan oshmaydi, kunlik foiz oldindan ko'rinadi
+
+**Fermer (kod `fermer`)**
+- [ ] Dalalar va mavsumlar; har mavsum foydasi; yuqorida jami maydon, xarajat, sotuv, ombordagi hosil
+- [ ] Mavsumni oching: xarajat (urug', o'g'it...), hosil (kg), sotuv (omborda bor hosildan ko'p sotib bo'lmaydi)
+- [ ] Hisobot: gektaridan hosil, 1 kg tannarxi, foyda; "Mavsumni yopish"
+
 **Byudjet va murojaatlar (kod `demo`)**
 - [ ] "Byudjet": har oy uchun reja yozing — pastda haqiqiy summa; xarajat oshsa qizil
 - [ ] "Murojaatlar": 3 ta ochiq, muddat; murojaatni oching — mas'ul, muhimlik, holat, izoh (ichki yoki javob)

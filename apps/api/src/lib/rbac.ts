@@ -43,6 +43,8 @@ export const PERMISSIONS = [
   'delivery.manage', 'delivery.courier', 'warranty.desk', 'warranty.manage', 'fleet.manage', 'fleet.driver',
   // to'yxona (041), turizm (042), texnik xizmat (043): boshqaruv va usta
   'events.manage', 'travel.manage', 'maintenance.manage', 'maintenance.work',
+  // muddatli to'lov (044): shartnoma — boshqaruv, to'lov qabul — kassir ham; lombard (045); fermer (046)
+  'installment.manage', 'installment.pay', 'pawn.manage', 'farm.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -50,7 +52,7 @@ const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   owner: PERMISSIONS,
   // Boshqaruvchi: egasidek, lekin obuna va do'kon sozlamalarisiz (TZ 2.2)
   manager: PERMISSIONS.filter((p) => p !== 'tenant.manage' && p !== 'billing.manage'),
-  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order', 'wholesale.order', 'education.payment', 'membership.desk', 'delivery.manage', 'warranty.desk'],
+  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order', 'wholesale.order', 'education.payment', 'membership.desk', 'delivery.manage', 'warranty.desk', 'installment.pay'],
   crm_manager: ['product.read', 'debt.read', 'crm.read', 'crm.write', 'attendance.self'],
   staff: ['attendance.self'],
   waiter: ['product.read', 'sale.create', 'restaurant.order', 'attendance.self', 'debt.read', 'payment.create'],

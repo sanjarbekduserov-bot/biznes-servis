@@ -20,7 +20,7 @@ export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental', 'delivery', 'warranty', 'fleet', 'events', 'travel', 'maintenance'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental', 'delivery', 'warranty', 'fleet', 'events', 'travel', 'maintenance', 'installment', 'pawn', 'farm'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -44,6 +44,9 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   events: { name: "To'yxona va tadbirlar", about: "zallar, menyular, bron kalendari (kunduzi / kechqurun), mehmonlar soni, avans va to'lovlar" },
   travel: { name: 'Turizm agentligi', about: "turlar, joylar soni, turistlar broni (pasport), to'lov va qarz, tur foydasi" },
   maintenance: { name: 'Texnik xizmat', about: "mijozlar, xizmat shartnomalari, tashriflar rejasi (har N oyda), usta hisoboti, to'lov va qarz" },
+  installment: { name: "Muddatli to'lov", about: "bo'lib to'lashga savdo: ustama, boshlang'ich to'lov, oylik jadval, kechikkanlar, kafil" },
+  pawn: { name: 'Lombard', about: "garov evaziga qarz: baholash, oylik foiz, muddat uzaytirish, qaytarib olish, muddati o'tganini sotish" },
+  farm: { name: "Fermer xo'jaligi", about: "dalalar, ekin mavsumlari, xarajatlar, hosil, sotuv, gektaridan hosil va tannarx" },
   membership: { name: "A'zolik va abonementlar", about: "tariflar, a'zolar, abonement sotish, kirishda tashrif, muddati tugaganlar" },
   accounting: { name: 'Moliya-buxgalteriya', about: "hisoblar rejasi, provodkalar (amallardan avtomatik), oborot-saldo, balans, foyda-zarar" },
 };
@@ -68,6 +71,9 @@ export const INDUSTRIES = {
   events: { name: "To'yxona, banket zali", modules: ['events', 'staff', 'crm', 'accounting'] },
   travel: { name: 'Turizm agentligi', modules: ['travel', 'staff', 'crm', 'accounting'] },
   maintenance: { name: 'Servis: konditsioner, lift, qozon', modules: ['maintenance', 'shop', 'staff', 'crm'] },
+  installment: { name: "Maishiy texnika, mebel (bo'lib to'lash)", modules: ['shop', 'installment', 'staff', 'crm', 'accounting'] },
+  pawn: { name: 'Lombard', modules: ['pawn', 'staff', 'accounting'] },
+  farm: { name: "Fermer xo'jaligi", modules: ['farm', 'staff', 'accounting'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
 export type Role = z.infer<typeof Role>;
@@ -736,4 +742,32 @@ export const MtClientSave = z.object({
 export const MtContractCreate = z.object({
   client_id: Uuid, object: z.string().trim().min(1).max(200), every_months: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(6), z.literal(12)]),
   fee: Money, start_on: IsoDate, end_on: IsoDate.optional(), technician_id: Uuid.optional(), note: z.string().trim().max(300).optional(),
+});
+// ---- muddatli to'lov (044)
+export const InCreate = z.object({
+  customer_name: z.string().trim().min(1).max(160), phone: Phone, passport: z.string().trim().regex(/^([A-Za-z]{2}\d{7})?$/, 'Pasport: AA1234567').optional(),
+  address: z.string().trim().max(300).optional(), guarantor: z.string().trim().max(160).optional(), guarantor_phone: z.union([Phone, z.literal('')]).optional(),
+  product_id: Uuid.optional(), item: z.string().trim().max(200).optional(), qty: z.number().positive().max(100000).optional(), price: Money.optional(),
+  markup_pct: z.number().min(0).max(200).optional(), down_payment: Money.optional(), months: z.number().int().min(1).max(36), start_on: IsoDate.optional(),
+  payment_type: z.enum(['naqd', 'karta', 'click_payme', 'otkazma']).optional(), note: z.string().trim().max(300).optional(),
+});
+// ---- lombard (045)
+export const PwIssue = z.object({
+  customer_name: z.string().trim().min(1).max(160), phone: Phone, passport: z.string().trim().regex(/^[A-Za-z]{2}\d{7}$/, 'Pasport: AA1234567'),
+  item: z.string().trim().min(1).max(300), category: z.enum(['oltin', 'telefon', 'texnika', 'avto', 'boshqa']).optional(), weight_g: z.number().positive().max(100000).optional(),
+  appraised: Money.refine((v) => v > 0), amount: Money.refine((v) => v > 0), rate_pct: z.number().positive().max(30), term_days: z.number().int().min(1).max(365).optional(),
+  issue_method: z.enum(['naqd', 'karta', 'click_payme', 'otkazma']).optional(), note: z.string().trim().max(300).optional(),
+});
+// ---- fermer (046)
+export const FmFieldSave = z.object({
+  name: z.string().trim().min(1).max(80).optional(), area_ha: z.number().positive().max(100000).optional(), location: z.string().trim().max(200).optional(), archived: z.boolean().optional(),
+});
+export const FmCostAdd = z.object({
+  season_id: Uuid, kind: z.enum(['urug', 'ogit', 'kimyo', 'yoqilgi', 'suv', 'ish_haqi', 'texnika', 'boshqa']), amount: Money.refine((v) => v > 0),
+  qty: z.number().positive().max(10_000_000).optional(), unit: z.string().trim().max(10).optional(), method: z.enum(['naqd', 'karta', 'click_payme', 'otkazma']),
+  spent_on: IsoDate.optional(), note: z.string().trim().max(200).optional(),
+});
+export const FmSell = z.object({
+  season_id: Uuid, buyer: z.string().trim().min(1).max(160), phone: z.union([Phone, z.literal('')]).optional(), qty_kg: z.number().positive().max(100_000_000),
+  price: Money.refine((v) => v > 0), payment_type: z.enum(['naqd', 'karta', 'click_payme', 'otkazma']), sold_on: IsoDate.optional(),
 });

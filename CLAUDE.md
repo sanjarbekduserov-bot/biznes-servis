@@ -106,6 +106,15 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    modul maintenance, rol technician): mijozlar, shartnoma (har 1/2/3/6/12 oyda, tashrif narxi, usta), mt_generate — tashriflar rejasi
    (shartnoma tuzilganda 3 oy oldinga), usta "bajardim" (hisobot; summani o'zgartira olmaydi), qarz = bajarilgan − to'langan, tugatish —
    keyingi rejadagilar bekor. Veb #/servis. Uchala to'lov 9030 (043 acc_auto_lines). Demo: `toyxona`, `turizm`, `servis`.
+26. Muddatli to'lov (044, modul installment): shartnoma (mijoz, pasport, kafil; tovar ombordan — stock_moves 'muddatli' + products.stock,
+   yoki matn), jami = narx × (1 + ustama %), oylik 1000 so'mga yaxlit (qoldiq oxirgi oyga), in_schedule, in_balance (qarz, kechikkan =
+   boshlang'ich + kuni kelgan oyliklar − to'langan, keyingi to'lov), to'liq to'lansa yopiladi, bekor — to'lovsiz, tovar qaytadi.
+   Provodka: Dt 4010 / Kt 9020, tannarx 9120/2910, to'lov kassa/4010. Kassir — installment.pay (faqat to'lov). Veb #/muddatli.
+   Lombard (045, modul pawn): garov (pasport majburiy), qarz ≤ baho, foiz kunbay (qarz × %/30 × kun, kamida 1 kun, interest_from dan),
+   foiz to'lab uzaytirish, qaytarib olish, muddat o'tgach lombardga o'tkazish → sotish; faqat oxirgi to'lov bekor qilinadi (prev_from).
+   Provodka: 4790 (qarz), foiz va sotuv foydasi 9390, zarar 9430. Veb #/lombard. Fermer (046, modul farm): dalalar (ga), mavsumlar
+   (ekin, yil), xarajatlar (9110), hosil (kg), sotuv (omborda bor hosildan; 9010), fm_summary (gektaridan hosil, 1 kg tannarxi, foyda),
+   yopilgan mavsumga yozib bo'lmaydi. Veb #/fermer. Demo: `muddatli`, `lombard`, `fermer`.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 
