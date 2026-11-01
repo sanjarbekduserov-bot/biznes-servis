@@ -14,7 +14,7 @@ export async function shiftRoutes(app: FastifyInstance) {
   r.get('/shifts/current', { preHandler: app.needsModule('shop', 'sale.create') }, async (req) =>
     withTenant(db, ctxOf(req), async (tx) => {
       const s = (await tx.query(
-        `SELECT id, opened_at, opening_cash, note FROM cash_shifts
+        `SELECT id, opened_at, opening_cash, opening_usd::float8 AS opening_usd, note FROM cash_shifts
          WHERE user_id = app_user_id() AND closed_at IS NULL`)).rows[0];
       if (!s) return { shift: null };
       return { shift: { ...s, summary: (await tx.query('SELECT shift_summary($1) AS r', [s.id])).rows[0].r } };
@@ -36,7 +36,8 @@ export async function shiftRoutes(app: FastifyInstance) {
     schema: { querystring: z.object({ before: Uuid.optional() }) },
   }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query(
     `SELECT s.id, s.opened_at, s.closed_at, s.opening_cash, s.closing_cash, s.expected_cash,
-            s.closing_cash - s.expected_cash AS difference, s.summary, s.note, u.name AS user_name, b.name AS branch_name
+            s.closing_cash - s.expected_cash AS difference, s.opening_usd::float8 AS opening_usd, s.closing_usd::float8 AS closing_usd,
+            s.expected_usd::float8 AS expected_usd, (s.closing_usd - s.expected_usd)::float8 AS difference_usd, s.summary, s.note, u.name AS user_name, b.name AS branch_name
      FROM cash_shifts s
      JOIN users u ON u.tenant_id = s.tenant_id AND u.id = s.user_id
      JOIN branches b ON b.tenant_id = s.tenant_id AND b.id = s.branch_id

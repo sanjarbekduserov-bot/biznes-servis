@@ -29,7 +29,7 @@ ERPNext buxgalter uchun; bizning mijoz — telefonda ishlaydigan do'kon egasi.
 | Purchase Order → Receipt | Faqat kirim (receipt) | ❌ 3-navbat |
 | Supplier, Accounts Payable | Yetkazib beruvchi qarzi | ✅ bor |
 | Customer, Accounts Receivable | Nasiya, qarzlar, eslatma | ✅ bor |
-| Multi-currency (USD) | Faqat so'm | ❌ 3-navbat (USD da kirim ko'p) |
+| Multi-currency (USD) | Dollar narx (052), dollar kassa (053), USD kirim (026) | ✅ |
 | Taxes (QQS 12%) | — | ❌ 4-navbat (soliq to'lovchi do'konlar uchun) |
 | Barcode label print | — | ❌ 3-navbat |
 | Chart of Accounts, GL, Balance Sheet | — | ⏸ kerak emas (buxgalteriya — alohida mahsulot) |
@@ -174,6 +174,7 @@ Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q. Ustuvorlik: **P1** — O'zbekiston
 
 ## 4. Bajarilgan
 
+- 2026-11-01: Dollar kassa (053): naqd to'lovda dollar, qaytim so'mda, smenada dollar alohida sanaladi, valyuta kassasi provodkasi (5020).
 - 2026-11-01: Tovar variantlari (rang/o'lcham, shablon → birikmalar) va dollar narx (kunlik kurs, avtomatik qayta narxlash, yaxlitlash) — 052. Navbatda: dollar kassa (to'lov dollarda), QQS hisob-faktura.
 - 2026-11-01: ERPNext bilan solishtirish — inventarizatsiya hujjati, ta'minotchiga qaytarish, qarzdorlik muddati (aging) hisoboti (051). Navbatda: valyuta kassa, QQS hisob-faktura, xarajat da'volari, timesheet, ichki so'rov, RFQ, onlayn katalog.
 - 2026-10-31: Avtoyuvish (047, boks navbati, mashina kartasi, yuvuvchi ulushi), uy-joy shirkati (048, tariflar, oylik badal, qarzdorlar, xarajatlar), kir yuvish (049, chipta, tayyor kuni, berish).

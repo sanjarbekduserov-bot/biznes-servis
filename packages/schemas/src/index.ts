@@ -159,12 +159,17 @@ export const SaleCreate = z.object({
   price_list_id: Uuid.optional(),                          // narx turi (ulgurji); berilmasa — mijozniki
   bonus_use: Money.optional(),                              // bonus ball bilan to'lanadigan qism (mijoz kerak)
   promo: z.boolean().optional(),                            // aksiyalarni qo'llash (kassa); restoran/xizmat/ulgurji to'lovida yo'q
+  usd: z.object({                                           // 053: naqd sotuvning dollar bilan to'langan qismi (qaytim so'mda)
+    cash: z.number().positive().max(99_999), rate: z.number().positive().max(999_999),
+  }).optional(),
   prescription: z.object({                                  // dorixona: retseptli dori uchun
     number: z.string().trim().min(1).max(40), doctor: z.string().trim().min(2).max(120),
     issued_on: IsoDate.optional(), patient: z.string().max(120).optional(),
   }).optional(),
 }).refine((s) => s.payment_type !== 'nasiya' || !!s.customer, {
   message: 'Nasiya uchun mijoz kerak', path: ['customer'],
+}).refine((s) => !s.usd || s.payment_type === 'naqd', {
+  message: "Dollar faqat naqd to'lovda", path: ['usd'],
 });
 export type SaleCreate = z.infer<typeof SaleCreate>;
 
@@ -174,6 +179,7 @@ export const SaleResult = z.object({
   replayed: z.boolean().optional(),
   promo_discount: z.number().optional(), bonus_used: z.number().optional(), bonus_earned: z.number().optional(),
   bonus_balance: z.number().nullable().optional(),
+  usd_cash: z.number().optional(), usd_rate: z.number().optional(), usd_change: z.number().optional(),   // 053
 });
 export type SaleResult = z.infer<typeof SaleResult>;
 
@@ -241,8 +247,9 @@ export const SupplierPaymentCreate = z.object({
 });
 
 // ---- kassa smenasi va xarajatlar (013)
-export const ShiftOpen = z.object({ opening_cash: Money, note: z.string().max(300).optional() });
-export const ShiftClose = z.object({ closing_cash: Money, note: z.string().max(300).optional() });
+const Usd = z.number().min(0).max(9_999_999);
+export const ShiftOpen = z.object({ opening_cash: Money, opening_usd: Usd.optional(), note: z.string().max(300).optional() });
+export const ShiftClose = z.object({ closing_cash: Money, closing_usd: Usd.optional(), note: z.string().max(300).optional() });
 export const ExpenseCategory = z.enum(['ijara', 'kommunal', 'maosh', 'transport', 'soliq', 'xojalik', 'boshqa']);
 export type ExpenseCategory = z.infer<typeof ExpenseCategory>;
 export const ExpenseCreate = z.object({

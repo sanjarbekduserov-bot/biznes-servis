@@ -20,6 +20,7 @@ export interface ReceiptData {
   id?: string; tenant_name: string; created_at: string; cashier_name?: string; customer_name?: string | null;
   payment_type: PaymentType; items: ReceiptItem[]; discount: number; total: number; returned?: number; service?: number;
   due_date?: string | null; status?: 'done' | 'cancelled'; cancel_reason?: string | null; offline?: boolean;
+  usd_cash?: number | null; usd_rate?: number | null;   // 053: dollar bilan to'langan qismi
 }
 interface SaleRow { id: string; created_at: string; payment_type: PaymentType; total: number; discount: number; returned: number;
   status: 'done' | 'cancelled'; customer_name: string | null; cashier_name: string }
@@ -51,6 +52,12 @@ export function Receipt({ r }: { r: ReceiptData }) {
         {r.returned ? <><dt>Qaytarilgan</dt><dd className="num">{som(r.returned)}</dd></> : null}
         <dt><b>Jami</b></dt><dd className="num"><b>{som(r.total)}</b></dd>
         <dt>To'lov</dt><dd>{PAY_LABEL[r.payment_type]}</dd>
+        {r.usd_cash && r.usd_rate ? <>
+          <dt>Dollar</dt><dd className="num">${r.usd_cash} × {som(r.usd_rate)}</dd>
+          {Math.round(r.usd_cash * r.usd_rate) > r.total
+            ? <><dt>Qaytim</dt><dd className="num">{som(Math.round(r.usd_cash * r.usd_rate) - r.total)}</dd></>
+            : Math.round(r.usd_cash * r.usd_rate) < r.total ? <><dt>So'mda</dt><dd className="num">{som(r.total - Math.round(r.usd_cash * r.usd_rate))}</dd></> : null}
+        </> : null}
         {r.customer_name && <><dt>Mijoz</dt><dd>{r.customer_name}</dd></>}
         {r.payment_type === 'nasiya' && r.due_date && <><dt>Muddat</dt><dd className="num">{r.due_date.split('-').reverse().join('.')}</dd></>}
       </dl>

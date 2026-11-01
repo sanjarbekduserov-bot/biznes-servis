@@ -362,6 +362,12 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Kassada "Krossovka" qidiring: faqat variantlar chiqadi (shablonning o'zi sotilmaydi)
 - [ ] Tovar oynasida "Dollarda narx" yozing — so'mdagi narx kurs bo'yicha hisoblanadi
 
+**Dollar kassa (kod `demo`)**
+- [ ] Kassa → "Smenani ochish": so'm va "Kassadagi dollar" ni yozing
+- [ ] Tovar tanlang, to'lov "Naqd", "Dollar bilan ($)" ga 20 yozing — pastda so'mdagi qiymati va qaytim chiqadi; "Hammasi $" — chekni to'liq yopadigan dollar
+- [ ] Soting — chekda "Dollar $20 × kurs" va "Qaytim" ko'rinadi
+- [ ] "Smenani yopish": kassada bo'lishi kerak so'm va dollar alohida; sanalgan dollarni 1 kam yozing — "Dollar kamomadi: $1"
+
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
 - [ ] Eski fayldan yuklash: shablonni yuklab oling, to'ldiring, "Tekshirish" → "Yuklash"

@@ -16,6 +16,8 @@ import { ReceiptSheet, type ReceiptData } from './Sales';
 import { WeightSheet } from './WeightSheet';
 import { ShiftBar } from './Shift';
 import { SUB, fromSub, isWeighed, parseNum, toSub } from './weight';
+import { useUsdRate } from './Variants';
+import { usdFull, usdNum, usdSplit } from '../../shared/usd';
 
 interface Line { product: Product; qty: number }
 // Qoldig'i yuritilmaydigan tovar (retseptli taom, xizmat): qoldiq tekshirilmaydi, masalliqlarni server tekshiradi
@@ -93,6 +95,8 @@ export function Kassa() {
   const [showReceipt, setShowReceipt] = useState(false);
   const [weigh, setWeigh] = useState<Product | null>(null);   // tarozi tovari oynasi
   const [bonus, setBonus] = useState({ phone: '+998', name: '', use: '' });   // bonus: mijoz telefoni, yangi mijoz ismi, ball bilan to'lov
+  const [usd, setUsd] = useState('');   // naqd to'lovning dollar qismi (053)
+  const usdRate = useUsdRate().data?.current ?? null;
   const user = useAuth((s) => s.user);
   const tenant = useTenant();
   // Narx turi (ulgurji moduli): tanlansa narxlar shu ro'yxatdan, server ham shu narx bilan yozadi
@@ -192,9 +196,13 @@ export function Kassa() {
   // Dorixona: savatchada retseptli dori bo'lsa — retsept raqami va shifokor majburiy (server ham tekshiradi)
   const needRx = (tenant.data?.modules.includes('pharmacy') ?? false) && cart.some((l) => l.product.rx);
   const rxOk = !needRx || (rx.number.trim().length > 0 && rx.doctor.trim().length >= 2);
-  const nasiyaOk = (pay !== 'nasiya' || customer.name.trim().length > 0) && !discErr && !bonusErr && rxOk;
+  // Dollar: faqat naqd, kurs bo'lsa; qolgani so'mda, ortig'i — qaytim so'mda
+  const usdN = pay === 'naqd' && usdRate ? usdNum(usd) : 0;
+  const split = usdRate ? usdSplit(total, usdN, usdRate.rate) : null;
+  const usdErr = split?.tooMuch ? "Dollar juda ko'p — qaytim 100 dollardan oshmasin" : '';
+  const nasiyaOk = (pay !== 'nasiya' || customer.name.trim().length > 0) && !discErr && !bonusErr && rxOk && !usdErr;
 
-  const reset = () => { setCart([]); setPay('naqd'); setCustomer({ name: '', phone: '+998' }); setDiscount(''); setRx({ number: '', doctor: '', patient: '' }); setBonus({ phone: '+998', name: '', use: '' }); };
+  const reset = () => { setCart([]); setPay('naqd'); setCustomer({ name: '', phone: '+998' }); setDiscount(''); setRx({ number: '', doctor: '', patient: '' }); setBonus({ phone: '+998', name: '', use: '' }); setUsd(''); };
 
   const sell = useMutation({
     mutationFn: async () => {
@@ -217,6 +225,7 @@ export function Kassa() {
         ...(bu > 0 && !bonusErr ? { bonus_use: bu } : {}),
         // Aksiya ekranda ko'rsatilgan bo'lsa (narx turi tanlanmagan) — server ham qo'llaydi
         ...(priceList ? {} : { promo: true }),
+        ...(usdN > 0 && usdRate ? { usd: { cash: usdN, rate: usdRate.rate } } : {}),
       };
       try {
         return { online: true as const, res: await post<SaleResult>('/v1/sales', body, saleKey, 8_000) };
@@ -234,8 +243,9 @@ export function Kassa() {
         items: cart.map((l) => ({ name: l.product.name, unit: l.product.unit, qty: l.qty, price: price(l.product),
           amount: Math.round(l.qty * price(l.product)) })),
         discount: pd + discOk + (bonusErr ? 0 : bu), total: r.online ? r.res.total : total, due_date: r.online ? r.res.due_date : null, offline: !r.online,
+        ...(usdN > 0 && usdRate ? { usd_cash: usdN, usd_rate: usdRate.rate } : {}),
       });
-      flash(r.online ? `Sotildi: ${som(r.res.total)}${r.res.bonus_earned ? ` · +${som(r.res.bonus_earned)} bonus` : ''}` : `Internet yo'q: sotuv saqlandi (${som(total)}), keyin yuboriladi`, 6000);
+      flash(r.online ? `Sotildi: ${som(r.res.total)}${r.res.usd_change ? ` · qaytim ${som(r.res.usd_change)}` : ''}${r.res.bonus_earned ? ` · +${som(r.res.bonus_earned)} bonus` : ''}` : `Internet yo'q: sotuv saqlandi (${som(total)}), keyin yuboriladi`, 6000);
       reset();
       setCartOpen(false);
       void qc.invalidateQueries({ queryKey: ['products'] });
@@ -369,6 +379,16 @@ export function Kassa() {
             <button key={p.id} className="btn chip" aria-pressed={pay === p.id} onClick={() => setPay(p.id)}>{p.label}</button>
           ))}
         </div>
+        {pay === 'naqd' && usdRate && cart.length > 0 && (
+          <div className="field"><label htmlFor="usd">Dollar bilan ($) · kurs {som(usdRate.rate)}</label>
+            <div className="row" style={{ gap: 6 }}>
+              <input id="usd" className="input num" inputMode="decimal" placeholder="0" value={usd} onChange={(e) => setUsd(e.target.value)} />
+              <button type="button" className="btn" onClick={() => setUsd(String(usdFull(total, usdRate.rate)))}>Hammasi $</button>
+            </div>
+            {split && usdN > 0 && !usdErr && <small className="muted num">
+              = {som(split.uzs)}{split.rest > 0 ? ` · so'mda yana ${som(split.rest)}` : ''}{split.change > 0 ? ` · qaytim ${som(split.change)}` : ''}</small>}
+            {usdErr && <small className="error">{usdErr}</small>}</div>
+        )}
         {pay === 'nasiya' && (
           <>
             <div className="field"><label htmlFor="cn">Mijoz ismi</label>

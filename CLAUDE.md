@@ -139,6 +139,11 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    USD kursi, round_to), set_usd_rate — usd_price'li tovarlar qayta narxlanadi; product_set_usd — shablondan o'z narxi bo'lmagan
    variantlarga o'tadi. API: /products/:id/variants, /products/:id/usd, /currency/usd; ro'yxatda ?sellable=1 (kassa va tanlash
    oynalari — shablonsiz). Veb: Tovarlar → "$ kurs" tugmasi, tovar oynasida dollar narx va variantlar paneli. Demo: "Krossovka Sport".
+31. Dollar kassa (053): sotuv so'mda, naqd to'lovning dollar qismi sales.usd_cash/usd_rate (sale_set_usd — create_sale bilan bir
+   tranzaksiyada, POST /v1/sales body.usd {cash, rate}; kurs faqat currency_rates'dan, 30 kun — oflayn navbat uchun; qaytim so'mda,
+   100 dollardan oshmaydi — usd_too_much; takrorda o'sha qiymat xatosiz). Smena: opening_usd/closing_usd/expected_usd, kutilgan so'm
+   dollar qismiga kamayadi. Provodka 'valyuta_kassa' Dt 5020 / Kt 5010 (5020 standart hisoblarga qo'shildi). Veb: kassada "Dollar
+   bilan ($)" (kurs localStorage'da — oflayn), chekda dollar va qaytim, smena oynalarida dollar. Hisob — apps/web/src/shared/usd.ts.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

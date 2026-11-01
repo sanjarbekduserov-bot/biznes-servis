@@ -16,8 +16,14 @@ export async function saleRoutes(app: FastifyInstance) {
     schema: { body: SaleCreate, response: { 201: SaleResult, 200: SaleResult } },
   }, async (req, reply) => {
     const key = idemKey(req);
-    const res = await withTenant(db, ctxOf(req), (tx) =>
-      callFn<z.infer<typeof SaleResult>>(tx, req.body.prescription ? 'pharm_create_sale' : 'create_sale', { ...req.body, idempotency_key: key }));
+    const { usd, ...body } = req.body;
+    const res = await withTenant(db, ctxOf(req), async (tx) => {
+      const sale = await callFn<z.infer<typeof SaleResult>>(tx, body.prescription ? 'pharm_create_sale' : 'create_sale', { ...body, idempotency_key: key });
+      if (!usd) return sale;
+      // Dollar qismi — o'sha tranzaksiyada (xato bo'lsa sotuv ham bekor bo'ladi; takror so'rovda o'sha qiymat — xatosiz)
+      const u = await callFn<{ usd_cash: number; usd_rate: number; change: number }>(tx, 'sale_set_usd', { sale_id: sale.id, usd_cash: usd.cash, usd_rate: usd.rate });
+      return { ...sale, usd_cash: Number(u.usd_cash), usd_rate: Number(u.usd_rate), usd_change: Number(u.change) };
+    });
     return reply.status(res.replayed ? 200 : 201).send(res);
   });
 
@@ -45,7 +51,7 @@ export async function saleRoutes(app: FastifyInstance) {
     const all = req.auth!.perms.includes('sale.read_all');
     const row = await withTenant(db, ctxOf(req), async (tx) => (await tx.query(
       `SELECT s.id, s.created_at, s.payment_type, s.total, s.discount, s.service, s.returned, s.profit, s.status, s.cancel_reason,
-              s.due_date, c.name AS customer_name, u.name AS cashier_name, t.name AS tenant_name,
+              s.due_date, s.usd_cash::float8 AS usd_cash, s.usd_rate::float8 AS usd_rate, c.name AS customer_name, u.name AS cashier_name, t.name AS tenant_name,
               coalesce((SELECT jsonb_agg(jsonb_build_object('product_id', i.product_id, 'name', p.name, 'unit', p.unit,
                           'qty', i.qty, 'returned_qty', i.returned_qty, 'price', i.price, 'amount', i.amount) ORDER BY i.line_no)
                         FROM sale_items i JOIN products p ON p.tenant_id = i.tenant_id AND p.id = i.product_id

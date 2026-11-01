@@ -14,7 +14,21 @@ interface RateRes { current: Rate | null; history: Rate[]; priced: number }
 const num = (s: string) => Number(s.replace(/\s/g, '').replace(',', '.'));
 const errText = (e: unknown) => (e instanceof ApiError ? e.message : "Aloqa yo'q");
 const ROUNDS = [1, 10, 100, 500, 1000] as const;
-export const useUsdRate = () => useQuery({ queryKey: ['usd-rate'], queryFn: () => api<RateRes>('/v1/currency/usd'), staleTime: 60_000 });
+// Oxirgi kurs brauzerda saqlanadi — internetsiz kassada ham dollar qabul qilinadi (server 30 kungacha qabul qiladi)
+const RATE_KEY = 'usd-rate';
+const loadRate = (): RateRes | null => { try { return JSON.parse(localStorage.getItem(RATE_KEY) ?? 'null') as RateRes | null; } catch { return null; } };
+export const useUsdRate = () => useQuery({ queryKey: ['usd-rate'], staleTime: 60_000, retry: false,
+  queryFn: async () => {
+    try {
+      const r = await api<RateRes>('/v1/currency/usd');
+      try { localStorage.setItem(RATE_KEY, JSON.stringify({ ...r, history: r.history.slice(0, 1) })); } catch { /* xotira yopiq */ }
+      return r;
+    } catch (e) {
+      const c = loadRate();
+      if (c && !(e instanceof ApiError && e.status < 500)) return c;
+      throw e;
+    }
+  } });
 // Belgilar nom bo'yicha tartibda (bazadagi variant nomi bilan bir xil)
 const attrList = (a: Record<string, string> | undefined) => Object.keys(a ?? {}).sort().map((k) => [k, a![k]!] as const);
 const toUzs = (usd: number, r: Rate) => Math.round((usd * r.rate) / r.round_to) * r.round_to;
