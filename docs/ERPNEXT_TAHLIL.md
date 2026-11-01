@@ -174,6 +174,7 @@ Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q. Ustuvorlik: **P1** — O'zbekiston
 
 ## 4. Bajarilgan
 
+- 2026-11-01: Hujjat tarixi, izohlar va fayl biriktirish (054): tovar, sotuv, CRM, loyiha, taklif, xodim kartalarida.
 - 2026-11-01: Dollar kassa (053): naqd to'lovda dollar, qaytim so'mda, smenada dollar alohida sanaladi, valyuta kassasi provodkasi (5020).
 - 2026-11-01: Tovar variantlari (rang/o'lcham, shablon → birikmalar) va dollar narx (kunlik kurs, avtomatik qayta narxlash, yaxlitlash) — 052. Navbatda: dollar kassa (to'lov dollarda), QQS hisob-faktura.
 - 2026-11-01: ERPNext bilan solishtirish — inventarizatsiya hujjati, ta'minotchiga qaytarish, qarzdorlik muddati (aging) hisoboti (051). Navbatda: valyuta kassa, QQS hisob-faktura, xarajat da'volari, timesheet, ichki so'rov, RFQ, onlayn katalog.

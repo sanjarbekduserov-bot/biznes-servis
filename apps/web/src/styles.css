@@ -1142,3 +1142,23 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 .login.wide { grid-template-columns: 1fr; }
 .login.wide .login-art { display: none; }
 .login.wide .login-form { max-width: 980px; }
+
+/* Hujjat faoliyati (054): izohlar, fayllar, tarix */
+.doc-act { border: 1px solid var(--line); border-radius: var(--r-md); margin: 12px 0; background: var(--surface); }
+.doc-act-head { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.doc-act-head:focus-visible { outline: 2px solid var(--brand, #2563eb); outline-offset: -2px; border-radius: var(--r-md); }
+.doc-act-head > span:last-child { margin-left: auto; font-size: 18px; }
+.doc-act-body { padding: 0 12px 12px; display: grid; gap: 10px; }
+.doc-act-add { display: grid; gap: 6px; }
+.doc-act-add textarea { resize: vertical; min-height: 56px; }
+.doc-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.doc-files li { display: flex; align-items: center; gap: 6px; }
+.doc-file { all: unset; box-sizing: border-box; flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm, 8px); cursor: pointer; }
+.doc-file:hover { background: var(--surface-2); }
+.doc-file span { min-width: 0; display: grid; }
+.doc-file b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.doc-comment { border-left: 3px solid var(--line); padding: 2px 0 2px 10px; }
+.doc-comment p { margin: 2px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.doc-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.doc-history li { display: grid; grid-template-columns: 112px 1fr; gap: 8px; }
+@media (max-width: 480px) { .doc-history li { grid-template-columns: 1fr; gap: 0; } }

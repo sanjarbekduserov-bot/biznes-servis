@@ -61,3 +61,16 @@ export async function api<T>(path: string, init: RequestInit & { idempotencyKey?
 
 export const post = <T>(path: string, data: unknown, idempotencyKey?: string, timeoutMs?: number) =>
   api<T>(path, { method: 'POST', body: JSON.stringify(data), idempotencyKey, timeoutMs });
+
+// Fayl (rasm, PDF…) — tokenli so'rov, javob Blob sifatida
+export async function apiBlob(path: string, retry = true): Promise<Blob> {
+  const token = useAuth.getState().token;
+  const res = await fetch(`${BASE}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: 'include',
+    signal: AbortSignal.timeout(30_000) });
+  if (res.status === 401 && retry && (await refresh())) return apiBlob(path, false);
+  if (!res.ok) {
+    const body = await res.json().catch(() => null);
+    throw new ApiError(res.status, body?.code ?? 'internal', body?.message ?? 'Xato', body?.details);
+  }
+  return res.blob();
+}

@@ -368,6 +368,13 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Soting — chekda "Dollar $20 × kurs" va "Qaytim" ko'rinadi
 - [ ] "Smenani yopish": kassada bo'lishi kerak so'm va dollar alohida; sanalgan dollarni 1 kam yozing — "Dollar kamomadi: $1"
 
+**Izohlar, fayllar va tarix (kod `demo`)**
+- [ ] Tovarlar → "Krossovka Sport" ni oching → pastda "Izohlar, fayllar va tarix": egasi va kassirning izohlari bor
+- [ ] Izoh yozing → "Yozish"; "Fayl" — telefon rasmi yoki PDF biriktiring, ustiga bossangiz ochiladi
+- [ ] "Tarix" — tovar qachon, kim tomonidan yaratilgan va o'zgartirilgan (narxlar bilan)
+- [ ] Kassir bilan kiring: o'z izohini o'chira oladi, egasinikini — yo'q
+- [ ] Shu panel sotuv (Sotuvlar → chek), CRM mijoz, loyiha, tijorat taklifi va xodim oynalarida ham bor
+
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
 - [ ] Eski fayldan yuklash: shablonni yuklab oling, to'ldiring, "Tekshirish" → "Yuklash"

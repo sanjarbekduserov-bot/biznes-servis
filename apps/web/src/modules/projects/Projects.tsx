@@ -6,6 +6,7 @@ import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
 import { phoneFmt, qty, som, somShort } from '../../shared/format';
 import { Empty, Kpi, Tabs } from '../../shared/ui/kit';
+import { DocActivity } from '../../shared/DocActivity';
 
 // Loyihalar (021): obyektlar, vazifalar (bajarilish foizi), xarajatlar (ombordan material), mijoz to'lovlari, foyda.
 type Status = 'planned' | 'active' | 'paused' | 'done' | 'cancelled';
@@ -147,6 +148,7 @@ function ProjectSheet({ id, onClose, onEdit }: { id: string; onClose: () => void
             {tab === 'tasks' && <Tasks project={p} closed={closed} />}
             {tab === 'costs' && <Costs project={p} closed={closed} />}
             {tab === 'pays' && manage && <Payments project={p} closed={closed} />}
+            {manage && <DocActivity entity="project" id={p.id} />}
           </>
         )}
       </div>

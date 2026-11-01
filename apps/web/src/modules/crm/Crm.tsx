@@ -9,6 +9,7 @@ import {
 import { phoneFmt, som, somShort } from '../../shared/format';
 import { useAuth } from '../../shared/auth';
 import { Avatar, Empty, Kpi, PageBar, Tabs, type Tone } from '../../shared/ui/kit';
+import { DocActivity } from '../../shared/DocActivity';
 
 export const STAGES: { id: CrmStage; title: string; tone: Tone }[] = [
   { id: 'new', title: 'Yangi', tone: 'info' }, { id: 'contacted', title: 'Gaplashildi', tone: 'violet' },
@@ -446,6 +447,7 @@ function ContactSheet({ id, onClose }: { id: string; onClose: () => void }) {
                 );
               })}
             </ol>
+            <DocActivity entity="crm_contact" id={id} />
           </>
         )}
       </div>

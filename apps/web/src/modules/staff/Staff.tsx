@@ -10,6 +10,7 @@ import { Avatar, Empty, Kpi, PageBar, Ring, Tabs } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
 import { markAttendance } from '../../shared/offline/attendance';
 import { SALARY_TYPES, monthLabel, monthStart, shiftMonth, time } from './format';
+import { DocActivity } from '../../shared/DocActivity';
 
 interface Employee { id: string; name: string; phone: string | null; position: string; user_id: string | null;
   salary_type: 'monthly' | 'daily' | 'hourly'; salary_amount: number; work_start: string; status: 'active' | 'fired';
@@ -335,6 +336,7 @@ function EmployeeForm({ employee, onClose }: { employee: Employee | null; onClos
               <option value="active">Ishlayapti</option><option value="fired">Ishdan ketgan</option>
             </select></div>
         )}
+        {employee && <DocActivity entity="employee" id={employee.id} />}
         {error && <p className="error" role="alert">{error}</p>}
         <div className="toolbar">
           <button className="btn btn-primary" disabled={save.isPending}>Saqlash</button>

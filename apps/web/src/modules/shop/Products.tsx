@@ -14,6 +14,7 @@ import { RecipeEditor } from '../restaurant/Recipe';
 import { ServiceInfo } from '../services/ServiceInfo';
 import { DrugInfoEditor } from '../pharmacy/DrugInfo';
 import { UsdPriceField, UsdRateButton, VariantsPanel } from './Variants';
+import { DocActivity } from '../../shared/DocActivity';
 
 const UNITS = ['dona', 'kg', 'litr', 'metr', 'quti'] as const;
 type Form = { code: string; name: string; category: string; unit: (typeof UNITS)[number]; buy_price: string;
@@ -240,6 +241,7 @@ function ProductForm({ product, onClose, onSaved, onChanged, onAdjust, onTransfe
         {product && <UsdPriceField product={product} onChanged={onChanged} />}
         {product && <VariantsPanel product={product} onChanged={onChanged} />}
         {product && restaurant && <RecipeEditor product={product} />}
+        {product && <DocActivity entity="product" id={product.id} />}
         {product && services && <ServiceInfo product={product} />}
         {product && pharmacy && <DrugInfoEditor product={product} />}
         <fieldset className="pack-fields">

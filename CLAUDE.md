@@ -144,6 +144,12 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    100 dollardan oshmaydi — usd_too_much; takrorda o'sha qiymat xatosiz). Smena: opening_usd/closing_usd/expected_usd, kutilgan so'm
    dollar qismiga kamayadi. Provodka 'valyuta_kassa' Dt 5020 / Kt 5010 (5020 standart hisoblarga qo'shildi). Veb: kassada "Dollar
    bilan ($)" (kurs localStorage'da — oflayn), chekda dollar va qaytim, smena oynalarida dollar. Hisob — apps/web/src/shared/usd.ts.
+32. Hujjat faoliyati (054): doc_comments, doc_files (bytea bazada, 5 MB, do'konga 500 MB — storage_full; o'chirilsa mazmuni bo'shatiladi),
+   tarix — audit_log (entity + entity_id). Turlar: product, customer, supplier, sale, purchase, crm_contact, crm_order, project, quote,
+   employee (doc_check — jadval xaritasi). API /v1/docs/:entity/:id (+ /comments, /files); ruxsat turiga qarab — routes/docs.ts DOC_PERMS.
+   Fayl turi baytlardan (sniffMime: JPEG/PNG/WEBP/PDF/xlsx/docx), yuklab olish faqat attachment + nosniff. O'z izohi/faylini yoki
+   egasi/boshqaruvchi o'chiradi. Veb: shared/DocActivity.tsx (katta rasm brauzerda 1600 px gacha kichrayadi) — tovar, sotuv,
+   CRM kontakt, loyiha, taklif, xodim oynalarida.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

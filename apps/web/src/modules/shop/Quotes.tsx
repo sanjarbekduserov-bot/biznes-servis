@@ -5,6 +5,7 @@ import type { PaymentType, Product } from '@biznes/schemas';
 import { ApiError, api, post } from '../../shared/api/client';
 import { qty, som, somShort } from '../../shared/format';
 import { Empty, Kpi } from '../../shared/ui/kit';
+import { DocActivity } from '../../shared/DocActivity';
 
 // Tijorat takliflari (030): mijozga narx taklifi → chop etish / yuborish → qabul → sotuvga aylantirish.
 type Status = 'draft' | 'sent' | 'accepted' | 'rejected' | 'converted';
@@ -132,6 +133,7 @@ function QuoteSheet({ id, onClose, onEdit }: { id: string; onClose: () => void; 
               </div>
             )}
             {msg && <small className={msg.startsWith('Sotuv') ? 'muted' : 'error'}>{msg}</small>}
+            <DocActivity entity="quote" id={o.id} />
           </>
         )}
       </div>

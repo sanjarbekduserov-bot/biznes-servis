@@ -8,6 +8,7 @@ import { qty, som } from '../../shared/format';
 import { Empty, PageBar, Tabs } from '../../shared/ui/kit';
 import { ShiftHistory } from './Shift';
 import { isWeighed, weighedLabel } from './weight';
+import { DocActivity } from '../../shared/DocActivity';
 
 export const PAY_LABEL: Record<PaymentType, string> = { naqd: 'Naqd', karta: 'Karta', click_payme: 'Click', nasiya: 'Nasiya' };
 const WHOLE = new Set(['dona', 'quti']);
@@ -168,6 +169,7 @@ function SaleSheet({ id, onClose }: { id: string; onClose: () => void }) {
     onError: (e) => setError(e instanceof ApiError ? e.message : 'Xato'),
   });
   const d = s.data;
+  const canAll = can('sale.read_all');   // izoh va fayllar (054) — sotuvlarni ko'ra oladigan
   const canFix = can('sale.cancel') && d?.status === 'done';
   return (
     <div className="sheet" onClick={onClose}>
@@ -184,6 +186,7 @@ function SaleSheet({ id, onClose }: { id: string; onClose: () => void }) {
               {canFix && <button className="btn" onClick={() => setMode('return')}><Undo2 size={18} aria-hidden />Qaytarish</button>}
               {canFix && <button className="btn btn-danger" onClick={() => setMode('cancel')}><Ban size={18} aria-hidden />Bekor qilish</button>}
             </div>
+            {canAll && <DocActivity entity="sale" id={id} />}
           </>
         )}
         {d && mode !== 'view' && (
