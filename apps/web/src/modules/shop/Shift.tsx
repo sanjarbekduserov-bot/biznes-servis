@@ -11,7 +11,7 @@ import { useUsdRate } from './Variants';
 // Kassa smenasi (ERPNext: POS Opening/Closing Entry): ochishda kassadagi naqd, yopishda sanalgan naqd.
 interface Summary {
   opening_cash: number; sales: Record<string, number>; sales_count: number; payments: Record<string, number>;
-  cash_refunds: number; cash_expenses: number; expenses: number; expected_cash: number;
+  cash_refunds: number; cash_expenses: number; expenses: number; expected_cash: number; cash_landed?: number;
   usd_sales?: number; usd_sales_uzs?: number; opening_usd?: number; expected_usd?: number;   // 053: dollar kassa
 }
 interface Current { shift: { id: string; opened_at: string; opening_cash: number; summary: Summary } | null }
@@ -97,6 +97,7 @@ function Lines({ s }: { s: Summary }) {
     ['Qarz to\'lovi (naqd)', s.payments.naqd ?? 0],
     ['Qaytarilgan (naqd)', -s.cash_refunds],
     ['Xarajat (naqd)', -s.cash_expenses],
+    ['Kirim xarajati (naqd)', -(s.cash_landed ?? 0)],
     ['Dollar bilan olingan (so\'m qiymati)', -(s.usd_sales_uzs ?? 0)],
   ];
   return (

@@ -395,6 +395,12 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Bitta tovar qo'shing — qadamga belgi o'zi qo'yiladi, foiz oshadi
 - [ ] Demo do'konda (kod `demo`) lavha chiqmaydi, "Yo'riqnoma"da 100%
 
+**Kirim xarajati (kod `demo`)**
+- [ ] Kirim → o'ng tomonda "Kirimlar" (kunni tanlang) → qatordagi "+ Xarajat"
+- [ ] Yo'l haqi, summa yozing — pastda har tovar tannarxi qancha bo'lishi chiqadi; "Summasiga qarab" / "Soniga qarab" ni almashtiring
+- [ ] Saqlang — Tovarlarda kirim narxi oshgan; naqd bo'lsa smenada "Kirim xarajati (naqd)" ayiriladi
+- [ ] "Bekor" — eski tannarx qaytadi (tovar keyin sotilgan bo'lsa bekor bo'lmaydi)
+
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
 - [ ] Eski fayldan yuklash: shablonni yuklab oling, to'ldiring, "Tekshirish" → "Yuklash"

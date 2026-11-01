@@ -51,7 +51,7 @@ export async function productRoutes(app: FastifyInstance) {
               OR EXISTS (SELECT 1 FROM barcodes b2 WHERE b2.tenant_id = p.tenant_id AND b2.product_id = p.id AND b2.code = $1))
          AND ($2::text IS NULL OR p.category = $2)
          AND ($3::uuid IS NULL OR p.id > $3)
-         AND (NOT $5::boolean OR (p.min_stock > 0 AND p.stock <= p.min_stock))
+         AND (NOT $5::boolean OR (NOT p.has_variants AND p.min_stock > 0 AND p.stock <= p.min_stock))
          AND (NOT $6::boolean OR NOT p.has_variants)
        GROUP BY p.tenant_id, p.id, p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.min_stock, p.stock,
          p.last_buy_price, p.pack_unit, p.pack_size, p.pack_barcode, p.track_stock, p.duration_min, p.inn, p.manufacturer, p.dosage_form, p.rx,

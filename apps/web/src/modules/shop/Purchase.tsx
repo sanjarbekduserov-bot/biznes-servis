@@ -7,6 +7,7 @@ import { qty, som, somShort } from '../../shared/format';
 import { Avatar, Empty, toneOf } from '../../shared/ui/kit';
 import { useBarcodeScanner } from '../../shared/useBarcodeScanner';
 import { CameraScanner } from '../../shared/CameraScanner';
+import { LandedSheet } from './Landed';
 
 // pack — miqdor va narx qadoqda (quti) kiritiladi, saqlashda asosiy birlikka aylanadi; exp — yaroqlilik muddati
 interface Line { product: Product; qty: string; price: string; pack: boolean; exp: string }
@@ -29,8 +30,11 @@ export function Purchase() {
     queryFn: () => api<{ items: Product[] }>(`/v1/products?sellable=1&limit=10&q=${encodeURIComponent(q)}`),
   });
   const suppliers = useQuery({ queryKey: ['suppliers'], queryFn: () => api<{ id: string; name: string }[]>('/v1/suppliers') });
-  const today = useQuery({ queryKey: ['purchases-today'], queryFn: () =>
-    api<{ id: string; created_at: string; supplier: string; total: number; payment_type: string }[]>('/v1/purchases') });
+  // Kirimlar ro'yxati kun bo'yicha: xarajat ko'pincha kirimdan keyin ma'lum bo'ladi (058)
+  const [day, setDay] = useState(() => new Date().toLocaleDateString('sv-SE'));
+  const [landed, setLanded] = useState<{ id: string; supplier: string; total: number } | null>(null);
+  const today = useQuery({ queryKey: ['purchases-day', day], queryFn: () =>
+    api<{ id: string; created_at: string; supplier: string; total: number; payment_type: string; landed: number }[]>(`/v1/purchases?day=${day}`) });
 
   const addProduct = (p: Product) => {
     const pack = Boolean(p.scanned_pack && p.pack_size);
@@ -68,7 +72,7 @@ export function Purchase() {
       setMsg(`Kirim saqlandi: ${som(r.total)}`);
       setLastId(r.id);
       setLines([]); setSupplier(''); setPay('naqd');
-      for (const k of ['products', 'products-admin', 'purchases-today', 'suppliers']) void qc.invalidateQueries({ queryKey: [k] });
+      for (const k of ['products', 'products-admin', 'purchases-day', 'suppliers']) void qc.invalidateQueries({ queryKey: [k] });
     },
     onError: (e) => { setLastId(null); setMsg(e instanceof ApiError ? e.message : "Aloqa yo'q. Qayta bosing — kirim ikki marta yozilmaydi"); },
   });
@@ -153,19 +157,23 @@ export function Purchase() {
           {save.isPending ? 'Saqlanmoqda…' : 'Kirimni saqlash'}</button>
         {msg && <p role="status" className="banner" style={{ marginTop: 12 }}>{msg}
           {lastId && msg.startsWith('Kirim saqlandi') && <a className="btn btn-ghost" href={`#/yorliqlar?purchase=${lastId}`}>Yorliq chop etish</a>}</p>}
-        <div className="card-title" style={{ marginTop: 22 }}><h2>Bugungi kirimlar</h2>{todayTotal > 0 && <small className="num">{somShort(todayTotal)}</small>}</div>
-        {today.data?.length === 0 && <p className="muted" style={{ margin: 0 }}>Hali yo'q.</p>}
+        <div className="card-title" style={{ marginTop: 22 }}><h2>Kirimlar</h2>{todayTotal > 0 && <small className="num">{somShort(todayTotal)}</small>}</div>
+        <input type="date" className="input" aria-label="Kun" style={{ marginBottom: 8 }} value={day} max={new Date().toLocaleDateString('sv-SE')} onChange={(e) => e.target.value && setDay(e.target.value)} />
+        {today.data?.length === 0 && <p className="muted" style={{ margin: 0 }}>Bu kunda kirim yo'q.</p>}
         <div className="mini-list">
           {today.data?.map((p) => (
             <div key={p.id} className="who2">
               <Avatar name={p.supplier || '?'} size={34} />
               <span style={{ flex: 1 }}><b>{p.supplier || 'Yetkazib beruvchisiz'}</b>
                 <small>{new Date(p.created_at).toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', hour12: false })} · {PAY_LABEL[p.payment_type] ?? p.payment_type}</small></span>
-              <b className="num">{somShort(p.total)}</b>
+              <span style={{ textAlign: 'right' }}><b className="num">{somShort(p.total)}</b>
+                <button className="btn btn-ghost" style={{ display: 'block', minHeight: 30, padding: '2px 6px', fontSize: 13 }} onClick={() => setLanded(p)}>
+                  {p.landed > 0 ? `+${somShort(p.landed)} xarajat` : '+ Xarajat'}</button></span>
             </div>
           ))}
         </div>
       </aside>
+      {landed && <LandedSheet purchase={landed} onClose={() => setLanded(null)} />}
       {camera && <CameraScanner continuous={false} onCode={(c) => void byCode(c)} onClose={() => setCamera(false)} />}
     </div>
   );

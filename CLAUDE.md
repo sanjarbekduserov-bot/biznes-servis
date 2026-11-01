@@ -165,6 +165,11 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    optional qadamlar foizga kirmaydi. Bajarilgani ma'lumotdan: onboarding_status() (jadvalda yozuv bormi; yangi qadam qo'shsangiz kalitini
    shu ro'yxatga ham — stage34 tekshiradi, yo'li App.tsx da borligini onboarding.test.ts). GET /v1/onboarding, POST /v1/onboarding/hide
    (tenant.manage). Veb #/boshlash, har sahifa tepasida lavha (asosiy qadamlar tugagach yoki yashirilsa — yo'q), ro'yxatdan o'tgach shu yerga.
+36. Kirim xarajati (058, landed cost): landed_costs + landed_cost_lines (prev_price/new_price), landed_alloc — summa yoki miqdor bo'yicha
+   (yig'indi aniq), qoldiqdagi qism o'rtacha tannarxga (buy_price), sotilgani to_cogs. landed_add (idempotent), landed_cancel — keyin stock_moves yoki
+   yangi xarajat bo'lsa landed_has_moves. Provodka 'kirim_xarajati': Dt 2910 / Dt 9120, Kt kassa/hisob. Naqdi smenada cash_landed; to_cogs
+   sof foydaga — expenses_period by_category.kirim_xarajati. API /purchases/:id/landed (+ /preview), /landed/:id/cancel; /purchases da landed.
+   Veb: Kirim → kun tanlash, "+ Xarajat" (modules/shop/Landed.tsx).
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

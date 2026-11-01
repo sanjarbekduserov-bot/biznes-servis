@@ -104,7 +104,7 @@ export function Expenses() {
       {cats.length > 0 && (
         <div className="card" style={{ marginBottom: 12 }}>
           <dl className="cart-sum" style={{ marginTop: 0, fontSize: 15 }}>
-            {cats.map(([k, v]) => <Fragment key={k}><dt>{CATEGORY[k as ExpenseCategory]}</dt><dd className="num">{som(v ?? 0)}</dd></Fragment>)}
+            {cats.map(([k, v]) => <Fragment key={k}><dt>{k === 'kirim_xarajati' ? 'Kirim xarajati (sotilgan tovar)' : CATEGORY[k as ExpenseCategory]}</dt><dd className="num">{som(v ?? 0)}</dd></Fragment>)}
           </dl>
         </div>
       )}
