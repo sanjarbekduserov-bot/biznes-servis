@@ -161,6 +161,10 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    randomBytes(16) base64url, mijozga bitta faol, yangilash eskisini o'chiradi), ochiq GET /v1/public/debt/:token → public_debt_statement
    (SECURITY DEFINER, faqat app_system, mijoz telefonisiz), veb #/qarz/<token> kirishsiz. Veb: Qarzlar → qo'ng'iroqcha tugmasi
    (modules/shop/Remind.tsx), "Eslatilmagan" filtri (muddati o'tgan/yaqin, 3 kundan beri eslatilmagan); Sozlamalar → "Qarz eslatmasi".
+35. Boshlang'ich yo'riqnoma (057): qadamlar — @biznes/schemas ONBOARDING (modul bo'yicha), ONBOARDING_COMMON, onboardingSteps(modules);
+   optional qadamlar foizga kirmaydi. Bajarilgani ma'lumotdan: onboarding_status() (jadvalda yozuv bormi; yangi qadam qo'shsangiz kalitini
+   shu ro'yxatga ham — stage34 tekshiradi, yo'li App.tsx da borligini onboarding.test.ts). GET /v1/onboarding, POST /v1/onboarding/hide
+   (tenant.manage). Veb #/boshlash, har sahifa tepasida lavha (asosiy qadamlar tugagach yoki yashirilsa — yo'q), ro'yxatdan o'tgach shu yerga.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

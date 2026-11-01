@@ -53,6 +53,117 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   membership: { name: "A'zolik va abonementlar", about: "tariflar, a'zolar, abonement sotish, kirishda tashrif, muddati tugaganlar" },
   accounting: { name: 'Moliya-buxgalteriya', about: "hisoblar rejasi, provodkalar (amallardan avtomatik), oborot-saldo, balans, foyda-zarar" },
 };
+// Boshlang'ich yo'riqnoma (057): soha moduliga qarab qadamlar. key — bazadagi onboarding_status() kaliti (bajarilgani ma'lumotdan aniqlanadi),
+// path — o'tiladigan bo'lim. optional — foydali, lekin "tayyor" hisobiga kirmaydi.
+export interface OnboardingStep { key: string; title: string; hint: string; path: string; optional?: boolean }
+export const ONBOARDING: Partial<Record<ModuleId, OnboardingStep[]>> = {
+  shop: [
+    { key: 'products', title: "Tovarlarni qo'shing", hint: "Bittalab yoki Sozlamalar → «Eski fayldan yuklash» orqali hammasini birdan.", path: '#/tovarlar' },
+    { key: 'sales', title: 'Birinchi sotuvni qiling', hint: "Kassada tovarni tanlang yoki shtrix-kodni skanerlang, to'lov turini belgilab soting.", path: '#/kassa' },
+    { key: 'purchases', title: 'Kirim qiling', hint: "Ta'minotchidan kelgan tovarni yozing — qoldiq va tannarx o'zi hisoblanadi.", path: '#/kirim', optional: true },
+    { key: 'currency_rates', title: 'Dollar kursini kiriting', hint: "Tovarni dollarda olsangiz: kurs o'zgarganda narxlar o'zi yangilanadi.", path: '#/tovarlar', optional: true },
+    { key: 'pay_card', title: "To'lov kartasini yozing", hint: "Qarz eslatmasida mijozga karta raqamingiz ko'rinadi.", path: '#/sozlamalar', optional: true },
+  ],
+  staff: [{ key: 'employees', title: "Xodimlarni qo'shing", hint: 'Maoshi va ish vaqti bilan — davomat va oylik shundan hisoblanadi.', path: '#/xodimlar' }],
+  crm: [{ key: 'crm_contacts', title: "Birinchi mijozni qo'shing", hint: "Mijozlar va buyurtmalar doskasi bir joyda.", path: '#/crm', optional: true }],
+  restaurant: [
+    { key: 'rest_tables', title: "Zal va stollarni qo'shing", hint: 'Ofitsiant buyurtmani stol bo\'yicha oladi.', path: '#/zal' },
+    { key: 'recipe_items', title: 'Taomlarga retsept yozing', hint: "Tovar oynasida: sotilganda masalliq ombordan o'zi chiqadi.", path: '#/tovarlar', optional: true },
+  ],
+  services: [
+    { key: 'svc_masters', title: "Ustalarni qo'shing", hint: 'Ulushi bilan — daromad hisoboti shundan chiqadi.', path: '#/xizmat' },
+    { key: 'svc_orders', title: 'Birinchi navbat yoki buyurtma', hint: "Mijozni usta va vaqtga yozing.", path: '#/xizmat' },
+  ],
+  wholesale: [
+    { key: 'price_lists', title: 'Narx turlarini yarating', hint: 'Masalan: ulgurji, diler. Mijozga biriktiriladi.', path: '#/ulgurji' },
+    { key: 'ws_orders', title: 'Birinchi buyurtma', hint: "Buyurtma → yig'ish → yetkazish.", path: '#/ulgurji', optional: true },
+  ],
+  production: [
+    { key: 'prod_bom_items', title: 'Texnologik karta tuzing', hint: '1 dona mahsulotga qancha xom ashyo ketadi.', path: '#/ishlab-chiqarish' },
+    { key: 'prod_orders', title: 'Birinchi ishlab chiqarish buyurtmasi', hint: "Bajarilganda xom ashyo chiqadi, mahsulot kiradi, tannarx hisoblanadi.", path: '#/ishlab-chiqarish' },
+  ],
+  education: [
+    { key: 'edu_groups', title: 'Guruh oching', hint: "O'qituvchi, kunlar va oylik narx bilan.", path: '#/guruhlar' },
+    { key: 'edu_students', title: "O'quvchilarni qo'shing", hint: "Guruhga yozing — to'lov va qarz o'zi hisoblanadi.", path: '#/oquvchilar' },
+  ],
+  projects: [{ key: 'proj_projects', title: 'Birinchi loyihani oching', hint: 'Shartnoma, byudjet va muddat bilan.', path: '#/loyihalar' }],
+  bookkeeping: [{ key: 'bk_clients', title: "Mijoz korxonani qo'shing", hint: "Soliq rejimiga qarab hisobot kalendari o'zi tuziladi.", path: '#/korxonalar' }],
+  membership: [
+    { key: 'ms_plans', title: 'Tariflarni yarating', hint: 'Masalan: 1 oy, 3 oy, 12 tashrif.', path: '#/azolar' },
+    { key: 'ms_members', title: "A'zolarni qo'shing", hint: 'Karta kodi bilan — kirishda skaner qilinadi.', path: '#/azolar' },
+  ],
+  hotel: [
+    { key: 'hb_rooms', title: "Xonalarni qo'shing", hint: 'Turi va narxi bilan.', path: '#/mehmonxona' },
+    { key: 'hb_bookings', title: 'Birinchi bron', hint: 'Bandlik taxtasida ko\'rinadi.', path: '#/mehmonxona' },
+  ],
+  clinic: [
+    { key: 'cl_services', title: "Xizmatlarni qo'shing", hint: "Qabul turlari va narxlari.", path: '#/navbat' },
+    { key: 'cl_patients', title: "Bemorlarni qo'shing", hint: "Tibbiy yozuvlar bemor kartasida saqlanadi.", path: '#/bemorlar' },
+    { key: 'cl_appointments', title: 'Birinchi navbat', hint: 'Shifokor va vaqtni tanlang.', path: '#/navbat', optional: true },
+  ],
+  rental: [
+    { key: 'rt_units', title: "Obyektlarni qo'shing", hint: "Do'kon, ofis, xonadon.", path: '#/ijara' },
+    { key: 'rt_leases', title: 'Shartnoma tuzing', hint: "Oylik hisob o'zi yoziladi, qarzdorlar ko'rinadi.", path: '#/ijara' },
+  ],
+  delivery: [
+    { key: 'dl_zones', title: 'Hududlarni kiriting', hint: 'Yetkazish narxi va kuryer haqi bilan.', path: '#/yetkazish' },
+    { key: 'dl_orders', title: 'Birinchi buyurtma', hint: "Kuryerga biriktiring — puli hisoblanib boradi.", path: '#/yetkazish', optional: true },
+  ],
+  warranty: [{ key: 'sn_units', title: 'IMEI bilan kirim qiling', hint: "Qaysi telefon kimga sotilgani va kafolati ko'rinadi.", path: '#/imei', optional: true }],
+  fleet: [
+    { key: 'fl_vehicles', title: "Mashinalarni qo'shing", hint: 'Davlat raqami va haydovchisi bilan.', path: '#/transport' },
+    { key: 'fl_trips', title: 'Birinchi reys', hint: "Xarajat va to'lovlardan mashina foydasi chiqadi.", path: '#/transport' },
+  ],
+  events: [
+    { key: 'ev_halls', title: "Zallarni qo'shing", hint: "Sig'imi va narxi bilan.", path: '#/toyxona' },
+    { key: 'ev_menus', title: 'Menyularni yarating', hint: 'Kishi boshiga narx.', path: '#/toyxona' },
+    { key: 'ev_bookings', title: 'Birinchi bron', hint: "Kalendarda ko'rinadi, avansni yozing.", path: '#/toyxona', optional: true },
+  ],
+  travel: [
+    { key: 'tr_tours', title: 'Tur yarating', hint: 'Sana, joylar soni, narx va tannarx.', path: '#/turlar' },
+    { key: 'tr_bookings', title: 'Birinchi turist', hint: 'Pasport va to\'lov bilan.', path: '#/turlar', optional: true },
+  ],
+  maintenance: [
+    { key: 'mt_clients', title: "Mijozlarni qo'shing", hint: 'Xizmat ko\'rsatiladigan korxonalar.', path: '#/servis' },
+    { key: 'mt_contracts', title: 'Shartnoma tuzing', hint: "Tashriflar rejasi o'zi yaratiladi.", path: '#/servis' },
+  ],
+  installment: [{ key: 'in_contracts', title: 'Birinchi shartnoma', hint: "Ustama va muddat bilan — oylik jadval o'zi tuziladi.", path: '#/muddatli' }],
+  pawn: [{ key: 'pw_loans', title: 'Birinchi garov', hint: 'Baho, qarz va foiz bilan.', path: '#/lombard' }],
+  farm: [
+    { key: 'fm_fields', title: "Dalalarni qo'shing", hint: 'Maydoni (ga) bilan.', path: '#/fermer' },
+    { key: 'fm_seasons', title: 'Mavsum oching', hint: 'Ekin va yil; xarajat, hosil va sotuvni shu mavsumga yozasiz.', path: '#/fermer' },
+  ],
+  carwash: [
+    { key: 'cw_boxes', title: "Bokslarni qo'shing", hint: 'Nechta mashina bir vaqtda yuviladi.', path: '#/moyka' },
+    { key: 'cw_services', title: 'Xizmat narxlarini kiriting', hint: 'Kuzov, kompleks, salon.', path: '#/moyka' },
+    { key: 'cw_orders', title: 'Birinchi mashina', hint: 'Davlat raqamini yozing — mashina kartasi o\'zi ochiladi.', path: '#/moyka', optional: true },
+  ],
+  hoa: [
+    { key: 'hoa_units', title: "Xonadonlarni qo'shing", hint: 'Maydoni va yashovchilar soni bilan.', path: '#/tsj' },
+    { key: 'hoa_tariffs', title: 'Tariflarni kiriting', hint: "Oylik badal shundan hisoblanadi.", path: '#/tsj' },
+  ],
+  laundry: [
+    { key: 'ld_prices', title: 'Narxlarni kiriting', hint: 'Dona, m² yoki kg bo\'yicha.', path: '#/kiryuvish' },
+    { key: 'ld_orders', title: 'Birinchi qabul', hint: 'Chipta raqami va tayyor bo\'lish kuni o\'zi chiqadi.', path: '#/kiryuvish', optional: true },
+  ],
+  accounting: [
+    { key: 'acc_entries', title: "Boshlang'ich qoldiqlarni kiriting", hint: "Provodkalar jurnalida; sotuv va kirim provodkalari o'zi yoziladi.", path: '#/jurnal', optional: true },
+    { key: 'fa_assets', title: "Asosiy vositalarni qo'shing", hint: "Eskirish har oy o'zi hisoblanadi.", path: '#/vositalar', optional: true },
+  ],
+};
+// Har qanday do'konga
+export const ONBOARDING_COMMON: OnboardingStep[] = [
+  { key: 'users_more', title: "Xodimlarga kirish bering", hint: 'Sozlamalar → Foydalanuvchilar: kassir, boshqaruvchi — har biri o\'z PIN kodi bilan.', path: '#/sozlamalar', optional: true },
+  { key: 'telegram_chats', title: 'Telegram hisobotni ulang', hint: 'Har kuni kechqurun savdo hisoboti va qarzdorlar telefoningizga keladi.', path: '#/sozlamalar', optional: true },
+];
+// Do'kon modullari uchun qadamlar: modul tartibida, oxirida umumiylari
+export function onboardingSteps(modules: readonly string[]): (OnboardingStep & { module: string })[] {
+  const out: (OnboardingStep & { module: string })[] = [];
+  const ids = MODULE_IDS.filter((m) => modules.includes(m));
+  for (const m of ids) for (const st of ONBOARDING[m] ?? []) out.push({ ...st, module: MODULES[m].name });
+  for (const st of ONBOARDING_COMMON) out.push({ ...st, module: 'Umumiy' });
+  return out;
+}
 // Soha shabloni: yangi do'kon yaratilganda soha tanlanadi — modullar avtomatik
 export const INDUSTRIES = {
   shop: { name: "Do'kon, minimarket", modules: ['shop', 'staff', 'crm'] },

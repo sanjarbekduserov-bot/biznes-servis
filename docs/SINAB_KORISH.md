@@ -389,6 +389,12 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] "Mijoz sahifasi" — mijoz ko'radigan sahifa: qarz, muddat, xaridlar, to'lovlar, karta va "Nusxa" tugmasi
 - [ ] "Havolani yangilash" — eski havola endi ochilmaydi
 
+**Boshlang'ich yo'riqnoma**
+- [ ] Kirish sahifasi → "Yangi do'kon ochish": soha tanlab do'kon oching — darhol "Yo'riqnoma" ochiladi, 0%
+- [ ] Har sahifa tepasida "Boshlash: 0/… Keyingi qadam" lavhasi; X bilan yashiriladi, "Yo'riqnoma" bo'limidan qayta yoqiladi
+- [ ] Bitta tovar qo'shing — qadamga belgi o'zi qo'yiladi, foiz oshadi
+- [ ] Demo do'konda (kod `demo`) lavha chiqmaydi, "Yo'riqnoma"da 100%
+
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
 - [ ] Eski fayldan yuklash: shablonni yuklab oling, to'ldiring, "Tekshirish" → "Yuklash"

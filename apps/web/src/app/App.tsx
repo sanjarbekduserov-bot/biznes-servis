@@ -1,8 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BedDouble, Bike, BookOpen, Boxes, Building, CalendarOff, DoorOpen, Hospital, Stethoscope, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Smartphone, Truck, PartyPopper, Plane, Wrench, CalendarClock, Gem, Sprout, Undo2, Hourglass, ScanBarcode, Car, Home, Shirt, Users, WifiOff, type LucideIcon,
-} from 'lucide-react';
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BedDouble, Bike, BookOpen, Boxes, Building, CalendarOff, DoorOpen, Hospital, Stethoscope, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Smartphone, Truck, PartyPopper, Plane, Wrench, CalendarClock, Gem, Sprout, Undo2, Hourglass, ScanBarcode, Car, Home, Shirt, Users, WifiOff, type LucideIcon, Rocket } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
 import { useQueryClient } from '@tanstack/react-query';
@@ -68,6 +67,7 @@ import { daysLeft, useTenant } from '../shared/tenant';
 import { AdminApp } from '../modules/admin/Admin';
 import { BranchPicker } from '../modules/settings/Branches';
 import { GlobalSearch, Notifications } from './Topbar';
+import { Onboarding, OnboardingBanner } from '../modules/onboarding/Onboarding';
 
 // Oddiy hash-marshrutlash (TZ 4.1 dagi TanStack Router'ga keyinroq o'tiladi).
 // module — do'konda yoqilgan bo'lsa ko'rinadi (tenants.modules).
@@ -143,6 +143,7 @@ const ROUTES: Route[] = [
   { path: '#/hisoblar', title: 'Hisoblar rejasi', short: 'Hisoblar', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: ListTree, el: <AccAccounts /> },
   { path: '#/vositalar', title: 'Asosiy vositalar', short: 'Vositalar', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: Boxes, el: <AccAssets /> },
   { path: '#/byudjet', title: 'Byudjet', short: 'Byudjet', perm: 'accounting.read', module: 'accounting', group: 'Moliya', icon: Target, el: <AccBudget /> },
+  { path: '#/boshlash', title: "Yo'riqnoma", short: "Yo'riqnoma", perm: 'tenant.manage', group: 'Boshqaruv', icon: Rocket, el: <Onboarding /> },
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
@@ -228,6 +229,7 @@ export function App() {
         {tenant.data?.status === 'active' && left !== null && left <= 3 && can('billing.manage') && (
           <div className="banner" role="status">{left >= 0 ? `Obuna ${left} kundan keyin tugaydi.` : `Obuna ${-left} kun oldin tugagan: ${7 + left} kundan keyin faqat ko'rish rejimi.`} <a href="#/obuna">Uzaytirish</a></div>
         )}
+        {online && !offline && can('tenant.manage') && hash !== '#/boshlash' && <OnboardingBanner />}
         {route ? <Fragment key={fullHash}>{route.el}</Fragment> : many && hash === '#/menyu'
           ? <Menu routes={allowed} name={user.name} role={ROLE_NAMES[user.role] ?? user.role} onLogout={logout} />
           : <p>Sizga ochiq bo'lim yo'q.</p>}

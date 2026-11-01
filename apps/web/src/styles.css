@@ -1166,3 +1166,16 @@ kbd, .sb-kbd { font-family: var(--font); font-size: 11.5px; font-weight: 600; co
 /* Qarz eslatmasi (056) */
 .remind-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 6px; }
 @media (max-width: 480px) { .remind-actions { grid-template-columns: 1fr 1fr; } }
+
+/* Boshlang'ich yo'riqnoma (057) */
+.onb-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.onb-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.onb-head-text { flex: 1 1 200px; min-width: 0; }
+.onb-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.onb-steps li { display: flex; align-items: center; gap: 10px; }
+.onb-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.onb-steps .btn, .onb-steps .pill { flex: none; }
+.onb-text small { display: block; }
+.onb-mark { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted, inherit); }
+.onb-steps li.done .onb-mark { background: var(--success); color: #fff; }
+.onb-steps li.done .onb-text b { color: var(--muted, inherit); font-weight: 500; }

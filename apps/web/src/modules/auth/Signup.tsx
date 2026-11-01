@@ -41,7 +41,7 @@ export function Signup() {
       const r = await post<{ tenant: string }>('/v1/signup', parsed.data);
       const auth = await post<AuthResult>('/v1/auth/pin', { tenant: r.tenant, phone: parsed.data.owner.phone, pin: f.pin, device_id: deviceId(), device_name: deviceName() });
       try { localStorage.setItem(LAST_TENANT, r.tenant); } catch { /* shaxsiy rejim */ }
-      location.hash = '#/';
+      location.hash = '#/boshlash';   // yangi do'kon — yo'riqnomadan boshlaydi
       setAuth(auth);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Server bilan aloqa yo'q");
