@@ -174,6 +174,7 @@ Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q. Ustuvorlik: **P1** — O'zbekiston
 
 ## 4. Bajarilgan
 
+- 2026-11-01: Excel eksport (tovarlar, sotuvlar, qarzlar, xarajatlar, qarz muddati, oylik, CRM mijozlar), tovar va sotuv filtrlari (055).
 - 2026-11-01: Hujjat tarixi, izohlar va fayl biriktirish (054): tovar, sotuv, CRM, loyiha, taklif, xodim kartalarida.
 - 2026-11-01: Dollar kassa (053): naqd to'lovda dollar, qaytim so'mda, smenada dollar alohida sanaladi, valyuta kassasi provodkasi (5020).
 - 2026-11-01: Tovar variantlari (rang/o'lcham, shablon → birikmalar) va dollar narx (kunlik kurs, avtomatik qayta narxlash, yaxlitlash) — 052. Navbatda: dollar kassa (to'lov dollarda), QQS hisob-faktura.

@@ -5,6 +5,7 @@ import { AlertTriangle, CalendarClock, Phone, Search, Users, Wallet } from 'luci
 import { phoneFmt, som, somShort } from '../../shared/format';
 import { Avatar, Empty, Kpi, PageBar, Tabs } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
+import { ExportButton } from '../../shared/ui/ExportButton';
 
 interface Debt { customer_id?: string; supplier_id?: string; name: string; phone: string | null;
   balance: number; due_date: string | null; days_left: number | null; total?: number; paid?: number }
@@ -57,6 +58,12 @@ export function Debts() {
           <button key={f} className="btn chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
             {{ all: 'Hammasi', over: "Muddati o'tgan", soon: 'Yaqinlashgan' }[f]}</button>
         ))}
+        <ExportButton file={tab === 'in' ? 'qarzdorlar' : 'taminotchilarga_qarz'} sheet={tab === 'in' ? 'Qarzdorlar' : "Ta'minotchilarga qarz"} load={() => ({
+          cols: [{ title: tab === 'in' ? 'Mijoz' : "Ta'minotchi", width: 30 }, { title: 'Telefon', width: 16 }, { title: 'Qarz', type: 'money' as const },
+            { title: 'Muddat', type: 'date' as const }, { title: 'Holat', width: 22 }],
+          rows: list.map((d) => [d.name, d.phone, d.balance, d.due_date,
+            d.days_left === null ? 'Muddatsiz' : d.days_left < 0 ? `Muddati o'tdi · ${-d.days_left} kun` : `${d.days_left} kun qoldi`]),
+        })} />
       </div>
       {q.data && list.length === 0 && <Empty icon={Wallet} title={all.length ? 'Bu filtrda qarz yo\'q' : "Qarz yo'q"}>{all.length ? '' : tab === 'in' ? "Nasiya sotuvlar shu yerda ko'rinadi." : "Nasiyaga olingan kirimlar shu yerda ko'rinadi."}</Empty>}
 

@@ -9,6 +9,7 @@ import { Empty, PageBar, Tabs } from '../../shared/ui/kit';
 import { ShiftHistory } from './Shift';
 import { isWeighed, weighedLabel } from './weight';
 import { DocActivity } from '../../shared/DocActivity';
+import { ExportButton } from '../../shared/ui/ExportButton';
 
 export const PAY_LABEL: Record<PaymentType, string> = { naqd: 'Naqd', karta: 'Karta', click_payme: 'Click', nasiya: 'Nasiya' };
 const WHOLE = new Set(['dona', 'quti']);
@@ -107,15 +108,39 @@ function SalesList() {
     initialPageParam: '',
     getNextPageParam: (last) => (last.length === 50 ? last.at(-1)!.id : undefined),
   });
-  const rows = q.data?.pages.flat() ?? [];
+  const [pf, setPf] = useState<PaymentType | 'cancelled' | ''>('');
+  const match = (s: SaleRow) => (pf === '' ? true : pf === 'cancelled' ? s.status === 'cancelled' : s.status === 'done' && s.payment_type === pf);
+  const rows = (q.data?.pages.flat() ?? []).filter(match);
   const done = rows.filter((s) => s.status === 'done');
   const sum = done.reduce((s, r) => s + r.total, 0);
+  const exportRows = async () => {
+    const all: SaleRow[] = [];
+    let before = '';
+    for (;;) {
+      const page = await api<SaleRow[]>(`/v1/sales?day=${day}&limit=50${before ? `&before=${before}` : ''}`);
+      all.push(...page);
+      if (page.length < 50 || all.length >= 5000) break;
+      before = page.at(-1)!.id;
+    }
+    return {
+      cols: [{ title: 'Vaqt', width: 8 }, { title: 'Chek №', width: 11 }, { title: 'Kassir' }, { title: 'Mijoz' }, { title: "To'lov", width: 10 },
+        { title: 'Chegirma', type: 'money' as const }, { title: 'Qaytarilgan', type: 'money' as const }, { title: 'Jami', type: 'money' as const }, { title: 'Holat', width: 10 }],
+      rows: all.filter(match).map((s) => [time(s.created_at), s.id.slice(-8).toUpperCase(), s.cashier_name, s.customer_name, PAY_LABEL[s.payment_type],
+        s.discount || null, s.returned || null, s.status === 'done' ? s.total : null, s.status === 'done' ? 'Sotildi' : 'Bekor']),
+    };
+  };
   return (
     <>
       <PageBar actions={<input type="date" className="input" aria-label="Kun" value={day} max={todayIso()}
         onChange={(e) => e.target.value && setDay(e.target.value)} />}>
         <span className="muted">{done.length} ta sotuv · <b className="num">{som(sum)}</b>{q.hasNextPage ? ' (yana bor)' : ''}</span>
       </PageBar>
+      <div className="toolbar">
+        {([['', 'Hammasi'], ['naqd', 'Naqd'], ['karta', 'Karta'], ['click_payme', 'Click'], ['nasiya', 'Nasiya'], ['cancelled', 'Bekor']] as const).map(([k, l]) => (
+          <button key={k} className="btn chip" aria-pressed={pf === k} onClick={() => setPf(k)}>{l}</button>
+        ))}
+        <ExportButton file={`sotuvlar_${day}`} sheet={`Sotuvlar ${day}`} load={exportRows} />
+      </div>
       {q.isLoading && <div className="card"><div className="skeleton" style={{ height: 160 }} /></div>}
       {q.error && <p className="error">{(q.error as Error).message}</p>}
       {q.data && rows.length === 0 && <Empty icon={ReceiptText} title="Bu kunda sotuv yo'q" />}

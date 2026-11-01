@@ -15,6 +15,7 @@ import { ServiceInfo } from '../services/ServiceInfo';
 import { DrugInfoEditor } from '../pharmacy/DrugInfo';
 import { UsdPriceField, UsdRateButton, VariantsPanel } from './Variants';
 import { DocActivity } from '../../shared/DocActivity';
+import { ExportButton } from '../../shared/ui/ExportButton';
 
 const UNITS = ['dona', 'kg', 'litr', 'metr', 'quti'] as const;
 type Form = { code: string; name: string; category: string; unit: (typeof UNITS)[number]; buy_price: string;
@@ -32,6 +33,8 @@ export function Products() {
   const params = new URLSearchParams(location.hash.split('?')[1]);
   const [q, setQ] = useState(params.get('q') ?? '');
   const [low, setLow] = useState(params.get('low') === '1');
+  const [out, setOut] = useState(false);   // qoldig'i tugagan (0 va kam)
+  const [sort, setSort] = useState<'name' | 'stock' | 'price' | 'margin' | 'value'>('name');
   const [expiry, setExpiry] = useState(params.get('expiry') === '1');
   const exp = useQuery({ queryKey: ['expiring', 30], queryFn: () => api<Expiring[]>('/v1/products/expiring?days=30') });
   const [edit, setEdit] = useState<Product | 'new' | null>(null);
@@ -52,8 +55,30 @@ export function Products() {
   const lowN = everything.filter((p) => !p.has_variants && p.stock <= p.min_stock).length;
   const value = everything.reduce((s, p) => s + Math.max(0, p.stock) * p.buy_price, 0);
   const sellValue = everything.reduce((s, p) => s + Math.max(0, p.stock) * p.sell_price, 0);
-  const items = (list.data?.items ?? []).filter((p) => !cat || p.category === cat);
   const margin = (p: Product) => (p.sell_price > 0 ? Math.round(((p.sell_price - p.buy_price) / p.sell_price) * 100) : 0);
+  const SORTS = { name: (a: Product, b: Product) => a.name.localeCompare(b.name), stock: (a: Product, b: Product) => a.stock - b.stock,
+    price: (a: Product, b: Product) => b.sell_price - a.sell_price, margin: (a: Product, b: Product) => margin(a) - margin(b),
+    value: (a: Product, b: Product) => b.stock * b.buy_price - a.stock * a.buy_price };
+  const pick = (p: Product) => (!cat || p.category === cat) && (!out || (!p.has_variants && p.stock <= 0));
+  const items = (list.data?.items ?? []).filter(pick).sort(SORTS[sort]);
+  // Excel: shu filtrdagi barcha tovarlar (100 tadan sahifalab, 5000 gacha)
+  const exportRows = async () => {
+    const all: Product[] = [];
+    let cursor: string | null = null;
+    do {
+      type Page = { items: Product[]; next_cursor: string | null };
+      const r: Page = await api<Page>(`/v1/products?limit=100${q ? `&q=${encodeURIComponent(q)}` : ''}${low ? '&low=1' : ''}${cursor ? `&cursor=${cursor}` : ''}`);
+      all.push(...r.items); cursor = r.next_cursor;
+    } while (cursor && all.length < 5000);
+    return {
+      cols: [{ title: 'Kod', width: 12 }, { title: 'Nomi', width: 34 }, { title: 'Kategoriya' }, { title: "O'lchov", width: 9 },
+        { title: 'Kirim narxi', type: 'money' as const }, { title: 'Sotuv narxi', type: 'money' as const }, { title: 'Narx ($)', type: 'number' as const, width: 10 },
+        { title: 'Marja %', type: 'number' as const, width: 9 }, { title: 'Qoldiq', type: 'number' as const, width: 10 }, { title: 'Min. qoldiq', type: 'number' as const, width: 11 },
+        { title: 'Ombordagi summa', type: 'money' as const }, { title: 'Shtrix-kodlar', width: 30 }],
+      rows: all.filter(pick).sort(SORTS[sort]).map((p) => [p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.usd_price ?? null,
+        margin(p), p.has_variants ? null : p.stock, p.min_stock, p.has_variants ? null : Math.max(0, p.stock) * p.buy_price, p.barcodes.join(', ')]),
+    };
+  };
 
   return (
     <div>
@@ -67,6 +92,12 @@ export function Products() {
         <label className="search"><Search size={18} aria-hidden />
           <input className="input" placeholder="Nomi, kodi yoki shtrix-kod" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Qidirish" /></label>
         <button className="btn chip" aria-pressed={low} onClick={() => setLow(!low)}><PackageOpen size={16} aria-hidden />Kam qolgan</button>
+        <button className="btn chip" aria-pressed={out} onClick={() => setOut(!out)}>Tugagan</button>
+        <select className="input" style={{ width: 'auto' }} aria-label="Saralash" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+          <option value="name">Nomi bo'yicha</option><option value="stock">Qoldiq (kamdan)</option><option value="price">Narx (qimmatdan)</option>
+          <option value="margin">Marja (pastdan)</option><option value="value">Ombordagi summa</option>
+        </select>
+        <ExportButton file="tovarlar" sheet="Tovarlar" load={exportRows} />
         <button className="btn chip" aria-pressed={expiry} onClick={() => setExpiry(!expiry)}><CalendarClock size={16} aria-hidden />Muddati
           {(exp.data?.length ?? 0) > 0 && <span className="badge badge-warn">{exp.data!.length}</span>}</button>
         <UsdRateButton canWrite={canWrite} />
@@ -97,7 +128,7 @@ export function Products() {
       {needBranch && <p className="banner">Qoldiq — barcha filiallar jami. Sanoq va ko'chirish uchun yuqorida filialni tanlang.</p>}
       {list.isError && <p className="error">Yuklanmadi.</p>}
       {list.data && items.length === 0 && (
-        <Empty icon={Package} title={q || low || cat ? 'Topilmadi' : "Hali tovar yo'q"}>{q || low || cat ? "Filtrni o'zgartirib ko'ring." : "Birinchi tovarni qo'shing yoki Sozlamalar → Eski fayldan yuklang."}</Empty>
+        <Empty icon={Package} title={q || low || cat || out ? 'Topilmadi' : "Hali tovar yo'q"}>{q || low || cat || out ? "Filtrni o'zgartirib ko'ring." : "Birinchi tovarni qo'shing yoki Sozlamalar → Eski fayldan yuklang."}</Empty>
       )}
 
       <div className="list only-mobile">

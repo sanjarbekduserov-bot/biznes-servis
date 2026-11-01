@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../../shared/api/client';
 import { som, somShort } from '../../shared/format';
 import { Empty, Kpi } from '../../shared/ui/kit';
+import { ExportButton } from '../../shared/ui/ExportButton';
 
 // Qarzdorlik muddati (051, ERPNext Accounts Receivable / Payable Ageing): qarz necha kundan beri turibdi.
 // To'lovlar eng eski qarzni birinchi yopadi. Mijozlar (bizga qarz) va ta'minotchilar (bizning qarz).
@@ -20,6 +21,12 @@ export function Aging() {
       <div className="toolbar" style={{ marginBottom: 12 }}>
         <button className="btn chip" aria-pressed={kind === 'ar'} onClick={() => setKind('ar')}>Mijozlar qarzi (bizga)</button>
         <button className="btn chip" aria-pressed={kind === 'ap'} onClick={() => setKind('ap')}>Ta'minotchilarga qarzimiz</button>
+        {q.data && q.data.rows.length > 0 && <ExportButton file={kind === 'ar' ? 'qarz_muddati_mijozlar' : 'qarz_muddati_taminotchilar'} sheet="Qarzdorlik muddati" load={() => ({
+          cols: [{ title: kind === 'ar' ? 'Mijoz' : "Ta'minotchi", width: 30 }, { title: 'Telefon', width: 16 }, { title: 'Jami', type: 'money' as const },
+            { title: '0–30 kun', type: 'money' as const }, { title: '31–60', type: 'money' as const }, { title: '61–90', type: 'money' as const },
+            { title: '90+', type: 'money' as const }, { title: "Muddati o'tgan", type: 'money' as const }, { title: 'Eng eskisi', type: 'date' as const }],
+          rows: q.data!.rows.map((r) => [r.name, r.phone, r.total, r.d0_30 || null, r.d31_60 || null, r.d61_90 || null, r.d90 || null, r.overdue || null, r.oldest]),
+        })} />}
       </div>
       <div className="kpis2">
         <Kpi icon={Hourglass} tone="info" label="Jami qarz" value={s ? somShort(s.total) : '—'} hint={q.data ? `${q.data.rows.length} ta ${kind === 'ar' ? 'mijoz' : "ta'minotchi"}` : undefined} />

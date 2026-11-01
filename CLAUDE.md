@@ -150,6 +150,10 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    Fayl turi baytlardan (sniffMime: JPEG/PNG/WEBP/PDF/xlsx/docx), yuklab olish faqat attachment + nosniff. O'z izohi/faylini yoki
    egasi/boshqaruvchi o'chiradi. Veb: shared/DocActivity.tsx (katta rasm brauzerda 1600 px gacha kichrayadi) — tovar, sotuv,
    CRM kontakt, loyiha, taklif, xodim oynalarida.
+33. Excel eksport (055, faqat veb): apps/web/src/shared/xlsx.ts — kutubxonasiz .xlsx (siqilmagan ZIP + CRC32, inlineStr, pul "#,##0",
+   sana Excel seriyasi, qotirilgan sarlavha, avtofiltr; openpyxl bilan tekshirilgan), shared/ui/ExportButton.tsx. Tugma: Tovarlar
+   (joriy filtr, barcha sahifalar; + "Tugagan" filtri va saralash), Sotuvlar (+ to'lov turi / bekor filtri), Qarzlar, Xarajatlar,
+   Qarzdorlik muddati, Oylik, CRM mijozlar. Fayl nomida sana bo'lmasa bugungi sana qo'shiladi.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

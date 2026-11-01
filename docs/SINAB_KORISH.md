@@ -375,6 +375,12 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Kassir bilan kiring: o'z izohini o'chira oladi, egasinikini — yo'q
 - [ ] Shu panel sotuv (Sotuvlar → chek), CRM mijoz, loyiha, tijorat taklifi va xodim oynalarida ham bor
 
+**Excel va filtrlar (kod `demo`)**
+- [ ] Tovarlar → "Saralash" (qoldiq, narx, marja, ombordagi summa) va "Tugagan" filtri
+- [ ] "Excel" tugmasi — fayl yuklanadi; Excel'da oching: sarlavha qotirilgan, filtr tugmalari bor, narxlar "1 234 567" ko'rinishida
+- [ ] Sotuvlar → "Naqd", "Karta", "Nasiya", "Bekor" filtrlari va "Excel" (tanlangan kun)
+- [ ] Qarzlar, Xarajatlar, Qarzdorlik muddati, Xodimlar → Oylik, CRM → Mijozlar — har birida "Excel"
+
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
 - [ ] Eski fayldan yuklash: shablonni yuklab oling, to'ldiring, "Tekshirish" → "Yuklash"

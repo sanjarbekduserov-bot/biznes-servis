@@ -11,6 +11,7 @@ import { useAuth } from '../../shared/auth';
 import { markAttendance } from '../../shared/offline/attendance';
 import { SALARY_TYPES, monthLabel, monthStart, shiftMonth, time } from './format';
 import { DocActivity } from '../../shared/DocActivity';
+import { ExportButton } from '../../shared/ui/ExportButton';
 
 interface Employee { id: string; name: string; phone: string | null; position: string; user_id: string | null;
   salary_type: 'monthly' | 'daily' | 'hourly'; salary_amount: number; work_start: string; status: 'active' | 'fired';
@@ -362,6 +363,13 @@ function Payroll() {
         <button className="btn btn-icon" aria-label="Oldingi oy" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={20} /></button>
         <strong>{monthLabel(month)}</strong>
         <button className="btn btn-icon" aria-label="Keyingi oy" disabled={isCurrent} onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={20} /></button>
+        {rows.length > 0 && <ExportButton file={`oylik_${month.slice(0, 7)}`} sheet={`Oylik ${month.slice(0, 7)}`} load={() => ({
+          cols: [{ title: 'Xodim', width: 26 }, { title: 'Lavozim', width: 18 }, { title: 'Kun', type: 'number' as const, width: 7 },
+            { title: 'Soat', type: 'number' as const, width: 7 }, { title: 'Kechikkan kun', type: 'number' as const, width: 9 },
+            { title: 'Hisoblandi', type: 'money' as const }, { title: 'Bonus', type: 'money' as const }, { title: 'Jarima', type: 'money' as const },
+            { title: 'Avans', type: 'money' as const }, { title: 'Berildi', type: 'money' as const }, { title: 'Berilishi kerak', type: 'money' as const }],
+          rows: rows.map((r) => [r.name, r.position, r.days, r.hours, r.late_days, r.earned, r.bonus || null, r.fine || null, r.advance || null, r.paid || null, r.to_pay]),
+        })} />}
       </div>
       <div className="kpis2">
         <Kpi icon={Calculator} tone="info" label="Hisoblandi" value={somShort(sum((r) => r.earned + r.bonus))} hint={`bonus ${somShort(sum((r) => r.bonus))}`} />

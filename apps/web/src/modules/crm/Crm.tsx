@@ -10,6 +10,7 @@ import { phoneFmt, som, somShort } from '../../shared/format';
 import { useAuth } from '../../shared/auth';
 import { Avatar, Empty, Kpi, PageBar, Tabs, type Tone } from '../../shared/ui/kit';
 import { DocActivity } from '../../shared/DocActivity';
+import { ExportButton } from '../../shared/ui/ExportButton';
 
 export const STAGES: { id: CrmStage; title: string; tone: Tone }[] = [
   { id: 'new', title: 'Yangi', tone: 'info' }, { id: 'contacted', title: 'Gaplashildi', tone: 'violet' },
@@ -315,6 +316,11 @@ function Contacts({ open }: { open: (id: string) => void }) {
       <div className="toolbar">
         <label className="search"><Search size={18} aria-hidden />
           <input className="input" placeholder="Ism, telefon yoki kompaniya" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Mijoz qidirish" /></label>
+        {items.length > 0 && <ExportButton file="crm_mijozlar" sheet="Mijozlar" load={() => ({
+          cols: [{ title: 'Ism', width: 26 }, { title: 'Telefon', width: 16 }, { title: 'Kompaniya', width: 22 }, { title: 'Manba', width: 14 },
+            { title: 'Ochiq buyurtma', type: 'number' as const, width: 10 }, { title: "Qo'shilgan", type: 'date' as const }, { title: 'Izoh', width: 36 }],
+          rows: items.map((c) => [c.name, c.phone, c.company, c.source, c.open_orders, c.created_at, c.note]),
+        })} />}
       </div>
       {q.data && items.length === 0 && <Empty icon={Users} title={search ? 'Mijoz topilmadi' : "Hali mijoz yo'q"}>{search ? 'Boshqa so\'z bilan qidirib ko\'ring.' : '"Mijoz" tugmasi bilan qo\'shing.'}</Empty>}
       {/* Telefon */}

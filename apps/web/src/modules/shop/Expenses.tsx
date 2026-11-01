@@ -7,6 +7,7 @@ import { useAuth } from '../../shared/auth';
 import { useTenant } from '../../shared/tenant';
 import { som } from '../../shared/format';
 import { Empty, PageBar } from '../../shared/ui/kit';
+import { ExportButton } from '../../shared/ui/ExportButton';
 
 export const CATEGORY: Record<ExpenseCategory, string> = {
   ijara: 'Ijara', kommunal: 'Kommunal', maosh: 'Maosh', transport: 'Transport', soliq: 'Soliq', xojalik: "Xo'jalik", boshqa: 'Boshqa',
@@ -91,6 +92,11 @@ export function Expenses() {
     <>
       <PageBar actions={<>
         <input type="month" className="input" aria-label="Oy" value={month} max={thisMonth()} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+        <ExportButton file={`xarajatlar_${month}`} sheet={`Xarajatlar ${month}`} load={() => ({
+          cols: [{ title: 'Sana', type: 'date' as const }, { title: 'Turi' }, { title: 'Summa', type: 'money' as const }, { title: "To'lov", width: 10 },
+            { title: 'Izoh', width: 36 }, { title: 'Kim', width: 18 }],
+          rows: active.map((e) => [e.day, CATEGORY[e.category], e.amount, e.method, e.note, (e as { user_name?: string }).user_name ?? '']),
+        })} />
         <button className="btn btn-primary" onClick={() => setAdding(true)}><Plus size={18} aria-hidden />Xarajat</button>
       </>}>
         <span className="muted">Jami: <b className="num">{som(total)}</b></span>
