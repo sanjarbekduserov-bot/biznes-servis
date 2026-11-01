@@ -47,6 +47,8 @@ export const PERMISSIONS = [
   'installment.manage', 'installment.pay', 'pawn.manage', 'farm.manage',
   // avtoyuvish (047), TSJ (048), kir yuvish (049): qabul (kassir) va boshqaruv
   'carwash.desk', 'carwash.manage', 'hoa.manage', 'laundry.desk', 'laundry.manage',
+  // soatlik klub (059), avtoturargoh (060), bog'cha (061)
+  'timeclub.desk', 'timeclub.manage', 'parking.desk', 'parking.manage', 'kindergarten.manage', 'kindergarten.pay', 'kindergarten.teach',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -54,14 +56,14 @@ const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   owner: PERMISSIONS,
   // Boshqaruvchi: egasidek, lekin obuna va do'kon sozlamalarisiz (TZ 2.2)
   manager: PERMISSIONS.filter((p) => p !== 'tenant.manage' && p !== 'billing.manage'),
-  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order', 'wholesale.order', 'education.payment', 'membership.desk', 'delivery.manage', 'warranty.desk', 'installment.pay', 'carwash.desk', 'laundry.desk'],
+  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order', 'wholesale.order', 'education.payment', 'membership.desk', 'delivery.manage', 'warranty.desk', 'installment.pay', 'carwash.desk', 'laundry.desk', 'timeclub.desk', 'parking.desk', 'kindergarten.pay'],
   crm_manager: ['product.read', 'debt.read', 'crm.read', 'crm.write', 'attendance.self'],
   staff: ['attendance.self'],
   waiter: ['product.read', 'sale.create', 'restaurant.order', 'attendance.self', 'debt.read', 'payment.create'],
   cook: ['product.read', 'restaurant.kitchen', 'attendance.self'],
   master: ['product.read', 'service.order', 'sale.create', 'attendance.self'],
   agent: ['product.read', 'wholesale.order', 'debt.read', 'payment.create', 'attendance.self'],
-  teacher: ['education.teach', 'attendance.self'],
+  teacher: ['education.teach', 'kindergarten.teach', 'attendance.self'],
   foreman: ['projects.work', 'product.read', 'attendance.self'],
   bookkeeper: ['bookkeeping.work', 'attendance.self'],
   accountant: ['accounting.read', 'accounting.write', 'report.read', 'attendance.self'],

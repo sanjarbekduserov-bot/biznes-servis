@@ -20,7 +20,7 @@ export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental', 'delivery', 'warranty', 'fleet', 'events', 'travel', 'maintenance', 'installment', 'pawn', 'farm', 'carwash', 'hoa', 'laundry'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental', 'delivery', 'warranty', 'fleet', 'events', 'travel', 'maintenance', 'installment', 'pawn', 'farm', 'carwash', 'hoa', 'laundry', 'timeclub', 'parking', 'kindergarten'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -49,6 +49,9 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   farm: { name: "Fermer xo'jaligi", about: "dalalar, ekin mavsumlari, xarajatlar, hosil, sotuv, gektaridan hosil va tannarx" },
   carwash: { name: 'Avtoyuvish', about: "boks navbati, xizmatlar, mashina raqami bo'yicha tarix, yuvuvchi ulushi, kunlik tushum" },
   hoa: { name: 'Uy-joy shirkati (TSJ)', about: "xonadonlar, tariflar (m², xonadon, kishi), oylik hisob, qarzdorlar, shirkat xarajatlari" },
+  timeclub: { name: 'Soatlik klub', about: "PlayStation, bilyard, kompyuter, sauna: taymer, daqiqa bo'yicha hisob, bar" },
+  parking: { name: 'Avtoturargoh', about: "kirish-chiqish, bepul vaqt, soatlik va sutkalik narx, abonentlar, bo'sh joylar" },
+  kindergarten: { name: "Bog'cha", about: "guruhlar, bolalar, kunlik davomat, oylik to'lov, kelmagan kunga ovqat puli qaytimi, qarzdorlar" },
   laundry: { name: 'Kir yuvish va ximchistka', about: "narxlar (dona, m², kg), qabul chiptasi, tayyor bo'lish kuni, berish, olib ketilmaganlar" },
   membership: { name: "A'zolik va abonementlar", about: "tariflar, a'zolar, abonement sotish, kirishda tashrif, muddati tugaganlar" },
   accounting: { name: 'Moliya-buxgalteriya', about: "hisoblar rejasi, provodkalar (amallardan avtomatik), oborot-saldo, balans, foyda-zarar" },
@@ -64,7 +67,7 @@ export const ONBOARDING: Partial<Record<ModuleId, OnboardingStep[]>> = {
     { key: 'currency_rates', title: 'Dollar kursini kiriting', hint: "Tovarni dollarda olsangiz: kurs o'zgarganda narxlar o'zi yangilanadi.", path: '#/tovarlar', optional: true },
     { key: 'pay_card', title: "To'lov kartasini yozing", hint: "Qarz eslatmasida mijozga karta raqamingiz ko'rinadi.", path: '#/sozlamalar', optional: true },
   ],
-  staff: [{ key: 'employees', title: "Xodimlarni qo'shing", hint: 'Maoshi va ish vaqti bilan — davomat va oylik shundan hisoblanadi.', path: '#/xodimlar' }],
+  staff: [{ key: 'employees', title: "Xodimlarni qo'shing", hint: 'Maoshi va ish vaqti bilan — davomat va oylik shundan hisoblanadi.', path: '#/xodimlar', optional: true }],
   crm: [{ key: 'crm_contacts', title: "Birinchi mijozni qo'shing", hint: "Mijozlar va buyurtmalar doskasi bir joyda.", path: '#/crm', optional: true }],
   restaurant: [
     { key: 'rest_tables', title: "Zal va stollarni qo'shing", hint: 'Ofitsiant buyurtmani stol bo\'yicha oladi.', path: '#/zal' },
@@ -142,6 +145,18 @@ export const ONBOARDING: Partial<Record<ModuleId, OnboardingStep[]>> = {
     { key: 'hoa_units', title: "Xonadonlarni qo'shing", hint: 'Maydoni va yashovchilar soni bilan.', path: '#/tsj' },
     { key: 'hoa_tariffs', title: 'Tariflarni kiriting', hint: "Oylik badal shundan hisoblanadi.", path: '#/tsj' },
   ],
+  timeclub: [
+    { key: 'tc_stations', title: "Joylarni qo'shing", hint: 'PlayStation, bilyard stoli, kompyuter, sauna — soatlik narxi bilan.', path: '#/klub' },
+    { key: 'tc_sessions', title: 'Birinchi seansni boshlang', hint: "Joyni bosing — taymer ishga tushadi, to'xtatganda summa o'zi chiqadi.", path: '#/klub' },
+  ],
+  parking: [
+    { key: 'pk_settings', title: 'Tarifni kiriting', hint: 'Joylar soni, bepul vaqt, soatlik va sutkalik narx.', path: '#/turargoh' },
+    { key: 'pk_entries', title: 'Birinchi mashina', hint: 'Davlat raqamini yozing — chiqishda narx o\'zi hisoblanadi.', path: '#/turargoh' },
+  ],
+  kindergarten: [
+    { key: 'kg_groups', title: 'Guruhlarni oching', hint: 'Tarbiyachi, oylik narx, sig\'im va kunlik ovqat puli bilan.', path: '#/bogcha' },
+    { key: 'kg_children', title: "Bolalarni qo'shing", hint: "Ota-ona telefoni bilan; oylik hisob va qarz o'zi yuritiladi.", path: '#/bogcha' },
+  ],
   laundry: [
     { key: 'ld_prices', title: 'Narxlarni kiriting', hint: 'Dona, m² yoki kg bo\'yicha.', path: '#/kiryuvish' },
     { key: 'ld_orders', title: 'Birinchi qabul', hint: 'Chipta raqami va tayyor bo\'lish kuni o\'zi chiqadi.', path: '#/kiryuvish', optional: true },
@@ -191,6 +206,9 @@ export const INDUSTRIES = {
   carwash: { name: 'Avtoyuvish (moyka)', modules: ['carwash', 'shop', 'staff'] },
   hoa: { name: 'Uy-joy shirkati (TSJ)', modules: ['hoa', 'staff', 'accounting'] },
   laundry: { name: 'Kir yuvish, ximchistka, gilam yuvish', modules: ['laundry', 'staff', 'crm'] },
+  timeclub: { name: 'PlayStation, bilyard, kompyuter klubi, sauna', modules: ['timeclub', 'staff'] },
+  parking: { name: 'Avtoturargoh (parkovka)', modules: ['parking', 'staff'] },
+  kindergarten: { name: "Xususiy bog'cha", modules: ['kindergarten', 'staff'] },
 } as const satisfies Record<string, { name: string; modules: readonly ModuleId[] }>;
 export type IndustryId = keyof typeof INDUSTRIES;
 export type Role = z.infer<typeof Role>;
@@ -916,6 +934,27 @@ export const HoaUnitSave = z.object({
 });
 export const HoaTariffSave = z.object({
   name: z.string().trim().min(1).max(80).optional(), basis: z.enum(['m2', 'unit', 'person']).optional(), rate: Money.refine((v) => v > 0).optional(), active: z.boolean().optional(),
+});
+// ---- soatlik klub (059), avtoturargoh (060), bog'cha (061)
+export const TcStationSave = z.object({
+  name: z.string().trim().min(1).max(40).optional(), kind: z.enum(['playstation', 'bilyard', 'kompyuter', 'sauna', 'boshqa']).optional(), hour_price: Money.optional(), archived: z.boolean().optional(),
+});
+export const TcItemSave = z.object({ name: z.string().trim().min(1).max(80).optional(), price: Money.optional(), archived: z.boolean().optional() });
+export const PkSettingsSave = z.object({
+  capacity: z.number().int().min(1).max(100000).optional(), free_min: z.number().int().min(0).max(600).optional(),
+  hour_price: Money.optional(), day_price: Money.optional(), sub_price: Money.optional(),
+});
+export const PkSubCreate = z.object({
+  plate: z.string().trim().regex(/^[0-9A-Za-z ]{4,14}$/, 'Davlat raqami: 01A123BC'), owner_name: z.string().trim().max(160).optional(), phone: z.union([Phone, z.literal('')]).optional(),
+  months: z.number().int().min(1).max(12).default(1), amount: Money.optional(), payment_type: z.enum(['naqd', 'karta', 'click_payme']),
+});
+export const KgGroupSave = z.object({
+  name: z.string().trim().min(1).max(60).optional(), teacher_id: z.union([Uuid, z.literal('')]).optional(), price: Money.optional(), meal_refund: Money.optional(),
+  capacity: z.number().int().min(1).max(500).optional(), archived: z.boolean().optional(),
+});
+export const KgChildSave = z.object({
+  name: z.string().trim().min(2).max(160).optional(), birth_date: IsoDate.optional(), parent_name: z.string().trim().max(160).optional(), parent_phone: Phone.optional(),
+  group_id: Uuid.optional(), discount_pct: z.number().int().min(0).max(100).optional(), start_on: IsoDate.optional(), left_on: IsoDate.nullable().optional(), note: z.string().trim().max(500).optional(),
 });
 // ---- kir yuvish (049)
 export const LdPriceSave = z.object({

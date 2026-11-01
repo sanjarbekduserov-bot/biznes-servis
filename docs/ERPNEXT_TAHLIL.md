@@ -174,6 +174,7 @@ Belgilar: ✅ bor · 🟡 qisman · ❌ yo'q. Ustuvorlik: **P1** — O'zbekiston
 
 ## 4. Bajarilgan
 
+- 2026-11-01: Soatlik klub (059, PlayStation, bilyard, sauna: taymer, bar), avtoturargoh (060, tarif, abonent, joylar), bog'cha (061, davomat, oylik to'lov, ovqat qaytimi).
 - 2026-11-01: Kirim xarajati / landed cost (058): yo'l haqi, bojxona tovarlarga taqsimlanib tannarxga qo'shiladi, sotilgan qismi xarajatga.
 - 2026-11-01: Boshlang'ich yo'riqnoma (057): sohaga qarab qadamlar, bajarilgani ma'lumotdan aniqlanadi, ro'yxatdan o'tgach ochiladi.
 - 2026-11-01: Qarz eslatmasi (056): mijozga SMS/Telegram/WhatsApp orqali tayyor matn, eslatmalar jurnali, mijozning qarz holati sahifasi (kirishsiz havola, karta raqami).

@@ -170,6 +170,12 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    yangi xarajat bo'lsa landed_has_moves. Provodka 'kirim_xarajati': Dt 2910 / Dt 9120, Kt kassa/hisob. Naqdi smenada cash_landed; to_cogs
    sof foydaga — expenses_period by_category.kirim_xarajati. API /purchases/:id/landed (+ /preview), /landed/:id/cancel; /purchases da landed.
    Veb: Kirim → kun tanlash, "+ Xarajat" (modules/shop/Landed.tsx).
+37. Soatlik klub (059, modul timeclub): tc_stations (soatlik narx), tc_items (bar), tc_sessions (bitta joyda bitta ochiq — station_busy, narx boshida qotadi,
+   planned_min — taymer ogohlantirishi), tc_pay (daqiqa yuqoriga, 100 so'mga yuqoriga; chegirma — timeclub.manage), bekor: kassir 5 daqiqagacha va barsiz. Veb #/klub.
+   Avtoturargoh (060, modul parking): pk_settings (joylar, bepul daqiqa, soatlik, sutkalik chegara, abonent), pk_entries (car_inside, parking_full), pk_fee, pk_bill, pk_exit,
+   pk_subs (uzaytirish — amaldagisi tugagach; abonent bepul chiqadi). Veb #/turargoh. Bog'cha (061, modul kindergarten): kg_groups (tarbiyachi, narx, meal_refund, sig'im — kg_group_full),
+   kg_children, kg_generate(oy), kg_attendance (31 kun; kelmagan kunga refund), kg_balance = hisoblangan − refund − to'langan, kg_pay. Tarbiyachi (kindergarten.teach, rol teacher) — faqat o'z
+   guruhi, pulsiz (API groupGuard); kassir kindergarten.pay. Veb #/bogcha. Uchala tushum 9030 (061 acc_auto_lines). Demo: `klub`, `parkovka`, `bogcha`.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 

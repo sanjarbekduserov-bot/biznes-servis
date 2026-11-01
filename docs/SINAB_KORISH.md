@@ -401,6 +401,26 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Saqlang — Tovarlarda kirim narxi oshgan; naqd bo'lsa smenada "Kirim xarajati (naqd)" ayiriladi
 - [ ] "Bekor" — eski tannarx qaytadi (tovar keyin sotilgan bo'lsa bekor bo'lmaydi)
 
+**Demo soatlik klub:** kod `klub` — egasi +998900000251 / 1111, kassir +998900000252 / 2222.
+**Demo turargoh:** kod `parkovka` — egasi +998900000261 / 1111, kassir +998900000262 / 2222.
+**Demo bog'cha:** kod `bogcha` — egasi +998900000271 / 1111, kassir +998900000272 / 2222, tarbiyachi +998900000273 / 2222.
+
+**Soatlik klub (kod `klub`)**
+- [ ] Joylar taxtasi: band joylarda vaqt va summa; vaqti tugaganlar qizil
+- [ ] Bo'sh joyni bosing — seans boshlanadi; band joyni bosing — bar qo'shish, boshqa joyga o'tkazish, "To'xtatish va to'lash"
+- [ ] "Joy va bar narxlari": yangi joy, narx o'zgartirish (ochiq seansga ta'sir qilmaydi); "Hisobot": joylar bo'yicha daromad
+
+**Avtoturargoh (kod `parkovka`)**
+- [ ] Raqam yozing → "Kirish"; o'sha raqamni qayta yozsangiz tugma "Chiqish" bo'ladi, narx o'zi chiqadi
+- [ ] 15 daqiqagacha bepul; abonent mashina (01A777AA) bepul chiqadi
+- [ ] "Abonentlar": yangi abonent, uzaytirish; "Tarif": narxlar va joylar soni; joy to'lsa kirish bo'lmaydi
+
+**Bog'cha (kod `bogcha`)**
+- [ ] Bolalar: qarzdorlar filtri; bola kartasi — hisoblangan, to'lovlar, "To'lash"
+- [ ] "Shu oy to'lovini hisoblash" — takror bossangiz ikki marta hisoblanmaydi
+- [ ] Davomat: "Kelmadi" belgilang — qarz ovqat puliga kamayadi
+- [ ] Tarbiyachi bilan kiring: faqat o'z guruhi davomati, pul ko'rinmaydi
+
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
 - [ ] Eski fayldan yuklash: shablonni yuklab oling, to'ldiring, "Tekshirish" → "Yuklash"

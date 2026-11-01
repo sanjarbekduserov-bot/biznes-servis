@@ -26,6 +26,7 @@ import { signupRoutes } from './routes/signup.js';
 import { stockExtrasRoutes } from './routes/stockExtras.js';
 import { docRoutes } from './routes/docs.js';
 import { publicDebtRoutes } from './routes/publicDebt.js';
+import { clubParkingKgRoutes } from './routes/clubParkingKg.js';
 import { healthRoutes } from './routes/health.js';
 import { userRoutes } from './routes/users.js';
 import { telegramRoutes } from './routes/telegram.js';
@@ -208,6 +209,7 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   await app.register(stockExtrasRoutes, { prefix: '/v1' });
   await app.register(docRoutes, { prefix: '/v1' });
   await app.register(publicDebtRoutes, { prefix: '/v1' });
+  await app.register(clubParkingKgRoutes, { prefix: '/v1' });
 
   return app;
 }
