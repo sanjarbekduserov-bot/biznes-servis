@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
-import { Building2, FileUp, Send, Sheet, Store, Users as UsersIcon, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { BellRing, Building2, FileUp, Send, Sheet, Store, Users as UsersIcon, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { DEFAULT_TEMPLATE } from '../../shared/reminder';
 import { Avatar } from '../../shared/ui/kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api, post } from '../../shared/api/client';
@@ -22,6 +23,7 @@ export function Settings() {
   const modules = useTenant().data?.modules ?? [];
   const sections: { id: string; title: string; icon: LucideIcon; show: boolean; el: ReactElement }[] = [
     { id: 'dokon', title: "Do'kon", icon: Store, show: true, el: <ShopSettings canEdit={can('tenant.manage')} /> },
+    { id: 'eslatma', title: 'Qarz eslatmasi', icon: BellRing, show: can('tenant.manage'), el: <ReminderSettings /> },
     { id: 'foydalanuvchilar', title: 'Foydalanuvchilar', icon: UsersIcon, show: can('user.manage'), el: <><PendingDevices /><Users /></> },
     { id: 'restoran', title: 'Restoran', icon: UtensilsCrossed, show: can('restaurant.manage') && modules.includes('restaurant'), el: <RestaurantSettings /> },
     { id: 'filiallar', title: 'Filiallar', icon: Building2, show: can('tenant.manage'), el: <BranchesCard /> },
@@ -82,6 +84,40 @@ function ShopSettings({ canEdit }: { canEdit: boolean }) {
         )}
         {canEdit && <button className="btn btn-primary" disabled={save.isPending}>Saqlash</button>}
       </fieldset>
+      {msg && <p role="status">{msg}</p>}
+    </form>
+  );
+}
+
+// Qarz eslatmasi (056): mijozga yuboriladigan matn shabloni, to'lov kartasi va aloqa telefoni (qarz holati sahifasida ko'rinadi)
+function ReminderSettings() {
+  const qc = useQueryClient();
+  const t = useQuery({ queryKey: ['settings'], queryFn: () => api<Tenant>('/v1/settings') });
+  const [msg, setMsg] = useState('');
+  const save = useMutation({
+    mutationFn: (body: Record<string, string>) => api('/v1/settings/texts', { method: 'PUT', body: JSON.stringify(body) }),
+    onSuccess: () => { setMsg('Saqlandi'); void qc.invalidateQueries({ queryKey: ['settings'] }); void qc.invalidateQueries({ queryKey: ['tenant'] }); },
+    onError: (e) => setMsg(e instanceof ApiError ? e.message : 'Xato'),
+  });
+  if (!t.data) return <div className="card"><div className="skeleton" /></div>;
+  const s = t.data.settings;
+  return (
+    <form className="card" onSubmit={(e) => {
+      e.preventDefault();
+      const f = new FormData(e.currentTarget);
+      save.mutate({ debt_template: String(f.get('debt_template') ?? ''), pay_card: String(f.get('pay_card') ?? ''), contact_phone: String(f.get('contact_phone') ?? '') });
+    }}>
+      <h2 style={{ marginTop: 0, fontSize: 17 }}>Qarz eslatmasi</h2>
+      <p className="muted">Qarzlar → qo'ng'iroqcha tugmasi: mijozga SMS, Telegram yoki WhatsApp orqali tayyor matn. Matnda mijozning qarz
+        holati sahifasiga havola bo'ladi — u yerda qarz, xaridlar, to'lovlar va karta raqamingiz ko'rinadi.</p>
+      <div className="field"><label htmlFor="rt">Matn shabloni (bo'sh — standart)</label>
+        <textarea id="rt" name="debt_template" className="input" rows={4} maxLength={600} defaultValue={s.debt_template ?? ''} placeholder={DEFAULT_TEMPLATE} />
+        <small className="muted">So'zlar: {'{ism}'} {'{qarz}'} {'{muddat}'} {'{dokon}'} {'{havola}'} {'{karta}'} {'{telefon}'}</small></div>
+      <div className="field"><label htmlFor="rc">To'lov uchun karta raqami (ixtiyoriy)</label>
+        <input id="rc" name="pay_card" className="input num" inputMode="numeric" maxLength={23} placeholder="8600 1234 5678 9012" defaultValue={s.pay_card ?? ''} /></div>
+      <div className="field"><label htmlFor="rp">Aloqa telefoni (ixtiyoriy)</label>
+        <input id="rp" name="contact_phone" className="input num" inputMode="tel" placeholder="+998901234567" defaultValue={s.contact_phone ?? ''} /></div>
+      <button className="btn btn-primary" disabled={save.isPending}>Saqlash</button>
       {msg && <p role="status">{msg}</p>}
     </form>
   );

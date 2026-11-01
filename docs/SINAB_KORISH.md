@@ -381,6 +381,14 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] Sotuvlar → "Naqd", "Karta", "Nasiya", "Bekor" filtrlari va "Excel" (tanlangan kun)
 - [ ] Qarzlar, Xarajatlar, Qarzdorlik muddati, Xodimlar → Oylik, CRM → Mijozlar — har birida "Excel"
 
+**Qarz eslatmasi (kod `demo`)**
+- [ ] Sozlamalar → "Qarz eslatmasi": karta raqami va telefon yozilgan; matnni o'zgartirib ko'ring
+- [ ] Qarzlar → "Eslatilmagan" filtri; qarzdor qatoridagi qo'ng'iroqcha tugmasi → tayyor matn
+- [ ] "SMS" (telefonda SMS ilovasi ochiladi), "Telegram" (kontakt tanlaysiz), "WhatsApp", "Nusxa"
+- [ ] Yuborgach ro'yxatda "eslatildi bugun" yozuvi chiqadi; oynada "Eslatmalar tarixi"
+- [ ] "Mijoz sahifasi" — mijoz ko'radigan sahifa: qarz, muddat, xaridlar, to'lovlar, karta va "Nusxa" tugmasi
+- [ ] "Havolani yangilash" — eski havola endi ochilmaydi
+
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish
 - [ ] Eski fayldan yuklash: shablonni yuklab oling, to'ldiring, "Tekshirish" → "Yuklash"

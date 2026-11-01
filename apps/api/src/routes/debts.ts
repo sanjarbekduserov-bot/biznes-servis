@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -21,10 +22,14 @@ export async function debtRoutes(app: FastifyInstance) {
        ), tz AS (SELECT (now() AT TIME ZONE timezone)::date AS today FROM tenants WHERE id = app_tenant())
        SELECT c.id AS customer_id, c.name, c.phone, n.total, coalesce(p.paid, 0) AS paid,
               n.total - coalesce(p.paid, 0) AS balance, n.due_date,
-              (n.due_date - tz.today) AS days_left, p.last_payment
+              (n.due_date - tz.today) AS days_left, p.last_payment,
+              rm.created_at AS last_reminder_at, rm.channel AS last_reminder_channel, rm.n AS reminders
        FROM n JOIN customers c ON c.id = n.customer_id
        LEFT JOIN p ON p.customer_id = n.customer_id
        CROSS JOIN tz
+       -- 056: oxirgi eslatma (takror bezovta qilmaslik uchun)
+       LEFT JOIN LATERAL (SELECT d.created_at, d.channel, count(*) OVER () AS n FROM debt_reminders d
+                          WHERE d.customer_id = n.customer_id ORDER BY d.created_at DESC LIMIT 1) rm ON true
        WHERE n.total - coalesce(p.paid, 0) > 0
        ORDER BY n.due_date NULLS LAST
        LIMIT 500`,
@@ -59,4 +64,30 @@ export async function debtRoutes(app: FastifyInstance) {
     ]);
     return { ...c, balance: bal.rows[0].b, sales: sales.rows, payments: payments.rows };
   }));
+
+  // ---- qarz eslatmasi (056)
+  const Cust = z.object({ id: z.string().uuid() });
+  // Eslatma yuborildi (kassir telefonidan SMS/Telegram/WhatsApp) — jurnalga
+  r.post('/debts/:id/remind', {
+    preHandler: app.needs('debt.read'),
+    schema: { params: Cust, body: z.object({ channel: z.enum(['sms', 'telegram', 'whatsapp', 'call', 'copy']), text: z.string().max(1000).optional() }) },
+  }, async (req, reply) => reply.status(201).send(await withTenant(db, ctxOf(req), (tx) =>
+    callFn(tx, 'debt_reminder_log', { customer_id: req.params.id, ...req.body }))));
+
+  r.get('/debts/:id/reminders', {
+    preHandler: app.needs('debt.read'),
+    schema: { params: Cust },
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query(
+    `SELECT d.created_at, d.channel, d.balance, u.name AS user_name
+     FROM debt_reminders d LEFT JOIN users u ON u.tenant_id = d.tenant_id AND u.id = d.user_id
+     WHERE d.customer_id = $1 ORDER BY d.created_at DESC LIMIT 50`, [req.params.id])).rows));
+
+  // Mijozning qarz holati havolasi (kirishsiz sahifa uchun token; 128 bit tasodifiy)
+  r.post('/debts/:id/link', {
+    preHandler: app.needs('debt.read'),
+    schema: { params: Cust, body: z.object({ renew: z.boolean().optional() }) },
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => ({
+    token: (await tx.query('SELECT debt_link_get($1, $2, $3) AS t',
+      [req.params.id, randomBytes(16).toString('base64url'), req.body.renew === true])).rows[0].t as string,
+  })));
 }

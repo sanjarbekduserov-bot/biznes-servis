@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api, post } from '../../shared/api/client';
-import { AlertTriangle, CalendarClock, Phone, Search, Users, Wallet } from 'lucide-react';
+import { AlertTriangle, BellRing, CalendarClock, Phone, Search, Users, Wallet } from 'lucide-react';
+import { agoText } from '../../shared/reminder';
+import { RemindSheet } from './Remind';
 import { phoneFmt, som, somShort } from '../../shared/format';
 import { Avatar, Empty, Kpi, PageBar, Tabs } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
 import { ExportButton } from '../../shared/ui/ExportButton';
 
 interface Debt { customer_id?: string; supplier_id?: string; name: string; phone: string | null;
-  balance: number; due_date: string | null; days_left: number | null; total?: number; paid?: number }
+  balance: number; due_date: string | null; days_left: number | null; total?: number; paid?: number;
+  last_reminder_at?: string | null; last_reminder_channel?: string | null; reminders?: number }
 
 function Status({ days }: { days: number | null }) {
   if (days === null) return <span className="pill plain">Muddatsiz</span>;
@@ -21,7 +24,8 @@ function Status({ days }: { days: number | null }) {
 export function Debts() {
   const canPayables = useAuth((s) => s.can('purchase.create'));
   const [tab, setTab] = useState<'in' | 'out'>('in');
-  const [filter, setFilter] = useState<'all' | 'over' | 'soon'>('all');
+  const [filter, setFilter] = useState<'all' | 'over' | 'soon' | 'quiet'>('all');
+  const [reminding, setReminding] = useState<Debt | null>(null);
   const [search, setSearch] = useState('');
   const [paying, setPaying] = useState<Debt | null>(null);
   const q = useQuery({
@@ -32,7 +36,9 @@ export function Debts() {
   const total = all.reduce((s, d) => s + d.balance, 0);
   const over = all.filter((d) => d.days_left !== null && d.days_left < 0);
   const soon = all.filter((d) => d.days_left !== null && d.days_left >= 0 && d.days_left <= 2);
-  const list = (filter === 'over' ? over : filter === 'soon' ? soon : all)
+  // Eslatilmagan: muddati o'tgan yoki yaqin, 3 kundan beri eslatilmagan
+  const quiet = [...over, ...soon].filter((d) => !d.last_reminder_at || Date.now() - new Date(d.last_reminder_at).getTime() > 3 * 86_400_000);
+  const list = (filter === 'over' ? over : filter === 'soon' ? soon : filter === 'quiet' ? quiet : all)
     .filter((d) => !search || `${d.name} ${d.phone ?? ''}`.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => (a.days_left ?? 9999) - (b.days_left ?? 9999));
   const who = tab === 'in' ? 'qarzdor' : 'yetkazib beruvchi';
@@ -54,9 +60,9 @@ export function Debts() {
       <div className="toolbar">
         <label className="search"><Search size={18} aria-hidden />
           <input className="input" placeholder="Ism yoki telefon" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Qarzdor qidirish" /></label>
-        {(['all', 'over', 'soon'] as const).map((f) => (
+        {(['all', 'over', 'soon', ...(tab === 'in' ? ['quiet' as const] : [])] as const).map((f) => (
           <button key={f} className="btn chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-            {{ all: 'Hammasi', over: "Muddati o'tgan", soon: 'Yaqinlashgan' }[f]}</button>
+            {{ all: 'Hammasi', over: "Muddati o'tgan", soon: 'Yaqinlashgan', quiet: `Eslatilmagan${quiet.length ? ` (${quiet.length})` : ''}` }[f]}</button>
         ))}
         <ExportButton file={tab === 'in' ? 'qarzdorlar' : 'taminotchilarga_qarz'} sheet={tab === 'in' ? 'Qarzdorlar' : "Ta'minotchilarga qarz"} load={() => ({
           cols: [{ title: tab === 'in' ? 'Mijoz' : "Ta'minotchi", width: 30 }, { title: 'Telefon', width: 16 }, { title: 'Qarz', type: 'money' as const },
@@ -76,9 +82,10 @@ export function Debts() {
               <b className="num">{som(d.balance)}</b>
             </div>
             <div className="row" style={{ marginTop: 10 }}>
-              <span><Status days={d.days_left} /></span>
+              <span><Status days={d.days_left} />{d.last_reminder_at && <small className="muted" style={{ display: 'block' }}>eslatildi {agoText(d.last_reminder_at)}</small>}</span>
               <span style={{ display: 'flex', gap: 6 }}>
                 {d.phone && <a className="btn btn-icon" href={`tel:${d.phone}`} aria-label={`Qo'ng'iroq: ${d.name}`}><Phone size={18} /></a>}
+                {tab === 'in' && <button className="btn btn-icon" onClick={() => setReminding(d)} aria-label={`Eslatish: ${d.name}`}><BellRing size={18} /></button>}
                 <button className="btn btn-primary" onClick={() => setPaying(d)}>To'lov</button>
               </span>
             </div>
@@ -95,13 +102,14 @@ export function Debts() {
                 return (
                   <tr key={d.customer_id ?? d.supplier_id}>
                     <td><div className="who2"><Avatar name={d.name} size={36} /><span><b>{d.name}</b><small className="num">{phoneFmt(d.phone)}</small></span></div></td>
-                    <td><Status days={d.days_left} /></td>
+                    <td><Status days={d.days_left} />{d.last_reminder_at && <small className="muted" style={{ display: 'block' }}>eslatildi {agoText(d.last_reminder_at)}</small>}</td>
                     <td className="num muted">{d.due_date ? d.due_date.split('-').reverse().join('.') : '—'}</td>
                     <td>{p !== null ? <div className="stockbar"><small className="muted num">{somShort(d.paid ?? 0)} / {somShort(d.total!)}</small>
                       <div className="track mini"><span className="t-ok" style={{ width: `${p}%` }} /></div></div> : <span className="muted">—</span>}</td>
                     <td className="r num"><b>{som(d.balance)}</b></td>
                     <td className="r"><div className="icon-actions">
                       {d.phone && <a className="btn btn-ghost btn-icon" href={`tel:${d.phone}`} aria-label={`Qo'ng'iroq: ${d.name}`} title={d.phone}><Phone size={17} /></a>}
+                      {tab === 'in' && <button className="btn btn-ghost btn-icon" onClick={() => setReminding(d)} aria-label={`Eslatish: ${d.name}`} title="Eslatish (SMS, Telegram, WhatsApp)"><BellRing size={17} /></button>}
                       <button className="btn btn-primary" style={{ minHeight: 38 }} onClick={() => setPaying(d)}>To'lov</button>
                     </div></td>
                   </tr>
@@ -111,6 +119,7 @@ export function Debts() {
           </table>
         </section>
       )}
+      {reminding && reminding.customer_id && <RemindSheet debt={{ ...reminding, customer_id: reminding.customer_id }} onClose={() => setReminding(null)} />}
       {paying && <PayForm debt={paying} kind={tab} onClose={() => setPaying(null)} />}
     </div>
   );

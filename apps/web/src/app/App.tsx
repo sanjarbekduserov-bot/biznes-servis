@@ -12,6 +12,7 @@ import { startSync, useOffline } from '../shared/offline/sales';
 import { startAttendanceSync } from '../shared/offline/attendance';
 import { Login } from '../modules/auth/Login';
 import { Signup } from '../modules/auth/Signup';
+import { DebtStatement } from '../modules/auth/DebtStatement';
 import { Kassa } from '../modules/shop/Kassa';
 import { Dashboard } from '../modules/shop/Dashboard';
 import { Products } from '../modules/shop/Products';
@@ -187,6 +188,8 @@ export function App() {
 
   // Super-admin paneli: /#/admin (alohida kalit bilan, do'kon kirishisiz)
   if (hash.startsWith('#/admin')) return <AdminApp />;
+  // Mijozning qarz holati (056): kirishsiz, eslatmadagi havola bilan
+  if (hash.startsWith('#/qarz/')) return <DebtStatement token={hash.slice('#/qarz/'.length).split('?')[0]!} />;
   if (booting) return <div className="content"><div className="skeleton" /></div>;
   // Mijozning o'zi ro'yxatdan o'tishi (050)
   if (!user && hash.startsWith('#/royxat')) return <Signup />;

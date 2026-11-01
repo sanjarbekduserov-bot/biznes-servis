@@ -154,6 +154,13 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    sana Excel seriyasi, qotirilgan sarlavha, avtofiltr; openpyxl bilan tekshirilgan), shared/ui/ExportButton.tsx. Tugma: Tovarlar
    (joriy filtr, barcha sahifalar; + "Tugagan" filtri va saralash), Sotuvlar (+ to'lov turi / bekor filtri), Qarzlar, Xarajatlar,
    Qarzdorlik muddati, Oylik, CRM mijozlar. Fayl nomida sana bo'lmasa bugungi sana qo'shiladi.
+34. Qarz eslatmasi (056): egasiga Telegram ro'yxati (debts_due, 003) bor edi; endi mijozning o'ziga. debt_reminders (jurnal: kanal sms /
+   telegram / whatsapp / call / copy, o'sha paytdagi qarz), /v1/debts da last_reminder_at/channel/reminders. Matn — shablon
+   (settings.debt_template; update_tenant_texts: debt_template, pay_card, contact_phone; PUT /v1/settings/texts), apps/web/src/shared/
+   reminder.ts (fillTemplate, sms:/wa.me/t.me havolalari — kassir telefonidan, kalitsiz). Qarz holati sahifasi: debt_links (token API'da
+   randomBytes(16) base64url, mijozga bitta faol, yangilash eskisini o'chiradi), ochiq GET /v1/public/debt/:token → public_debt_statement
+   (SECURITY DEFINER, faqat app_system, mijoz telefonisiz), veb #/qarz/<token> kirishsiz. Veb: Qarzlar → qo'ng'iroqcha tugmasi
+   (modules/shop/Remind.tsx), "Eslatilmagan" filtri (muddati o'tgan/yaqin, 3 kundan beri eslatilmagan); Sozlamalar → "Qarz eslatmasi".
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 
