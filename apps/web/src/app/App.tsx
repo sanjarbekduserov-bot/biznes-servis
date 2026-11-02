@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 import {
   ChartColumn, CreditCard, Fingerprint, Handshake, LayoutDashboard, LogOut, Menu as Menu2, NotebookPen, Package,
-  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BedDouble, Bike, BookOpen, Boxes, Building, CalendarOff, DoorOpen, Hospital, Stethoscope, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Smartphone, Truck, PartyPopper, Plane, Wrench, CalendarClock, Gem, Sprout, Undo2, Hourglass, ScanBarcode, Car, Home, Shirt, Users, WifiOff, type LucideIcon, Rocket, Gamepad2, CircleParking, Baby
+  ReceiptText, Settings2, Wallet, UtensilsCrossed, ChefHat, Scissors, PackageCheck, Pill, Factory, BadgePercent, Barcode, BedDouble, Bike, BookOpen, Boxes, Building, CalendarOff, DoorOpen, Hospital, Stethoscope, FileText, LifeBuoy, Target, UsersRound, ClipboardList, BookCheck, Building2, CalendarCheck, GraduationCap, HardHat, Landmark, ListTree, ShoppingBasket, Smartphone, Truck, PartyPopper, Plane, Wrench, CalendarClock, Gem, Sprout, Undo2, Hourglass, ScanBarcode, Car, Home, Shirt, Users, WifiOff, type LucideIcon, Rocket, Gamepad2, CircleParking, Baby, CarFront, Ruler, Droplets
 } from 'lucide-react';
 import { BrandMark, initials } from '../shared/Brand';
 import { useAuth } from '../shared/auth';
@@ -56,6 +56,9 @@ import { Farm } from '../modules/farm/Farm';
 import { CarWash } from '../modules/carwash/CarWash';
 import { Hoa } from '../modules/hoa/Hoa';
 import { Laundry } from '../modules/laundry/Laundry';
+import { AutoService } from '../modules/autoservice/AutoService';
+import { Atelier } from '../modules/atelier/Atelier';
+import { Water } from '../modules/water/Water';
 import { TimeClub } from '../modules/timeclub/TimeClub';
 import { Parking } from '../modules/parking/Parking';
 import { Kindergarten } from '../modules/kindergarten/Kindergarten';
@@ -121,6 +124,10 @@ const ROUTES: Route[] = [
   { path: '#/moyka', title: 'Avtoyuvish', short: 'Moyka', perm: 'carwash.desk|carwash.manage', module: 'carwash', group: 'Avtoyuvish', icon: Car, el: <CarWash /> },
   { path: '#/tsj', title: 'Uy-joy shirkati', short: 'TSJ', perm: 'hoa.manage', module: 'hoa', group: 'TSJ', icon: Home, el: <Hoa /> },
   { path: '#/kiryuvish', title: 'Kir yuvish va ximchistka', short: 'Kir yuvish', perm: 'laundry.desk|laundry.manage', module: 'laundry', group: 'Kir yuvish', icon: Shirt, el: <Laundry /> },
+  // Avtoservis (062), buyurtma sexi (063), suv yetkazish (064)
+  { path: '#/avtoservis', title: 'Avtoservis', short: 'STO', perm: 'autoservice.desk|autoservice.manage|autoservice.work', module: 'autoservice', group: 'Avtoservis', icon: CarFront, el: <AutoService /> },
+  { path: '#/atelye', title: 'Buyurtma sexi', short: 'Atelye', perm: 'atelier.desk|atelier.manage|atelier.work', module: 'atelier', group: 'Atelye', icon: Ruler, el: <Atelier /> },
+  { path: '#/suv', title: 'Suv yetkazish', short: 'Suv', perm: 'water.desk|water.manage|water.courier', module: 'water', group: 'Suv', icon: Droplets, el: <Water /> },
   // Soatlik klub (059), avtoturargoh (060), bog'cha (061)
   { path: '#/klub', title: 'Soatlik klub', short: 'Klub', perm: 'timeclub.desk|timeclub.manage', module: 'timeclub', group: 'Klub', icon: Gamepad2, el: <TimeClub /> },
   { path: '#/turargoh', title: 'Avtoturargoh', short: 'Parkovka', perm: 'parking.desk|parking.manage', module: 'parking', group: 'Turargoh', icon: CircleParking, el: <Parking /> },
@@ -155,7 +162,7 @@ const ROUTES: Route[] = [
   { path: '#/obuna', title: 'Obuna', short: 'Obuna', perm: 'billing.manage', group: 'Boshqaruv', icon: CreditCard, el: <Billing /> },
   { path: '#/sozlamalar', title: 'Sozlamalar', short: 'Sozlama', perm: '', group: 'Boshqaruv', icon: Settings2, el: <Settings /> },
 ];
-const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "A'zolik", 'Mehmonxona', 'Klinika', 'Ijara', 'Yetkazish', 'Transport', 'Tadbirlar', 'Turizm', 'Servis', 'Lombard', 'Fermer', 'Avtoyuvish', 'TSJ', 'Kir yuvish', 'Klub', 'Turargoh', "Bog'cha", "Do'kon", 'Moliya', 'Mijozlar', 'Jamoa', 'Boshqaruv'];
+const GROUP_ORDER = ['Restoran', 'Xizmat', 'Ulgurji', 'Dorixona', 'Ishlab chiqarish', "O'quv markazi", 'Loyihalar', 'Buxgalteriya', "A'zolik", 'Mehmonxona', 'Klinika', 'Ijara', 'Yetkazish', 'Transport', 'Tadbirlar', 'Turizm', 'Servis', 'Lombard', 'Fermer', 'Avtoyuvish', 'TSJ', 'Kir yuvish', 'Avtoservis', 'Atelye', 'Suv', 'Klub', 'Turargoh', "Bog'cha", "Do'kon", 'Moliya', 'Mijozlar', 'Jamoa', 'Boshqaruv'];
 const ROLE_NAMES: Record<string, string> = ROLE_LABELS;
 const MOBILE_SLOTS = 4;   // telefonda pastki menyuda 4 ta bo'lim + "Menyu"
 

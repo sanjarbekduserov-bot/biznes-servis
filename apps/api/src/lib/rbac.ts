@@ -49,6 +49,8 @@ export const PERMISSIONS = [
   'carwash.desk', 'carwash.manage', 'hoa.manage', 'laundry.desk', 'laundry.manage',
   // soatlik klub (059), avtoturargoh (060), bog'cha (061)
   'timeclub.desk', 'timeclub.manage', 'parking.desk', 'parking.manage', 'kindergarten.manage', 'kindergarten.pay', 'kindergarten.teach',
+  // avtoservis (062), buyurtma sexi (063), suv yetkazish (064)
+  'autoservice.desk', 'autoservice.manage', 'autoservice.work', 'atelier.desk', 'atelier.manage', 'atelier.work', 'water.desk', 'water.manage', 'water.courier',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -56,12 +58,12 @@ const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   owner: PERMISSIONS,
   // Boshqaruvchi: egasidek, lekin obuna va do'kon sozlamalarisiz (TZ 2.2)
   manager: PERMISSIONS.filter((p) => p !== 'tenant.manage' && p !== 'billing.manage'),
-  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order', 'wholesale.order', 'education.payment', 'membership.desk', 'delivery.manage', 'warranty.desk', 'installment.pay', 'carwash.desk', 'laundry.desk', 'timeclub.desk', 'parking.desk', 'kindergarten.pay'],
+  cashier: ['product.read', 'sale.create', 'debt.read', 'payment.create', 'attendance.self', 'expense.create', 'restaurant.order', 'service.order', 'wholesale.order', 'education.payment', 'membership.desk', 'delivery.manage', 'warranty.desk', 'installment.pay', 'carwash.desk', 'laundry.desk', 'timeclub.desk', 'parking.desk', 'kindergarten.pay', 'autoservice.desk', 'atelier.desk', 'water.desk'],
   crm_manager: ['product.read', 'debt.read', 'crm.read', 'crm.write', 'attendance.self'],
   staff: ['attendance.self'],
   waiter: ['product.read', 'sale.create', 'restaurant.order', 'attendance.self', 'debt.read', 'payment.create'],
   cook: ['product.read', 'restaurant.kitchen', 'attendance.self'],
-  master: ['product.read', 'service.order', 'sale.create', 'attendance.self'],
+  master: ['product.read', 'service.order', 'sale.create', 'autoservice.work', 'atelier.work', 'attendance.self'],
   agent: ['product.read', 'wholesale.order', 'debt.read', 'payment.create', 'attendance.self'],
   teacher: ['education.teach', 'kindergarten.teach', 'attendance.self'],
   foreman: ['projects.work', 'product.read', 'attendance.self'],
@@ -69,7 +71,7 @@ const ROLE_PERMS: Record<Role, readonly Permission[]> = {
   accountant: ['accounting.read', 'accounting.write', 'report.read', 'attendance.self'],
   receptionist: ['membership.desk', 'hotel.desk', 'clinic.desk', 'product.read', 'sale.create', 'crm.read', 'crm.write', 'attendance.self'],
   doctor: ['clinic.doctor', 'attendance.self'],
-  courier: ['delivery.courier', 'attendance.self'],
+  courier: ['delivery.courier', 'water.courier', 'attendance.self'],
   driver: ['fleet.driver', 'attendance.self'],
   technician: ['maintenance.work', 'attendance.self'],
 };

@@ -43,6 +43,7 @@ Do'kon kodi: **demo**
 
 Kassir, xodim va menejer birinchi marta kirganda **"qurilma tasdiqlanmagan"** chiqadi — bu xavfsizlik.
 Egasi bilan kirib, **Sozlamalar → Tasdiq kutayotgan qurilmalar → Tasdiqlash** bosing, keyin qayta kiring.
+Bitta brauzerda egasi kirgan bo'lsa, xodim bilan kirganda **"Qurilma ID boshqa foydalanuvchiga tegishli"** chiqishi mumkin: xodimni boshqa brauzerda yoki maxfiy oynada (Ctrl+Shift+N) sinang.
 
 **Super-admin paneli:** http://localhost:5173/#/admin — kalit: `demo-admin-kalit-0123456789abcdef0123`
 
@@ -420,6 +421,27 @@ Ofitsiant va oshpaz birinchi kirganda egasi Sozlamalar → qurilmalarda tasdiqla
 - [ ] "Shu oy to'lovini hisoblash" — takror bossangiz ikki marta hisoblanmaydi
 - [ ] Davomat: "Kelmadi" belgilang — qarz ovqat puliga kamayadi
 - [ ] Tarbiyachi bilan kiring: faqat o'z guruhi davomati, pul ko'rinmaydi
+
+**Demo avtoservis:** kod `sto` — egasi +998900000281 / 1111, kassir +998900000282 / 2222, mexanik +998900000283 / 2222.
+**Demo atelye:** kod `atelye` — egasi +998900000291 / 1111, kassir +998900000292 / 2222, usta +998900000293 / 2222.
+**Demo suv:** kod `suv` — egasi +998900000301 / 1111, operator +998900000302 / 2222, kuryer +998900000303 / 2222.
+
+**Avtoservis (kod `sto`)**
+- [ ] "Mashina qabuli": davlat raqami yozing; eski mashina bo'lsa ma'lumoti o'zi chiqadi
+- [ ] Buyurtma oynasi: ish qo'shing, ehtiyot qism qo'shing (ombor qoldig'i kamayadi), o'chirsangiz qaytadi
+- [ ] Ta'mirda → Tayyor → to'lov → "Topshirish" (keyingi xizmat sanasini yozing); to'liq to'lanmasa tugma yopiq
+- [ ] "Keyingi xizmat": vaqti kelgan mashinalar; "Mexaniklar": ish summasi va 40% ulush
+
+**Buyurtma sexi (kod `atelye`)**
+- [ ] Yangi buyurtma: mijoz, o'lchovlar, narx, avans, topshirish kuni; kuni o'tganlar ajralib turadi
+- [ ] Bosqichlar: Yangi → Ishda → Primerka → Tayyor → Topshirildi
+- [ ] Material xarajati qo'shing — buyurtma foydasi kamayadi; o'sha mijozga yangi buyurtmada o'lchovlar tayyor chiqadi
+
+**Suv yetkazish (kod `suv`)**
+- [ ] Mijozlar: "Vaqti kelgan" va "Qarzdorlar" filtri; "Buyurtma", "To'lov"
+- [ ] Kuryer bilan kiring: faqat o'z buyurtmalari; "Yetkazildi" — nechta berildi, nechta idish qaytdi, naqd
+- [ ] Mijoz olganidan ko'p idish qaytarib bo'lmaydi (xato chiqadi); yangi mijozda "Mijozda hozir bor idish" yoziladi
+- [ ] Mijozdagi idish soni va qarz o'zgaradi; egasi kuryer pulini qabul qiladi (ortiq summa o'tmaydi)
 
 **Sozlamalar**
 - [ ] Foydalanuvchi qo'shish, o'chirish

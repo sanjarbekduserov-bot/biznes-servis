@@ -20,7 +20,7 @@ export const ROLE_LABELS: Record<z.infer<typeof Role>, string> = {
 };
 
 // ---- modullar reestri (ERPNext "Domain" lari kabi): API, veb va super-admin shu ro'yxatdan oladi
-export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental', 'delivery', 'warranty', 'fleet', 'events', 'travel', 'maintenance', 'installment', 'pawn', 'farm', 'carwash', 'hoa', 'laundry', 'timeclub', 'parking', 'kindergarten'] as const;
+export const MODULE_IDS = ['shop', 'staff', 'crm', 'restaurant', 'services', 'wholesale', 'pharmacy', 'production', 'education', 'projects', 'bookkeeping', 'accounting', 'membership', 'hotel', 'clinic', 'rental', 'delivery', 'warranty', 'fleet', 'events', 'travel', 'maintenance', 'installment', 'pawn', 'farm', 'carwash', 'hoa', 'laundry', 'timeclub', 'parking', 'kindergarten', 'autoservice', 'atelier', 'water'] as const;
 export const ModuleId = z.enum(MODULE_IDS);
 export type ModuleId = z.infer<typeof ModuleId>;
 export const MODULES: Record<ModuleId, { name: string; about: string }> = {
@@ -49,6 +49,9 @@ export const MODULES: Record<ModuleId, { name: string; about: string }> = {
   farm: { name: "Fermer xo'jaligi", about: "dalalar, ekin mavsumlari, xarajatlar, hosil, sotuv, gektaridan hosil va tannarx" },
   carwash: { name: 'Avtoyuvish', about: "boks navbati, xizmatlar, mashina raqami bo'yicha tarix, yuvuvchi ulushi, kunlik tushum" },
   hoa: { name: 'Uy-joy shirkati (TSJ)', about: "xonadonlar, tariflar (m², xonadon, kishi), oylik hisob, qarzdorlar, shirkat xarajatlari" },
+  autoservice: { name: 'Avtoservis', about: "mashina kartasi va ta'mirlar tarixi, ish buyurtmasi, ehtiyot qism ombordan, mexanik ulushi, keyingi xizmat eslatmasi" },
+  atelier: { name: 'Buyurtma sexi', about: "tikuvchilik, mebel: mijoz o'lchovlari, bosqichlar, avans, topshirish kuni, material xarajati va foyda" },
+  water: { name: 'Suv yetkazish', about: "mijozlar, buyurtma va kuryer, idish hisobi, qarz, vaqti kelganlar, kuryer puli" },
   timeclub: { name: 'Soatlik klub', about: "PlayStation, bilyard, kompyuter, sauna: taymer, daqiqa bo'yicha hisob, bar" },
   parking: { name: 'Avtoturargoh', about: "kirish-chiqish, bepul vaqt, soatlik va sutkalik narx, abonentlar, bo'sh joylar" },
   kindergarten: { name: "Bog'cha", about: "guruhlar, bolalar, kunlik davomat, oylik to'lov, kelmagan kunga ovqat puli qaytimi, qarzdorlar" },
@@ -145,6 +148,15 @@ export const ONBOARDING: Partial<Record<ModuleId, OnboardingStep[]>> = {
     { key: 'hoa_units', title: "Xonadonlarni qo'shing", hint: 'Maydoni va yashovchilar soni bilan.', path: '#/tsj' },
     { key: 'hoa_tariffs', title: 'Tariflarni kiriting', hint: "Oylik badal shundan hisoblanadi.", path: '#/tsj' },
   ],
+  autoservice: [
+    { key: 'as_orders', title: 'Birinchi mashinani qabul qiling', hint: "Davlat raqamini yozing — mashina kartasi o'zi ochiladi, keyingi safar tarixi ko'rinadi.", path: '#/avtoservis' },
+    { key: 'products', title: "Ehtiyot qismlarni qo'shing", hint: "Tovarlarda: buyurtmaga qo'shilganda ombordan o'zi chiqadi.", path: '#/tovarlar', optional: true },
+  ],
+  atelier: [{ key: 'at_orders', title: 'Birinchi buyurtmani oling', hint: "Mijoz, o'lchovlar, narx, avans va topshirish kuni.", path: '#/atelye' }],
+  water: [
+    { key: 'wd_clients', title: "Mijozlarni qo'shing", hint: 'Telefon va manzil bilan; narxi umumiydan farq qilsa, alohida yoziladi.', path: '#/suv' },
+    { key: 'wd_orders', title: 'Birinchi buyurtma', hint: 'Kuryerga bering; yetkazilganda idish va naqd yoziladi.', path: '#/suv' },
+  ],
   timeclub: [
     { key: 'tc_stations', title: "Joylarni qo'shing", hint: 'PlayStation, bilyard stoli, kompyuter, sauna — soatlik narxi bilan.', path: '#/klub' },
     { key: 'tc_sessions', title: 'Birinchi seansni boshlang', hint: "Joyni bosing — taymer ishga tushadi, to'xtatganda summa o'zi chiqadi.", path: '#/klub' },
@@ -206,6 +218,9 @@ export const INDUSTRIES = {
   carwash: { name: 'Avtoyuvish (moyka)', modules: ['carwash', 'shop', 'staff'] },
   hoa: { name: 'Uy-joy shirkati (TSJ)', modules: ['hoa', 'staff', 'accounting'] },
   laundry: { name: 'Kir yuvish, ximchistka, gilam yuvish', modules: ['laundry', 'staff', 'crm'] },
+  autoservice: { name: 'Avtoservis (STO), ustaxona', modules: ['autoservice', 'shop', 'staff'] },
+  atelier: { name: 'Atelye, tikuvchilik, mebel buyurtmasi', modules: ['atelier', 'staff'] },
+  water: { name: 'Suv yetkazib berish', modules: ['water', 'staff'] },
   timeclub: { name: 'PlayStation, bilyard, kompyuter klubi, sauna', modules: ['timeclub', 'staff'] },
   parking: { name: 'Avtoturargoh (parkovka)', modules: ['parking', 'staff'] },
   kindergarten: { name: "Xususiy bog'cha", modules: ['kindergarten', 'staff'] },
@@ -934,6 +949,21 @@ export const HoaUnitSave = z.object({
 });
 export const HoaTariffSave = z.object({
   name: z.string().trim().min(1).max(80).optional(), basis: z.enum(['m2', 'unit', 'person']).optional(), rate: Money.refine((v) => v > 0).optional(), active: z.boolean().optional(),
+});
+// ---- avtoservis (062), buyurtma sexi (063), suv yetkazish (064)
+export const AsOrderCreate = z.object({
+  plate: z.string().trim().regex(/^[0-9A-Za-z ]{4,14}$/, 'Davlat raqami: 01A123BC'), model: z.string().trim().max(80).optional(), year: z.number().int().min(1950).max(2100).optional(),
+  vin: z.string().trim().max(20).optional(), owner_name: z.string().trim().max(160).optional(), phone: z.union([Phone, z.literal('')]).optional(), mileage: z.number().int().min(0).max(5_000_000).optional(),
+  complaint: z.string().trim().max(1000).optional(), mechanic_id: Uuid.optional(), mechanic_pct: z.number().int().min(0).max(100).optional(),
+});
+export const AtOrderCreate = z.object({
+  customer: z.object({ name: z.string().trim().min(2).max(160), phone: Phone, measurements: z.record(z.string().max(40), z.string().max(40)).optional(), note: z.string().trim().max(500).optional() }),
+  title: z.string().trim().min(1).max(160), details: z.string().trim().max(2000).optional(), price: Money, due_on: IsoDate, master_id: Uuid.optional(),
+  prepay: Money.optional(), payment_type: z.enum(['naqd', 'karta', 'click_payme']).optional(),
+});
+export const WdClientSave = z.object({
+  name: z.string().trim().min(1).max(160).optional(), phone: Phone.optional(), address: z.string().trim().max(300).optional(), price: Money.nullable().optional(),
+  interval_days: z.number().int().min(1).max(90).nullable().optional(), bottles_start: z.number().int().min(0).max(100000).optional(), archived: z.boolean().optional(),
 });
 // ---- soatlik klub (059), avtoturargoh (060), bog'cha (061)
 export const TcStationSave = z.object({

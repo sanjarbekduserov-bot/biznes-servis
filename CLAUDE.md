@@ -176,6 +176,12 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    pk_subs (uzaytirish — amaldagisi tugagach; abonent bepul chiqadi). Veb #/turargoh. Bog'cha (061, modul kindergarten): kg_groups (tarbiyachi, narx, meal_refund, sig'im — kg_group_full),
    kg_children, kg_generate(oy), kg_attendance (31 kun; kelmagan kunga refund), kg_balance = hisoblangan − refund − to'langan, kg_pay. Tarbiyachi (kindergarten.teach, rol teacher) — faqat o'z
    guruhi, pulsiz (API groupGuard); kassir kindergarten.pay. Veb #/bogcha. Uchala tushum 9030 (061 acc_auto_lines). Demo: `klub`, `parkovka`, `bogcha`.
+38. Avtoservis (062, modul autoservice): as_cars (davlat raqami — buyurtmada topiladi yoki yaratiladi, ta'mirlar tarixi), as_orders, as_lines (ish yoki qism; qism ombordan —
+   stock_moves 'avtoservis', o'chirilsa/bekor bo'lsa qaytadi), received ↔ repair → ready → issued (to'liq to'lovsiz faqat force, manage), as_set_mechanic, ulush % (sozlama autoservice_pct, 40),
+   next_service_on — keyingi xizmat ro'yxati. Rol master — autoservice.work, kassir — .desk. Provodka: to'lov 9030, qism 9120/2910. Veb #/avtoservis. Buyurtma sexi (063, modul atelier): at_customers
+   (o'lchovlar jsonb, birlashadi), at_orders new → work → fitting → ready → issued / cancelled, avans, at_costs (material, 9130), foyda. Veb #/atelye. Suv yetkazish (064, modul water):
+   wd_settings (narx, interval), wd_clients (o'z narxi), wd_orders new → way → done / cancelled, yetkazishda idish va naqd, wd_bottles, wd_debt, vaqti kelganlar, kuryer puli (wd_handover), kuryer —
+   o'z buyurtmalari. To'lov 9030. Veb #/suv. Idish manfiy bo'lmaydi (065: bottles_start — oldindan turgani, wd_bottles_too_many). Demo: `sto`, `atelye`, `suv`.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 
