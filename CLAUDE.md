@@ -35,6 +35,11 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
 2. Server o'rnatish (keyin): VPS, domen, https, `.env` (sirlar faqat serverda).
 3. Kalitlar (keyin): Payme, Click, Google service account (Sheets), Telegram bot tokeni — ulash va sinash.
 
+## Alohida loyihalar (`loyihalar/`)
+
+- `loyihalar/taklifnoma/` — onlayn taklifnoma, statik PWA (bitta `index.html`, server kerak emas). Biznes-servis
+  kodiga bog'liq emas, pnpm workspace'ga kirmaydi. Batafsil: o'sha papkadagi `README.md`.
+
 ## Buyruqlar
 
 ```bash

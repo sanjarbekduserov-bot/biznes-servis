@@ -1,0 +1,17 @@
+{
+  "name": "Taklifnoma — onlayn taklifnoma",
+  "short_name": "Taklifnoma",
+  "description": "To'y va tadbirlar uchun onlayn taklifnoma yarating va Telegram orqali yuboring.",
+  "lang": "uz",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f2ee",
+  "theme_color": "#1d232b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
