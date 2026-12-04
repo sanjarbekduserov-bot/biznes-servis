@@ -39,6 +39,7 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
 
 - `loyihalar/taklifnoma/` — onlayn taklifnoma, statik PWA (bitta `index.html`, server kerak emas). Biznes-servis
   kodiga bog'liq emas, pnpm workspace'ga kirmaydi. Batafsil: o'sha papkadagi `README.md`.
+- `loyihalar/ai-sotuvchi-demo/` — "AI sotuvchi" jonli demosi (Claude artifakt, `sample` orqali AI). Sotuv va til sinovi uchun.
 
 ## Buyruqlar
 
