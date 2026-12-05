@@ -28,11 +28,10 @@ Tayyor va CI'da yashil (testlar + e2e + docker demo):
    Avatar, Kpi, Ring, Empty, PageBar, Tabs). Yuqori panel: Ctrl+K qidiruv va bildirishnomalar (`app/Topbar.tsx`).
    Barcha ekranlar: KPI kartalar, jadvallar, avatarlar. API: `/v1/crm/stats`, `/v1/attendance/range`.
 
-## Agentlar (tools/agentlar)
+## Agentlar — alohida repo
 
-- Ekranda ko'rinadigan agentlar (Playwright + Chrome): lex.uz / buxgalter.uz / soliq.uz'dan soliq imtiyozlari → jadval → Excel.
-  pnpm workspace'ga kirmaydi: `cd tools/agentlar && npm install && npm start` (`npm run sinov` — internetsiz). Yo'riqnoma: `docs/AGENTLAR.md`.
-  Claude ixtiyoriy (`ANTHROPIC_API_KEY`). Bulut sessiyasidan lex.uz/soliq.uz/buxgalter.uz yopiq — saytlarni egasi sinaydi.
+- Ekranda ko'rinadigan agentlar (soliq imtiyozlari, narxlar, qonunlar, mijozlar) endi alohida yopiq repo:
+  `sanjarbekduserov-bot/biznes-agentlar` (lokal: `D:\biznes servis\biznes-agentlar`). Bu repoda yo'q.
 
 ## Keyingi ishlar (egasi kelishgan tartib)
 
