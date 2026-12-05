@@ -9,18 +9,29 @@ const mem = new Map<string, Map<string, unknown>>();
 
 function open(): Promise<IDBDatabase | null> {
   dbp ??= new Promise((resolve) => {
+    // Boshqa oyna bazani band qilsa (blocked) yoki ochilish osilib qolsa — xotiradagi zaxira:
+    // aks holda kassa tovarlari cheksiz "yuklanmoqda" bo'lib qolardi.
+    // Zaxira doimiy emas: keyingi amal bazani qayta ochishga urinadi (oflayn navbat xotirada qolib ketmasin).
+    const giveUp = () => { clearTimeout(fallback); dbp = null; resolve(null); };
+    const fallback = setTimeout(giveUp, 3000);
     try {
       const req = indexedDB.open(DB, VERSION);
+      req.onblocked = giveUp;
       req.onupgradeneeded = () => {
         const db = req.result;
         for (const s of ['products', 'outbox', 'review', 'kv']) {
           if (!db.objectStoreNames.contains(s)) db.createObjectStore(s);
         }
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
+      req.onsuccess = () => {
+        clearTimeout(fallback);
+        // Boshqa oyna bazani yangilasa yoki o'chirsa — ulanishni bo'shatamiz (u osilib qolmasin)
+        req.result.onversionchange = () => { req.result.close(); dbp = null; };
+        resolve(req.result);
+      };
+      req.onerror = giveUp;
     } catch {
-      resolve(null);
+      giveUp();
     }
   });
   return dbp;

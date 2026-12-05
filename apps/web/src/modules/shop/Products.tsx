@@ -2,18 +2,28 @@ import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ProductCreate, type Product } from '@biznes/schemas';
 import { ApiError, api } from '../../shared/api/client';
-import { ArrowLeftRight, ClipboardCheck, Package, PackageOpen, Pencil, Plus, Search, TrendingUp, Warehouse } from 'lucide-react';
+import { ArrowLeftRight, CalendarClock, ClipboardCheck, Package, PackageOpen, Pencil, Plus, Search, TrendingUp, Warehouse } from 'lucide-react';
 import { qty, som, somShort } from '../../shared/format';
 import { Empty, Kpi, toneOf } from '../../shared/ui/kit';
 import { useAuth } from '../../shared/auth';
 import { CameraScanner } from '../../shared/CameraScanner';
 import { useBranches } from '../../shared/branch';
 import { TransferForm, useNeedBranch } from '../settings/Branches';
+import { useTenant } from '../../shared/tenant';
+import { RecipeEditor } from '../restaurant/Recipe';
+import { ServiceInfo } from '../services/ServiceInfo';
+import { DrugInfoEditor } from '../pharmacy/DrugInfo';
+import { UsdPriceField, UsdRateButton, VariantsPanel } from './Variants';
+import { DocActivity } from '../../shared/DocActivity';
+import { ExportButton } from '../../shared/ui/ExportButton';
 
 const UNITS = ['dona', 'kg', 'litr', 'metr', 'quti'] as const;
 type Form = { code: string; name: string; category: string; unit: (typeof UNITS)[number]; buy_price: string;
-  sell_price: string; min_stock: string; initial_stock: string; barcode: string };
-const empty: Form = { code: '', name: '', category: '', unit: 'dona', buy_price: '', sell_price: '', min_stock: '0', initial_stock: '0', barcode: '' };
+  sell_price: string; min_stock: string; initial_stock: string; barcode: string;
+  pack_unit: string; pack_size: string; pack_barcode: string };
+const empty: Form = { code: '', name: '', category: '', unit: 'dona', buy_price: '', sell_price: '', min_stock: '0', initial_stock: '0', barcode: '',
+  pack_unit: '', pack_size: '', pack_barcode: '' };
+interface Expiring { product_id: string; name: string; unit: string; expiry_date: string; qty: number; days_left: number }
 
 // Tovarlar (TZ 1.0, 6.1): ro'yxat, qidiruv, "Kam qolgan", qo'shish/tahrirlash, inventarizatsiya.
 export function Products() {
@@ -23,6 +33,10 @@ export function Products() {
   const params = new URLSearchParams(location.hash.split('?')[1]);
   const [q, setQ] = useState(params.get('q') ?? '');
   const [low, setLow] = useState(params.get('low') === '1');
+  const [out, setOut] = useState(false);   // qoldig'i tugagan (0 va kam)
+  const [sort, setSort] = useState<'name' | 'stock' | 'price' | 'margin' | 'value'>('name');
+  const [expiry, setExpiry] = useState(params.get('expiry') === '1');
+  const exp = useQuery({ queryKey: ['expiring', 30], queryFn: () => api<Expiring[]>('/v1/products/expiring?days=30') });
   const [edit, setEdit] = useState<Product | 'new' | null>(null);
   const [adjust, setAdjust] = useState<Product | null>(null);
   const [transfer, setTransfer] = useState<Product | null>(null);
@@ -38,11 +52,33 @@ export function Products() {
   const [cat, setCat] = useState('');
   const everything = all.data?.items ?? [];
   const cats = [...new Set(everything.map((p) => p.category).filter(Boolean))].sort();
-  const lowN = everything.filter((p) => p.stock <= p.min_stock).length;
+  const lowN = everything.filter((p) => !p.has_variants && p.stock <= p.min_stock).length;
   const value = everything.reduce((s, p) => s + Math.max(0, p.stock) * p.buy_price, 0);
   const sellValue = everything.reduce((s, p) => s + Math.max(0, p.stock) * p.sell_price, 0);
-  const items = (list.data?.items ?? []).filter((p) => !cat || p.category === cat);
   const margin = (p: Product) => (p.sell_price > 0 ? Math.round(((p.sell_price - p.buy_price) / p.sell_price) * 100) : 0);
+  const SORTS = { name: (a: Product, b: Product) => a.name.localeCompare(b.name), stock: (a: Product, b: Product) => a.stock - b.stock,
+    price: (a: Product, b: Product) => b.sell_price - a.sell_price, margin: (a: Product, b: Product) => margin(a) - margin(b),
+    value: (a: Product, b: Product) => b.stock * b.buy_price - a.stock * a.buy_price };
+  const pick = (p: Product) => (!cat || p.category === cat) && (!out || (!p.has_variants && p.stock <= 0));
+  const items = (list.data?.items ?? []).filter(pick).sort(SORTS[sort]);
+  // Excel: shu filtrdagi barcha tovarlar (100 tadan sahifalab, 5000 gacha)
+  const exportRows = async () => {
+    const all: Product[] = [];
+    let cursor: string | null = null;
+    do {
+      type Page = { items: Product[]; next_cursor: string | null };
+      const r: Page = await api<Page>(`/v1/products?limit=100${q ? `&q=${encodeURIComponent(q)}` : ''}${low ? '&low=1' : ''}${cursor ? `&cursor=${cursor}` : ''}`);
+      all.push(...r.items); cursor = r.next_cursor;
+    } while (cursor && all.length < 5000);
+    return {
+      cols: [{ title: 'Kod', width: 12 }, { title: 'Nomi', width: 34 }, { title: 'Kategoriya' }, { title: "O'lchov", width: 9 },
+        { title: 'Kirim narxi', type: 'money' as const }, { title: 'Sotuv narxi', type: 'money' as const }, { title: 'Narx ($)', type: 'number' as const, width: 10 },
+        { title: 'Marja %', type: 'number' as const, width: 9 }, { title: 'Qoldiq', type: 'number' as const, width: 10 }, { title: 'Min. qoldiq', type: 'number' as const, width: 11 },
+        { title: 'Ombordagi summa', type: 'money' as const }, { title: 'Shtrix-kodlar', width: 30 }],
+      rows: all.filter(pick).sort(SORTS[sort]).map((p) => [p.code, p.name, p.category, p.unit, p.buy_price, p.sell_price, p.usd_price ?? null,
+        margin(p), p.has_variants ? null : p.stock, p.min_stock, p.has_variants ? null : Math.max(0, p.stock) * p.buy_price, p.barcodes.join(', ')]),
+    };
+  };
 
   return (
     <div>
@@ -56,6 +92,15 @@ export function Products() {
         <label className="search"><Search size={18} aria-hidden />
           <input className="input" placeholder="Nomi, kodi yoki shtrix-kod" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Qidirish" /></label>
         <button className="btn chip" aria-pressed={low} onClick={() => setLow(!low)}><PackageOpen size={16} aria-hidden />Kam qolgan</button>
+        <button className="btn chip" aria-pressed={out} onClick={() => setOut(!out)}>Tugagan</button>
+        <select className="input" style={{ width: 'auto' }} aria-label="Saralash" value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}>
+          <option value="name">Nomi bo'yicha</option><option value="stock">Qoldiq (kamdan)</option><option value="price">Narx (qimmatdan)</option>
+          <option value="margin">Marja (pastdan)</option><option value="value">Ombordagi summa</option>
+        </select>
+        <ExportButton file="tovarlar" sheet="Tovarlar" load={exportRows} />
+        <button className="btn chip" aria-pressed={expiry} onClick={() => setExpiry(!expiry)}><CalendarClock size={16} aria-hidden />Muddati
+          {(exp.data?.length ?? 0) > 0 && <span className="badge badge-warn">{exp.data!.length}</span>}</button>
+        <UsdRateButton canWrite={canWrite} />
         {canWrite && <button className="btn btn-primary" onClick={() => setEdit('new')}><Plus size={18} aria-hidden />Tovar</button>}
       </div>
       {cats.length > 1 && (
@@ -64,10 +109,26 @@ export function Products() {
           {cats.map((c) => <button key={c} className="btn chip" aria-pressed={cat === c} onClick={() => setCat(c)}>{c}</button>)}
         </div>
       )}
+      {expiry && (
+        <div className="card" style={{ marginBottom: 12 }}>
+          <div className="card-title"><h2>Yaroqlilik muddati (30 kun ichida)</h2></div>
+          {exp.data?.length === 0 && <p className="muted">Muddati yaqin tovar yo'q. Kirimda muddatni yozsangiz, shu yerda ko'rinadi.</p>}
+          <div className="list">
+            {exp.data?.map((e) => (
+              <div key={`${e.product_id}-${e.expiry_date}`} className="sale-row" style={{ cursor: 'default', padding: '6px 0' }}>
+                <span className="num muted">{e.expiry_date.slice(8)}.{e.expiry_date.slice(5, 7)}</span>
+                <span className="who">{e.name}<small className="num">{qty(e.qty)} {e.unit}</small></span>
+                <span className={`badge ${e.days_left < 0 ? 'badge-bad' : e.days_left <= 3 ? 'badge-warn' : 'badge-ok'}`}>
+                  {e.days_left < 0 ? `${-e.days_left} kun o'tgan` : e.days_left === 0 ? 'bugun' : `${e.days_left} kun`}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {needBranch && <p className="banner">Qoldiq — barcha filiallar jami. Sanoq va ko'chirish uchun yuqorida filialni tanlang.</p>}
       {list.isError && <p className="error">Yuklanmadi.</p>}
       {list.data && items.length === 0 && (
-        <Empty icon={Package} title={q || low || cat ? 'Topilmadi' : "Hali tovar yo'q"}>{q || low || cat ? "Filtrni o'zgartirib ko'ring." : "Birinchi tovarni qo'shing yoki Sozlamalar → Eski fayldan yuklang."}</Empty>
+        <Empty icon={Package} title={q || low || cat || out ? 'Topilmadi' : "Hali tovar yo'q"}>{q || low || cat || out ? "Filtrni o'zgartirib ko'ring." : "Birinchi tovarni qo'shing yoki Sozlamalar → Eski fayldan yuklang."}</Empty>
       )}
 
       <div className="list only-mobile">
@@ -75,8 +136,8 @@ export function Products() {
           <button key={p.id} className="card" onClick={() => canWrite && setEdit(p)}>
             <div className="who2">
               <span className={`ptile t-${toneOf(p.category || p.name)}`} aria-hidden>{(p.category || p.name).slice(0, 1).toUpperCase()}</span>
-              <span style={{ flex: 1 }}><b>{p.name}</b><small>{p.code} · {som(p.sell_price)}</small></span>
-              <StockPill p={p} />
+              <span style={{ flex: 1 }}><b>{p.name}</b><small>{p.code} · {som(p.sell_price)}{p.usd_price ? ` · $${p.usd_price}` : ''}</small></span>
+              {p.has_variants ? <span className="pill plain">variantlar</span> : <StockPill p={p} />}
             </div>
           </button>
         ))}
@@ -90,12 +151,12 @@ export function Products() {
                 <tr key={p.id} className={canWrite ? 'click' : undefined} onClick={() => canWrite && setEdit(p)}>
                   <td><div className="who2">
                     <span className={`ptile t-${toneOf(p.category || p.name)}`} aria-hidden>{(p.category || p.name).slice(0, 1).toUpperCase()}</span>
-                    <span><b>{p.name}</b><small>{p.code}{p.barcodes.length ? ` · ${p.barcodes[0]}` : ''}</small></span></div></td>
+                    <span><b>{p.name}</b>{p.has_variants && <span className="pill plain" style={{ marginLeft: 6 }}>variantlar</span>}<small>{p.code}{p.barcodes.length ? ` · ${p.barcodes[0]}` : ''}</small></span></div></td>
                   <td>{p.category ? <span className="pill plain">{p.category}</span> : <span className="muted">—</span>}</td>
                   <td className="r num">{som(p.buy_price)}</td>
-                  <td className="r num"><b>{som(p.sell_price)}</b></td>
+                  <td className="r num"><b>{som(p.sell_price)}</b>{p.usd_price ? <small className="muted" style={{ display: 'block' }}>${p.usd_price}</small> : null}</td>
                   <td className="r num"><span className={margin(p) >= 15 ? 'delta-up' : 'delta-down'}>{margin(p)}%</span></td>
-                  <td><StockBar p={p} /></td>
+                  <td>{p.has_variants ? <span className="muted">variantlarda</span> : <StockBar p={p} />}</td>
                   <td className="r" onClick={(e) => e.stopPropagation()}>
                     {canWrite && <div className="icon-actions">
                       <button className="btn btn-ghost btn-icon" onClick={() => setEdit(p)} aria-label={`Tahrirlash: ${p.name}`} title="Tahrirlash"><Pencil size={17} /></button>
@@ -113,6 +174,7 @@ export function Products() {
       {edit && <ProductForm product={edit === 'new' ? null : edit} onClose={() => setEdit(null)}
         onAdjust={needBranch ? undefined : (p) => { setEdit(null); setAdjust(p); }}
         onTransfer={multi && !needBranch ? (p) => { setEdit(null); setTransfer(p); } : undefined}
+        onChanged={() => { void qc.invalidateQueries({ queryKey: ['products-admin'] }); void qc.invalidateQueries({ queryKey: ['products'] }); }}
         onSaved={() => { setEdit(null); void qc.invalidateQueries({ queryKey: ['products-admin'] }); void qc.invalidateQueries({ queryKey: ['products'] }); }} />}
       {transfer && <TransferForm product={transfer} onClose={() => setTransfer(null)} />}
       {adjust && <AdjustForm product={adjust} onClose={() => setAdjust(null)}
@@ -138,32 +200,44 @@ function StockBar({ p }: { p: Product }) {
   );
 }
 
-function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
-  product: Product | null; onClose: () => void; onSaved: () => void; onAdjust?: (p: Product) => void; onTransfer?: (p: Product) => void;
+function ProductForm({ product, onClose, onSaved, onChanged, onAdjust, onTransfer }: {
+  product: Product | null; onClose: () => void; onSaved: () => void; onChanged: () => void; onAdjust?: (p: Product) => void; onTransfer?: (p: Product) => void;
 }) {
   const [f, setF] = useState<Form>(product ? {
     code: product.code, name: product.name, category: product.category, unit: product.unit,
     buy_price: String(product.buy_price), sell_price: String(product.sell_price),
     min_stock: String(product.min_stock), initial_stock: '0', barcode: '',
+    pack_unit: product.pack_unit ?? '', pack_size: product.pack_size ? String(product.pack_size) : '', pack_barcode: product.pack_barcode ?? '',
   } : empty);
+  // Qadoq: nomi va hajmi birga; bo'sh bo'lsa — qadoq yo'q
+  const pack = () => (num(f.pack_size) > 0 && f.pack_unit.trim()
+    ? { pack_unit: f.pack_unit.trim(), pack_size: num(f.pack_size), pack_barcode: f.pack_barcode.trim() }
+    : { pack_unit: '', pack_size: 0, pack_barcode: '' });
   const [error, setError] = useState('');
   const [camera, setCamera] = useState(false);
-  const set = (k: keyof Form) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  const set = (k: keyof Form) => (e: { target: { value: string } }) => { setF({ ...f, [k]: e.target.value }); setLossOk(false); };
   const num = (s: string) => Number(s.replace(/\s/g, '').replace(',', '.'));
+  // Sotuv narxi kirim narxidan past — zarar; ikkinchi bosishda saqlanadi (aksiya bo'lishi mumkin)
+  const loss = num(f.sell_price) > 0 && num(f.sell_price) < num(f.buy_price);
+  const [lossOk, setLossOk] = useState(false);
+  const mods = useTenant().data?.modules ?? [];
+  const restaurant = mods.includes('restaurant');
+  const services = mods.includes('services');
+  const pharmacy = mods.includes('pharmacy');
 
   const save = useMutation({
     mutationFn: async () => {
       if (product) {
         await api(`/v1/products/${product.id}`, { method: 'PATCH', body: JSON.stringify({
           name: f.name, category: f.category, unit: f.unit, buy_price: num(f.buy_price),
-          sell_price: num(f.sell_price), min_stock: num(f.min_stock) }) });
+          sell_price: num(f.sell_price), min_stock: num(f.min_stock), ...pack() }) });
         if (f.barcode) await api(`/v1/products/${product.id}/barcodes`, { method: 'POST', body: JSON.stringify({ code: f.barcode }) });
         return;
       }
       const parsed = ProductCreate.safeParse({
         code: f.code, name: f.name, category: f.category, unit: f.unit, buy_price: num(f.buy_price),
         sell_price: num(f.sell_price), min_stock: num(f.min_stock), initial_stock: num(f.initial_stock),
-        barcodes: f.barcode ? [f.barcode] : [],
+        barcodes: f.barcode ? [f.barcode] : [], ...pack(),
       });
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Ma'lumot noto'g'ri");
       await api('/v1/products', { method: 'POST', body: JSON.stringify(parsed.data) });
@@ -172,7 +246,15 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
     onError: (e) => setError(e instanceof Error ? e.message : 'Xato'),
   });
 
-  const submit = (e: FormEvent) => { e.preventDefault(); setError(''); save.mutate(); };
+  const submit = (e: FormEvent) => {
+    e.preventDefault(); setError('');
+    if (loss && !lossOk) {
+      setLossOk(true);
+      setError("Sotuv narxi kirim narxidan past — har sotuvda zarar. Rostdan shunday bo'lsa, «Saqlash»ni yana bosing.");
+      return;
+    }
+    save.mutate();
+  };
 
   return (
     <div className="sheet" onClick={onClose}>
@@ -183,8 +265,22 @@ function ProductForm({ product, onClose, onSaved, onAdjust, onTransfer }: {
         <div className="field"><label htmlFor="pk">Kategoriya</label><input id="pk" className="input" value={f.category} onChange={set('category')} /></div>
         <div className="field"><label htmlFor="pu">O'lchov</label>
           <select id="pu" className="input" value={f.unit} onChange={set('unit')}>{UNITS.map((u) => <option key={u}>{u}</option>)}</select></div>
-        <div className="field"><label htmlFor="pb">Kirim narxi (so'm)</label><input id="pb" className="input" inputMode="numeric" value={f.buy_price} onChange={set('buy_price')} /></div>
-        <div className="field"><label htmlFor="ps">Sotuv narxi (so'm)</label><input id="ps" className="input" inputMode="numeric" value={f.sell_price} onChange={set('sell_price')} /></div>
+        <div className="field"><label htmlFor="pb">{product ? "Tannarx — o'rtacha (so'm)" : "Kirim narxi (so'm)"}</label><input id="pb" className="input" inputMode="numeric" value={f.buy_price} onChange={set('buy_price')} />
+          {product && product.last_buy_price ? <small className="muted">Oxirgi kirim: {som(product.last_buy_price)}. Tannarx har kirimda o'rtachalanadi.</small> : null}</div>
+        <div className="field"><label htmlFor="ps">Sotuv narxi (so'm)</label><input id="ps" className="input" inputMode="numeric" value={f.sell_price} onChange={set('sell_price')} />
+          {loss && <small className="error">Kirim narxidan past: har birida {som(num(f.buy_price) - num(f.sell_price))} zarar</small>}</div>
+        {product && <UsdPriceField product={product} onChanged={onChanged} />}
+        {product && <VariantsPanel product={product} onChanged={onChanged} />}
+        {product && restaurant && <RecipeEditor product={product} />}
+        {product && <DocActivity entity="product" id={product.id} />}
+        {product && services && <ServiceInfo product={product} />}
+        {product && pharmacy && <DrugInfoEditor product={product} />}
+        <fieldset className="pack-fields">
+          <legend className="muted">Qadoq (ixtiyoriy): kirim qutilab, sotuv donalab</legend>
+          <div className="field"><label htmlFor="pq">Nomi</label><input id="pq" className="input" placeholder="quti, blok" value={f.pack_unit} onChange={set('pack_unit')} /></div>
+          <div className="field"><label htmlFor="pz">Ichida ({f.unit})</label><input id="pz" className="input" inputMode="decimal" placeholder="12" value={f.pack_size} onChange={set('pack_size')} /></div>
+          <div className="field"><label htmlFor="pqb">Qadoq shtrix-kodi</label><input id="pqb" className="input" value={f.pack_barcode} onChange={set('pack_barcode')} /></div>
+        </fieldset>
         <div className="field"><label htmlFor="pm">Minimal qoldiq</label><input id="pm" className="input" inputMode="decimal" value={f.min_stock} onChange={set('min_stock')} /></div>
         {!product && <div className="field"><label htmlFor="pi">Boshlang'ich qoldiq</label><input id="pi" className="input" inputMode="decimal" value={f.initial_stock} onChange={set('initial_stock')} /></div>}
         <div className="field"><label htmlFor="pbc">Shtrix-kod {product?.barcodes.length ? `(bor: ${product.barcodes.join(', ')})` : ''}</label>

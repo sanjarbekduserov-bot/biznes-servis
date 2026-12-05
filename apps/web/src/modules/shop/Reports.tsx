@@ -1,15 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Banknote, Download, Receipt, ShoppingCart, TrendingUp } from 'lucide-react';
+import { Banknote, Download, Receipt, ShoppingCart, TrendingUp, Wallet } from 'lucide-react';
 import { Avatar, Kpi } from '../../shared/ui/kit';
 import { useQuery } from '@tanstack/react-query';
 import { BASE, api } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
-import { som, somShort, qty } from '../../shared/format';
+import { dayShort, som, somShort, qty } from '../../shared/format';
 
 export interface Report {
   from: string; to: string; days: number;
   totals: { revenue: number; profit: number; sales_count: number; avg_check: number; margin: number; cancelled: number;
-    nasiya_given: number; debt_collected: number; purchases: number };
+    nasiya_given: number; debt_collected: number; purchases: number; net_profit?: number };
+  expenses?: { total: number; by_category: Record<string, number> };
   previous: { revenue: number; profit: number; sales_count: number };
   by_day: { day: string; revenue: number; profit: number; sales_count: number }[];
   by_hour: { hour: number; revenue: number; sales_count: number }[];
@@ -73,6 +74,8 @@ export function Reports() {
         <Kpi icon={Banknote} tone="info" label="Savdo" value={r ? somShort(r.totals.revenue) : '—'} delta={r && pct(r.totals.revenue, r.previous.revenue)} hint="oldingi davrga nisbatan" />
         <Kpi icon={TrendingUp} tone="ok" label="Foyda" value={r ? somShort(r.totals.profit) : '—'} delta={r && pct(r.totals.profit, r.previous.profit)} hint={r ? `marja ${String(r.totals.margin).replace('.', ',')}%` : undefined} />
         <Kpi icon={Receipt} tone="violet" label="Sotuvlar" value={r ? r.totals.sales_count : '—'} delta={r && pct(r.totals.sales_count, r.previous.sales_count)} />
+        <Kpi icon={Wallet} tone="bad" label="Xarajatlar" value={r?.expenses ? somShort(r.expenses.total) : '—'} hint="ijara, maosh, transport…" />
+        <Kpi icon={TrendingUp} tone={r && (r.totals.net_profit ?? 0) < 0 ? 'bad' : 'ok'} label="Sof foyda" value={r?.totals.net_profit !== undefined ? somShort(r.totals.net_profit) : '—'} hint="foyda − xarajatlar" />
         <Kpi icon={ShoppingCart} tone="warn" label="O'rtacha chek" value={r ? somShort(r.totals.avg_check) : '—'} hint={r?.totals.cancelled ? `${r.totals.cancelled} ta bekor` : undefined} />
       </div>
 
@@ -222,8 +225,8 @@ export function DayChart({ days }: { days: Report['by_day'] }) {
             </g>
           );
         })}
-        <text x={0} y={H + 14} className="axis">{days[0]!.day.slice(5)}</text>
-        <text x={W} y={H + 14} className="axis" textAnchor="end">{days.at(-1)!.day.slice(5)}</text>
+        <text x={0} y={H + 14} className="axis">{dayShort(days[0]!.day)}</text>
+        <text x={W} y={H + 14} className="axis" textAnchor="end">{dayShort(days.at(-1)!.day)}</text>
       </svg>
     </div>
   );

@@ -68,6 +68,22 @@ export async function userRoutes(app: FastifyInstance) {
     schema: { body: SettingsUpdate },
   }, async (req) => withTenant(db, ctxOf(req), (tx) => callFn(tx, 'update_tenant_settings', req.body)));
 
+  // Boshlang'ich yo'riqnoma (057): qaysi qadamlar bajarilgan (ma'lumotdan), lavhani yashirish
+  r.get('/onboarding', { preHandler: app.needs('tenant.manage') }, async (req) =>
+    withTenant(db, ctxOf(req), async (tx) => (await tx.query('SELECT onboarding_status() AS r')).rows[0].r));
+
+  r.post('/onboarding/hide', {
+    preHandler: app.needs('tenant.manage'),
+    schema: { body: z.object({ hidden: z.boolean() }) },
+  }, async (req) => withTenant(db, ctxOf(req), async (tx) => (await tx.query('SELECT onboarding_hide($1) AS r', [req.body.hidden])).rows[0].r));
+
+  // Matnli sozlamalar (056): qarz eslatmasi shabloni, to'lov kartasi, aloqa telefoni
+  r.put('/settings/texts', {
+    preHandler: app.needs('tenant.manage'),
+    schema: { body: z.object({ debt_template: z.string().max(600).optional(), pay_card: z.string().max(23).optional(),
+      contact_phone: z.string().max(13).optional() }) },
+  }, async (req) => withTenant(db, ctxOf(req), (tx) => callFn(tx, 'update_tenant_texts', req.body)));
+
   r.get('/audit', {
     preHandler: app.needs('audit.read'),
     schema: { querystring: z.object({ before: z.string().datetime({ offset: true }).optional() }) },

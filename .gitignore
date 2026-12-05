@@ -4,3 +4,6 @@ dist
 *.log
 coverage
 e2e/screens/
+e2e/test-results/
+e2e/playwright-report/
+deploy/backups/

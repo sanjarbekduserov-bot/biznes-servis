@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api } from '../../shared/api/client';
 import { markAttendance, startAttendanceSync, useAttendanceQueue } from '../../shared/offline/attendance';
-import { isNetworkError } from '../../shared/offline/sales';
+import { isTemporaryError } from '../../shared/offline/sales';
 import { time } from './format';
 import { AlarmClock, CalendarCheck, Timer } from 'lucide-react';
 import { Avatar, Kpi } from '../../shared/ui/kit';
@@ -21,7 +21,7 @@ export function MyAttendance() {
   useEffect(() => { startAttendanceSync(); }, []);
 
   if (q.isLoading) return <div className="card"><div className="skeleton" style={{ height: 120 }} /></div>;
-  if (q.error && !isNetworkError(q.error)) return <p className="error">{(q.error as ApiError).message}</p>;
+  if (q.error && !isTemporaryError(q.error)) return <p className="error">{(q.error as ApiError).message}</p>;
   const me = q.data;
   if (me && !me.employee) {
     return <div className="card"><p>Siz hali xodimlar ro'yxatiga qo'shilmagansiz. Boshqaruvchiga ayting: u sizni "Xodimlar" bo'limida qo'shib, telefoningizni bog'laydi.</p></div>;

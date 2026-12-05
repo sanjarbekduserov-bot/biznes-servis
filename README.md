@@ -158,3 +158,7 @@ DATABASE_URL=postgres://app_user:user_parol@localhost:5432/biznes pnpm --filter 
 ## Keyingi bosqich
 
 Ishga tushirish: server va domen, Payme/Click va Google kalitlari bilan test, monitoring (Sentry), zaxira nusxa.
+
+## Serverga o'rnatish
+
+Ubuntu VPS va domen bo'lsa — bitta buyruq: `sudo bash deploy/install.sh`. To'liq qo'llanma (o'zbekcha, qadam-baqadam): [docs/SERVER_ORNATISH.md](docs/SERVER_ORNATISH.md).

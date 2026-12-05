@@ -46,11 +46,11 @@ SELECT t.raises($$SELECT add_salary_adjustment('{"employee_id":"00000000-0000-00
 SELECT t.ctx(:'ta', :'ua');
 SELECT t.raises($$SELECT attendance_mark('{"action":"in"}')$$, 'employee_not_linked');
 
--- Avans, jarima, bonus
-SELECT add_salary_adjustment(jsonb_build_object('employee_id', :'eo', 'kind','advance', 'amount', 300000));
-SELECT add_salary_adjustment(jsonb_build_object('employee_id', :'eo', 'kind','fine', 'amount', 20000, 'note', 'Kechikish'));
-SELECT (add_salary_adjustment(jsonb_build_object('employee_id', :'eo', 'kind','bonus', 'amount', 50000))->>'id') AS bonus \gset
-SELECT add_salary_adjustment(jsonb_build_object('employee_id', :'eo', 'kind','bonus', 'amount', 100000));
+-- Avans, jarima, bonus (kechagi sana — oyning 1-kunida ham hisob bilan bir oyda)
+SELECT add_salary_adjustment(jsonb_build_object('day', local_day(now(), 'Asia/Tashkent') - 1, 'employee_id', :'eo', 'kind','advance', 'amount', 300000));
+SELECT add_salary_adjustment(jsonb_build_object('day', local_day(now(), 'Asia/Tashkent') - 1, 'employee_id', :'eo', 'kind','fine', 'amount', 20000, 'note', 'Kechikish'));
+SELECT (add_salary_adjustment(jsonb_build_object('day', local_day(now(), 'Asia/Tashkent') - 1, 'employee_id', :'eo', 'kind','bonus', 'amount', 50000))->>'id') AS bonus \gset
+SELECT add_salary_adjustment(jsonb_build_object('day', local_day(now(), 'Asia/Tashkent') - 1, 'employee_id', :'eo', 'kind','bonus', 'amount', 100000));
 SELECT cancel_salary_adjustment(:'bonus');
 SELECT t.raises(format($$SELECT cancel_salary_adjustment('%s')$$, :'bonus'), 'not_found');
 

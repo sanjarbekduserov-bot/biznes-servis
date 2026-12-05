@@ -1,6 +1,6 @@
 import type pg from 'pg';
-import { TelegramClient, dayReportText, debtsText, lowStockText,
-  type DayReport, type DebtRow, type LowRow } from './telegram.js';
+import { TelegramClient, dayReportText, debtsText, expiringText, lowStockText,
+  type DayReport, type DebtRow, type ExpRow, type LowRow } from './telegram.js';
 
 type Kind = 'report' | 'debts' | 'low_stock';
 
@@ -38,6 +38,9 @@ async function buildText(db: pg.Pool, kind: Kind, tenant: string, day: string): 
     const rows = (await db.query('SELECT debts_due($1, $2::date) AS r', [tenant, day])).rows[0].r as DebtRow[];
     return rows.length ? debtsText(rows) : null;     // qarz bo'lmasa — xabar yo'q
   }
+  // Ertalabki ombor xabari: kam qolganlar + muddati 3 kun ichida tugaydiganlar
   const rows = (await db.query('SELECT low_stock_list($1) AS r', [tenant])).rows[0].r as LowRow[];
-  return rows.length ? lowStockText(rows) : null;
+  const exp = (await db.query('SELECT expiring_goods($1, 3) AS r', [tenant])).rows[0].r as ExpRow[];
+  const parts = [rows.length ? lowStockText(rows) : '', exp.length ? expiringText(exp) : ''].filter(Boolean);
+  return parts.length ? parts.join('\n\n') : null;
 }

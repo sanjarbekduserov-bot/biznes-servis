@@ -38,7 +38,7 @@ async function run(browser: Browser, view: keyof typeof VIEWS) {
     ['#/hisobot', '06-hisobot'], ['#/xodimlar', '07-xodimlar'], ['#/xodimlar?tab=grid', '07b-davomat'],
     ['#/xodimlar?tab=list', '07c-xodimlar-royxat'], ['#/xodimlar?tab=payroll', '07d-oylik'],
     ['#/crm', '08-crm'], ['#/crm?tab=board', '08b-crm-doska'], ['#/crm?tab=contacts', '08c-mijozlar'],
-    ['#/kirim', '12-kirim'], ['#/obuna', '09-obuna'], ['#/sozlamalar', '10-sozlamalar'],
+    ['#/kirim', '12-kirim'], ['#/obuna', '09-obuna'], ['#/sozlamalar', '10-sozlamalar'], ['#/sotuvlar', '15-sotuvlar'],
   ] as const) {
     await page.goto(`/${hash}`);
     await shoot(page, name, view, view === 'desktop');

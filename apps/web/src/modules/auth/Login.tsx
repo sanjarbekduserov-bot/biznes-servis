@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { AuthResult } from '@biznes/schemas';
 import { PinLogin } from '@biznes/schemas';
-import { ApiError, post } from '../../shared/api/client';
+import { ApiError, api, post } from '../../shared/api/client';
 import { useAuth } from '../../shared/auth';
 import { deviceId, deviceName } from '../../shared/device';
 import { BrandMark, GirihPattern } from '../../shared/Brand';
@@ -15,6 +15,8 @@ export function Login() {
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [signup, setSignup] = useState<{ enabled: boolean; trial_days: number } | null>(null);
+  useEffect(() => { api<{ enabled: boolean; trial_days: number }>('/v1/signup/info').then(setSignup).catch(() => setSignup(null)); }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -70,6 +72,7 @@ export function Login() {
           </button>
         </form>
         <p className="muted" style={{ fontSize: 13.5, marginTop: 24 }}>Kodni yoki PIN'ni unutgan bo'lsangiz, do'kon egasiga murojaat qiling.</p>
+        {signup?.enabled && <a className="btn" style={{ width: '100%', marginTop: 8 }} href="#/royxat">Yangi do'kon ochish — {signup.trial_days} kun bepul</a>}
       </main>
     </div>
   );

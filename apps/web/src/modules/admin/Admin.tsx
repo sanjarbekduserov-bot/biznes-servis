@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { INDUSTRIES, MODULES as MODULE_REGISTRY, type IndustryId, type ModuleId } from '@biznes/schemas';
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BASE } from '../../shared/api/client';
 import { Activity, Banknote, CalendarClock, LogOut, Search, Store } from 'lucide-react';
@@ -18,7 +19,8 @@ const KEY = 'biznes.admin';
 const readKey = () => { try { return sessionStorage.getItem(KEY) ?? ''; } catch { return ''; } };
 const PLANS = { pilot: 'Pilot', start: 'Start', biznes: 'Biznes', pro: 'Pro' } as const;
 const STATUS = { active: 'Faol', readonly: "Faqat o'qish", blocked: 'Bloklangan' } as const;
-const MODULES = { shop: "Do'kon", staff: 'Xodimlar', crm: 'CRM' } as const;
+// Modullar va sohalar — umumiy reestrdan (packages/schemas)
+const MODULES = Object.fromEntries(Object.entries(MODULE_REGISTRY).map(([k, v]) => [k, v.name])) as Record<ModuleId, string>;
 
 class AdminError extends Error {}
 
@@ -242,7 +244,9 @@ function CreateTenant({ adminKey, onClose }: { adminKey: string; onClose: () => 
           name: String(f.get('name')).trim(),
           plan,
           // Pilot: Biznes tarifi bepul, 3 oy (TZ 2.3)
-          modules: plan === 'pilot' || plan === 'biznes' ? ['shop', 'staff', 'crm'] : ['shop'],
+          // Soha shabloni: modullar sohadan (server ham shu ro'yxatni qo'llaydi)
+          industry: String(f.get('industry')) as IndustryId,
+          modules: [...INDUSTRIES[String(f.get('industry')) as IndustryId].modules],
           subscription_until: addMonths(null, plan === 'pilot' ? 3 : 1),
           owner: { name: String(f.get('owner')).trim(), phone: String(f.get('phone')).replace(/[\s()-]/g, ''), pin: String(f.get('pin')) },
         });
@@ -251,6 +255,10 @@ function CreateTenant({ adminKey, onClose }: { adminKey: string; onClose: () => 
         <div className="field"><label htmlFor="cn">Do'kon nomi</label><input id="cn" name="name" className="input" required /></div>
         <div className="field"><label htmlFor="cs">Kod (kirishda yoziladi)</label>
           <input id="cs" name="slug" className="input" required pattern="[a-z0-9\-]{3,40}" placeholder="masalan: dokon-chilonzor" autoCapitalize="none" /></div>
+        <div className="field"><label htmlFor="cin">Soha</label>
+          <select id="cin" name="industry" className="input" defaultValue="shop">
+            {Object.entries(INDUSTRIES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
+          </select></div>
         <div className="field"><label htmlFor="cpl">Tarif</label>
           <select id="cpl" name="plan" className="input" defaultValue="pilot">
             <option value="pilot">Pilot — 3 oy bepul, hamma modul</option>

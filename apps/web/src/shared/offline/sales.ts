@@ -28,8 +28,11 @@ export async function enqueueSale(s: QueuedSale) {
   await useOffline.getState().refresh();
 }
 
-// Tarmoq xatosimi (server javob bermadi) yoki server rad etdimi.
-export const isNetworkError = (e: unknown) => !(e instanceof ApiError);
+// Vaqtinchalik xatomi (keyinroq qayta yuborish kerak) yoki server haqiqatan rad etdimi.
+// Vaqtinchalik: javob kelmadi, vaqt tugadi (408), juda ko'p so'rov (429), server xatosi (5xx,
+// masalan yangilanish paytida 502). Bunday sotuv navbatda qoladi, "Ko'rib chiqish"ga tushmaydi.
+export const isTemporaryError = (e: unknown) =>
+  !(e instanceof ApiError) || e.status === 408 || e.status === 429 || e.status >= 500;
 
 let running = false;
 export async function syncSales(): Promise<void> {
@@ -48,7 +51,7 @@ export async function syncSales(): Promise<void> {
         });
         await del('outbox', s.key);
       } catch (e) {
-        if (isNetworkError(e)) break;                 // yana uzildi — keyinroq
+        if (isTemporaryError(e)) break;               // yana uzildi yoki server band — keyinroq
         if (e instanceof ApiError && e.status === 401) break;
         // Server rad etdi (masalan, qoldiq yetmadi) — "Ko'rib chiqish kerak" ro'yxatiga
         await put('review', s.key, { ...s, error: e instanceof ApiError ? e.message : 'Xato' });

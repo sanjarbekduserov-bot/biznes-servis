@@ -22,16 +22,21 @@ self.addEventListener('fetch', (e) => {
 
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((res) => {
-      const copy = res.clone();
-      void caches.open(CACHE).then((c) => c.put('/index.html', copy));
+      // Faqat to'g'ri javob saqlanadi: server xatosi (502 va h.k.) oflayn nusxa bo'lib qolmasin
+      if (res.ok) {
+        const copy = res.clone();
+        e.waitUntil(caches.open(CACHE).then((c) => c.put('/index.html', copy)));
+      }
       return res;
     }).catch(() => caches.match('/index.html')));
     return;
   }
   if (url.pathname.startsWith('/assets/')) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      const copy = res.clone();
-      void caches.open(CACHE).then((c) => c.put(req, copy));
+      if (res.ok) {
+        const copy = res.clone();
+        e.waitUntil(caches.open(CACHE).then((c) => c.put(req, copy)));
+      }
       return res;
     })));
   }
