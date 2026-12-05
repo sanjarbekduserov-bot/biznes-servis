@@ -29,7 +29,8 @@ export function manzillar(sinov, port) {
       "https://buxgalter.uz/oz/publish/group7163_imtiezlar1",
       "https://buxgalter.uz/oz/publish/group8061_yuridik_shahslarning_mol-mulkiga_solinadigan_soliq_buyicha_imtiezlar1",
     ],
-    soliq: ["https://soliq.uz/", "https://soliq.uz/press-center/news?lang=uz"],
+    // soliq.uz endi gov.uz/oz/soliq ga o'tgan; imtiyoz yangiliklari kam — bir necha sahifa ko'riladi
+    soliq: [1, 2, 3, 4, 5].map((n) => `https://gov.uz/oz/soliq/news/news${n > 1 ? `?page=${n}` : ""}`),
   };
 }
 
@@ -80,7 +81,7 @@ function havolaYigish(arg) {
     const href = a.href;
     if (matn.length < 15 || matn.length > 300) return;
     if (arg.yol && !href.includes(arg.yol)) return;
-    if (!arg.yol && !re.test(matn)) return;
+    if (arg.kalit && !re.test(matn)) return;
     if (korilgan.has(href)) return;
     korilgan.add(href);
     a.setAttribute("data-ag", String(i));
@@ -215,6 +216,6 @@ export const soliqAgenti = (page, ag, urls, bildir) =>
   havolaAgenti(page, ag, urls, bildir, {
     manba: "soliq.uz",
     izoh: "Soliq qo'mitasi yangiliklari ko'rilmoqda",
-    yol: "",
-    kalit: "imtiyoz|ozod qilin|preferens|льгот|освобожд",
+    yol: "/news/view/",
+    kalit: "imtiyoz|ozod qilin|ozod etil|solinmaydi|preferens|льгот|освобожд",
   });
